@@ -49,7 +49,7 @@ namespace natl {
 			//creation
 			template<typename... ArgTypes>
 			constexpr static any_storage_constexpr_polymorphic* createNew(ArgTypes&&... args) noexcept {
-				AnyStorageConstexpr* newData = typed_allocator_type::allocate(1);
+				AnyStorageConstexpr* newData = typed_allocator_type::allocate(1).mPtr;
 				construct(newData, natl::forward<ArgTypes>(args)...);
 				return static_cast<any_storage_constexpr_polymorphic*>(newData);
 			}
@@ -119,7 +119,7 @@ namespace natl {
 
 			template<typename... ArgTypes>
 			static any_storage_polymorphic* createNewOnHeap(ArgTypes&&... args) noexcept {
-				any_storage* newData = typed_allocator_type::allocate(1);
+				any_storage* newData = typed_allocator_type::allocate(1).mPtr;
 				construct(newData, natl::forward<ArgTypes>(args)...);
 				return static_cast<any_storage_polymorphic*>(newData);
 			}

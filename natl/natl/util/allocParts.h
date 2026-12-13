@@ -37,6 +37,7 @@ namespace natl {
 
 	struct BaseAllocRoot {
 	public:
+		virtual ~BaseAllocRoot() noexcept {};
 		virtual Bool deallocate(Byte* ptr) noexcept = 0;
 		constexpr void zeroAllocation(ByteAllocResult allocResult, const AllocateFlags flags) noexcept {
 			if ((flags & AllocateFlags::zeroed) != AllocateFlags::none) {
@@ -64,6 +65,8 @@ namespace natl {
 		{ AllocRegionManager::threadLocal };
 		{ AllocRegionManager::meshing };
 		{ AllocRegionManager::memorySize };
+		{ AllocRegionManager::memoryRegionOffset };
+		{ AllocRegionManager::deallocWithRegionManager };
 
 		{ AllocRegionManager::template regionAllocate<DefaultAllocator>(declval<AllocateFlags>()) } -> SameAs<ByteAllocResult>;
 		{ AllocRegionManager::template regionAllocate<DefaultAllocator>() } -> SameAs<ByteAllocResult>;
@@ -94,7 +97,7 @@ namespace natl {
 	template <>
 	struct AllocRegionManagerThreadId<true> {
 	protected:
-		static thread_local AllocThreadId mThreadAllocId;
+		inline static thread_local AllocThreadId mThreadAllocId = 0;
 
 	public:
 		static void setAllocThreadIdOfThread(const AllocThreadId threadId) noexcept {
@@ -111,6 +114,69 @@ namespace natl {
 		AllocRoot* mAlloc;
 	};
 
+	template<Size vRegionSize = natl::pageSize, typename AllocRootType = BaseAllocRoot>
+	struct NullAllocRegionManager {
+	public:
+		using alloc_root = AllocRootType;
+
+		constexpr static inline Size regionSize = vRegionSize;
+		constexpr static inline Bool threadLocal = false;
+		constexpr static inline Bool meshing = false;
+		constexpr static inline Size memorySize = vRegionSize;
+		constexpr static inline Size memoryRegionOffset = 0;
+		constexpr static inline Bool deallocWithRegionManager = false;
+
+		template <Bool vMeshingOther, typename OtherAllocRootType = BaseAllocRoot>
+		using rebind = NullAllocRegionManager<vRegionSize, OtherAllocRootType>;
+
+		using alloc_region_info = Dummy;
+		using allocs_container = SmallDynArray<alloc_region_info, 0>;
+	public:
+		template<typename RegionAlloc>
+			requires(IsAllocatorC<RegionAlloc>)
+		static ByteAllocResult regionAllocate(AllocateFlags flags = AllocateFlags::none) noexcept {
+			return RegionAlloc::allocateAligned(regionSize, 8, flags | AllocateFlags::none);
+		}
+
+		static Byte* getMemoryPtr(Byte* regionPtr) noexcept {
+			return regionPtr;
+		}
+		static Size getMemorySize() noexcept {
+			return regionSize;
+		}
+		static AllocThreadId getAllocThreadId(Byte* regionPtr) noexcept {
+			return Limits<AllocThreadId>::max();
+		}
+
+		static Size& allocCount(Byte* regionPtr) noexcept {
+			return static_cast<Size&>(nullptr);
+		}
+		static Size maxAllocCount(Byte*) noexcept {
+			return 0;
+		}
+		static Bool isAllocsFull(Byte* regionPtr) noexcept {
+			return true;
+		}
+
+		static Bool isRootAlloc(Byte* regionPtr, alloc_root* allocRootIn) noexcept {
+			return true;
+		}
+		static void initRegion(Byte* regionPtr, alloc_root* allocRootIn) noexcept {}
+		static alloc_root* getRootAlloc(Byte* regionPtr) noexcept { 
+			return nullptr; 
+		}
+
+		static alloc_root* findAlloc(Byte* regionPtr) noexcept {
+			return nullptr;
+		}
+		static Bool removeAlloc(Byte* regionPtr, alloc_root* allocRootIn) noexcept {
+			return false;
+		}
+		static Bool addAllocs(Byte* targetRegionPtr, const allocs_container& donorAllocs) noexcept {
+			return false;
+		}
+	};
+
 	template<Size vRegionSize, Size vThreadLocal, Size vMeshing, Size vMetaDataSize, typename AllocRootType>
 	struct InlineAllocRegionManager : public AllocRegionManagerThreadId<vThreadLocal> {
 	public:
@@ -121,7 +187,9 @@ namespace natl {
 		constexpr static inline Bool meshing = vMeshing;
 		constexpr static inline Size memorySize = vRegionSize - vMetaDataSize;
 		constexpr static inline Size metaDataSize = vMetaDataSize;
+		constexpr static inline Size memoryRegionOffset = metaDataSize;
 		constexpr static inline Size sizeOfMeshSlot = sizeof(Size) + sizeof(alloc_root*);
+		constexpr static inline Bool deallocWithRegionManager = true;
 
 		template <Bool vMeshingOther, typename OtherAllocRootType = BaseAllocRoot>
 		using rebind = InlineAllocRegionManager<vRegionSize, vThreadLocal, vMeshingOther, vMetaDataSize, OtherAllocRootType>;
@@ -396,19 +464,6 @@ namespace natl {
 		{ AllocComposer<impl::TestAllocRegionManager>() } -> IsBindedOptimizableAllocComposerC<>;
 	};
 
-
-	/*
-			Bool optimize(const TimeoutTraker timeoutTraker) noexcept {
-
-			}
-			Size mesh(const TimeoutTraker timeoutTraker, f32 fragmentationThreshold, Size maxMeshAttempts) noexcept {
-
-			}
-			static Bool merge(const TimeoutTraker timeoutTraker, Alloc* targetAlloc, Alloc* donorAlloc) noexcept {
-
-			}
-	*/
-
 	template<typename AllocRoot>
 	concept IsBindedAllocRootC = IsBindedAllocComposerC<AllocRoot> && requires(AllocRoot & allocRoot) {
 		{ static_cast<BaseAllocRoot*>(&allocRoot) };
@@ -473,11 +528,11 @@ namespace natl {
 	}
 
 	template<Size vAllocBlockSize, typename SupportAlloc, template<typename> typename AllocComposer, typename RandomGenerator>
-		requires(IsAllocComposerC<AllocComposer>&& IsRandomGenerator<RandomGenerator>)
+		requires(IsAllocatorC<SupportAlloc> && IsAllocComposerC<AllocComposer> && IsRandomGenerator<RandomGenerator>)
 	struct GroupAllocComposer {
 
 		template<typename AllocRegionManager>
-			requires(IsAllocRegionManagerC<AllocRegionManager>)
+			requires(IsAllocRegionManagerC<AllocRegionManager> && sizeof(AllocComposer<AllocRegionManager>) * 2 < vAllocBlockSize)
 		struct Alloc {
 		public:
 			using support_alloc = SupportAlloc;
@@ -490,12 +545,14 @@ namespace natl {
 		private:
 			using alloc_array = Array<alloc_composer, (vAllocBlockSize - alignof(alloc_composer)) / sizeof(alloc_composer)>;
 
-		public:
 			struct GroupNode {
 				GroupNode* mNext;
 				alloc_array mAllocs;
 			};
 			static_assert(sizeof(GroupNode) <= vAllocBlockSize);
+			static_assert(alloc_array::staticSize > 0);
+			
+			using group_node_alloc = support_alloc::template rebind<GroupNode>;
 
 		private:
 			UtilRandomGenerator<RandomGenerator> mRandomGenerator;
@@ -518,17 +575,17 @@ namespace natl {
 			}
 
 			Bool init() noexcept {
-				ByteAllocResult allocResult = support_alloc::allocate(vAllocBlockSize);
-				if (allocResult.ptr == nullptr) {
+				AllocResult<GroupNode> allocResult = group_node_alloc::allocate(vAllocBlockSize);
+				if (allocResult.mPtr == nullptr) {
 					return false;
 				}
 
-				GroupNode* groupNode = reinterpret_cast<GroupNode*>(allocResult.ptr);
+				GroupNode* groupNode = allocResult.mPtr;
 				construct<GroupNode>(groupNode);
-				groupNode->mNext = nullptr;
+				groupNode->mNext = groupNode;
 
 				mGroupNode = groupNode;
-				mCachedGroupNode = nullptr;
+				mCachedGroupNode = groupNode;
 				mCachedAlloc = nullptr;
 				mCachedAllocsIndex = 0;
 				mRandomGenerator.seed();
@@ -549,7 +606,7 @@ namespace natl {
 
 						GroupNode* nextNode = currentNode->mNext;
 						deconstruct<GroupNode>(currentNode);
-						SupportAlloc::deallocate(currentNode);
+						group_node_alloc::deallocate(currentNode, 1);
 
 						if (nextNode == firstNode) {
 							break;
@@ -575,18 +632,18 @@ namespace natl {
 					mCachedAllocsIndex = alloc_array::number;
 				}
 
-				if (mCachedAlloc == nullptr || mCachedAlloc->remainingCapacity() <= size) {
+				if (mCachedAlloc == nullptr || mCachedAlloc->freeCapacity() <= size) {
 					while (true) {
 						for (; mCachedAllocsIndex < currentNode->mAllocs.size(); mCachedAllocsIndex++) {
 							alloc_composer& alloc = currentNode->mAllocs[mCachedAllocsIndex];
 							if (alloc.isInit()) {
-								if (alloc.remainingCapacity() >= size) {
+								if (alloc.freeCapacity() >= size) {
 									mCachedAlloc = &alloc;
 									break;
 								}
 							} else {
 								if (alloc.init()) {
-									if (alloc.remainingCapacity() <= size) {
+									if (alloc.freeCapacity() <= size) {
 										return OptionEmpty{};
 									}
 
@@ -596,29 +653,27 @@ namespace natl {
 							}
 						}
 
-
-						Bool newGroup = false;
-						GroupNode* nextNode = currentNode->mNext;
-						if (forceNewGroup || mRandomGenerator.oneIn(4)) {
-							newGroup = true;
+						if (mCachedAlloc != nullptr && mCachedAlloc->freeCapacity() >= size) {
+							break;
 						}
 
-						if (newGroup) {
-							ByteAllocResult allocResult = support_alloc::allocateAligned(pageSize, pageSize);
-							if (allocResult.ptr == nullptr) {
-								return false;
+						// new group
+						GroupNode* nextNode = currentNode->mNext;
+						if (forceNewGroup || mRandomGenerator.oneIn(4)) {
+							AllocResult<GroupNode> allocResult = group_node_alloc::allocate(1);
+							if (allocResult.mPtr == nullptr) {
+								ByteAllocResult result;
+								result.mPtr = nullptr;
+								result.mSize = 0;
+								return result;
 							}
-							GroupNode* groupNode = reinterpret_cast<GroupNode*>(allocResult.ptr);
+							GroupNode* groupNode = allocResult.mPtr;
 							construct<GroupNode>(groupNode);
 
 							groupNode->mNext = currentNode->mNext;
 							currentNode->mNext = groupNode;
-							nextNode = currentNode->mNext;
+							nextNode = groupNode;
 							mCachedGroupNode = groupNode;
-						}
-
-						if (nextNode == nullptr) {
-							nextNode = mGroupNode;
 						}
 
 						currentNode = nextNode;
@@ -627,7 +682,7 @@ namespace natl {
 					}
 				}
 
-				return mCachedAlloc.allocate(alignment, size, flags);
+				return mCachedAlloc->allocate(alignment, size, flags);
 			}
 		public:
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
@@ -643,7 +698,7 @@ namespace natl {
 						return result;
 					}
 
-					if (resultOption.value().ptr != nullptr) {
+					if (resultOption.value().mPtr != nullptr) {
 						return resultOption.value();
 					}
 					mCachedAlloc = nullptr;
@@ -661,7 +716,7 @@ namespace natl {
 			}
 
 			Bool deallocate(Byte* ptr) noexcept {
-				return region_manager::deallocate(ptr);
+				return false;
 			}
 
 			Bool optimize(const TimeoutTraker timeoutTraker) noexcept {
@@ -1310,10 +1365,10 @@ namespace natl {
 			}
 
 			ByteAllocResult allocate(Size alignment, Size size, const AllocateFlags flags) noexcept {
-				if (region_manager::metaDataSize != 0 && alignment > region_manager::metaDataSize) {
+				if (region_manager::memoryRegionOffset != 0 && alignment > region_manager::memoryRegionOffset) {
 					return ByteAllocResult{};
 				}
-				if (region_manager::metaDataSize != 0) {
+				if (region_manager::memoryRegionOffset != 0) {
 					size = max<Size>(region_manager::regionSize, size);
 				}
 				ByteAllocResult result = osMemoryAllocate(region_manager::regionSize, size, flags, pageSize);
@@ -1328,7 +1383,7 @@ namespace natl {
 			}
 
 			Bool deallocate(Byte* ptr) noexcept override {
-				if (region_manager::metaDataSize != 0) {
+				if (region_manager::memoryRegionOffset != 0) {
 					ptr = alignDown(ptr, region_manager::regionSize);
 				}
 
@@ -1362,19 +1417,20 @@ namespace natl {
 	};
 
 	template<Size vSize, Size vAlignment>
-	struct SignalStackAllocRoot {
-
+	struct SignalStackAllocRoot  {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
 		public:
 			constexpr static inline Bool isMeshable = false;
 			using region_manager = AllocRegionManager::template rebind<isMeshable, Alloc>;
-			constexpr static inline Size alignment = max<Size>(vAlignment, region_manager::regionSize);
+			// TODO what happens if region manager expects data to be alinged to region size
+			//constexpr static inline Size alignment = max<Size>(vAlignment, region_manager::regionSize);
+			constexpr static inline Size alignment = vAlignment;
 
 		private:
-			alignas(alignment) Array<Byte*, vSize> mStorage;
-			Bool* allocated;
+			alignas(alignment) Array<Byte, vSize> mStorage;
+			Bool allocated;
 
 		public:
 			Alloc() noexcept
@@ -1400,7 +1456,7 @@ namespace natl {
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				ByteAllocResult result;
 				AlignPtrExpect alignExpect = alignPtr(alignment, size, region_manager::getMemoryPtr(mStorage.data()), freeCapacity());
-				if (alignExpect.value()) {
+				if (alignExpect.hasValue()) {
 					AlignPtrInfo alignInfo = alignExpect.value();
 					result.mPtr = alignInfo.alignedPtr;
 					result.mSize = size + alignInfo.remainingSpace;
@@ -1563,7 +1619,7 @@ namespace natl {
 		private:
 			Byte* mRegion;
 			Byte* mMemory;
-			Byte* mSize;
+			Size mSize;
 
 		public:
 			Alloc() noexcept
@@ -1576,14 +1632,14 @@ namespace natl {
 			}
 
 			Bool init() noexcept {
-				Byte* region = region_alloc::allocateAligned(region_manager::regionSize, region_manager::regionSize);
-				if (region == nullptr) {
+				ByteAllocResult region = region_manager::template regionAllocate<region_alloc>();
+				if (region.mPtr == nullptr) {
 					return false;
 				}
-				mRegion = region;
+				mRegion = region.mPtr;
 
-				region_manager::initRegion(region, this);
-				mMemory = region_manager::getMemoryPtr(region);
+				region_manager::initRegion(mRegion, this);
+				mMemory = region_manager::getMemoryPtr(mRegion);
 				mSize = 0;
 				return true;
 			};
@@ -1606,7 +1662,7 @@ namespace natl {
 				ByteAllocResult result;
 
 				AlignPtrExpect alignExpect = alignPtr(alignment, size, mMemory + mSize, freeCapacity());
-				if (alignExpect.value()) {
+				if (alignExpect.hasValue()) {
 					AlignPtrInfo alignInfo = alignExpect.value();
 					result.mPtr = alignInfo.alignedPtr;
 					result.mSize = size;
@@ -2824,17 +2880,22 @@ namespace natl {
 		using alloc = Alloc<AllocRegionManager>;
 	};
 
-	template<template<typename> typename AllocComposer, typename AllocRegionManager, Bool vDeallocWithRegionManager = true>
-		requires(IsAllocComposerC<AllocComposer>&& IsAllocRegionManagerC<AllocRegionManager>)
+	template<template<typename> typename AllocComposer, typename AllocRegionManager>
+		requires(IsAllocComposerC<AllocComposer> && IsAllocRegionManagerC<AllocRegionManager>)
 	struct BindAllocComposer {
 	public:
 		using alloc_result = AllocResult<Byte>;
 		using alloc_composer = AllocComposer<AllocRegionManager>;
 		using alloc_result = ByteAllocResult;
 		using region_manager = AllocRegionManager;
+		constexpr static inline Bool isMeshable = alloc_composer::isMeshable;
 
 	private:
 		alloc_composer mAllocComposer;
+
+	public:
+		constexpr BindAllocComposer() noexcept : mAllocComposer() {};
+		constexpr ~BindAllocComposer() noexcept = default;
 
 	public:
 		Bool isInit() noexcept {
@@ -2857,7 +2918,7 @@ namespace natl {
 			}
 
 			Byte* bytePtr = reinterpret_cast<Byte*>(ptr);
-			if (vDeallocWithRegionManager) {
+			if (region_manager::deallocWithRegionManager) {
 				BaseAllocRoot* allocRoot = region_manager::findAlloc(alignDown(ptr, region_manager::regionSize));
 				if (allocRoot == nullptr) {
 					return false;
@@ -2871,6 +2932,31 @@ namespace natl {
 
 		alloc_composer& getAlloc() noexcept {
 			return mAllocComposer;
+		}
+	};
+
+	// Unique is used to prevent C2086 because MSVC does not mangle vftable names fully for auto& template parameters
+	template <auto& vBindedAllocComposer, auto Unique = []() {}>
+		requires(IsBindedAllocComposerC<decltype(vBindedAllocComposer)>)
+	struct LocalAllocator : public AllocatorTraits<LocalAllocator<vBindedAllocComposer, Unique>, Byte> {
+		using alloc_result = ByteAllocResult;
+		using pointer = Byte*;
+		using binded_alloc_composer = decltype(vBindedAllocComposer);
+		constexpr static Bool isMeshable = natl::Decay<decltype(vBindedAllocComposer)>::isMeshable;
+
+		constexpr static auto& allocStorage = vBindedAllocComposer;
+
+		[[nodiscard]] static alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			return allocStorage.allocate(defaultAllocateAlignment, size, flags);
+		}
+		[[nodiscard]] static alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			return allocStorage.allocate(alignment, size, flags);
+		}
+		static Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept {
+			return allocStorage.deallocate(ptr);
+		}
+		static binded_alloc_composer& getLocalAlloc() noexcept {
+			return allocStorage;
 		}
 	};
 
@@ -2894,17 +2980,17 @@ namespace natl {
 
 		inline static AllocStorage allocStorage;
 
-		[[nodiscard]] static alloc_result allocate(const Size size, const AllocateFlags flags) noexcept {
+		[[nodiscard]] static alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			return allocStorage.alloc.allocate(defaultAllocateAlignment, size, flags);
 		}
-		[[nodiscard]] static alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
+		[[nodiscard]] static alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			return allocStorage.alloc.allocate(alignment, size, flags);
 		}
 		static Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept {
 			return allocStorage.alloc.deallocate(ptr);
 		}
 		static binded_alloc_composer& getGlobalAlloc() noexcept {
-			return allocStorage.alloc;
+			return allocStorage;
 		}
 	};
 
@@ -2919,9 +3005,11 @@ namespace natl {
 			constexpr static inline Bool isMeshable = ByteAlloc::isMeshable;
 			using alloc_result = AllocResult<Type>;
 			using pointer = Type*;
+			template<typename OtherType>
+			using rebind = Alloc<OtherType>;
 
 		public:
-			[[nodiscard]] constexpr static alloc_result allocate(const Size size, const AllocateFlags flags) noexcept {
+			[[nodiscard]] constexpr static alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 				alloc_result result;
 				result.mSize = 0;
 				result.mPtr = nullptr;
@@ -2941,7 +3029,7 @@ namespace natl {
 
 				return result;
 			}
-			[[nodiscard]] constexpr static alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
+			[[nodiscard]] constexpr static alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 				alloc_result result;
 				result.mSize = 0;
 				result.mPtr = nullptr;
@@ -3001,10 +3089,9 @@ namespace natl {
 
 	template<typename RegionManager>
 		requires(IsAllocRegionManagerC<RegionManager>)
-	struct GlobalOsAlloc : public GlobalAllocator<BindAllocComposer<OsAllocRoot::alloc, RegionManager, false>> {
+	struct GlobalOsAlloc : public GlobalAllocator<BindAllocComposer<OsAllocRoot::alloc, RegionManager>> {
 		constexpr static inline Bool isMeshable = true;
 		
-
 		static Bool meshMoveProtect(Byte* donor, Size donorSize) {
 			return osMemoryRemapProtect(donor, donorSize);
 		}
@@ -3020,9 +3107,241 @@ namespace natl {
 		}
 	};
 
-	struct NullRegionManager : InlineAllocRegionManager<natl::pageSize, false, false, 0, BaseAllocRoot> {};
-
-	template<typename RegionManager = NullRegionManager>
+	template<typename RegionManager = NullAllocRegionManager<>>
 		requires(IsAllocRegionManagerC<RegionManager>)
 	using OsAlloctor = MakeAllocator<GlobalOsAlloc<RegionManager>>::byte_alloc;
+
+	struct PolymorphicAlloc {
+	public:
+		using alloc_result = ByteAllocResult;
+		using pointer = Byte*;
+		constexpr virtual Bool isInit() noexcept = 0;
+		constexpr virtual Bool init() noexcept = 0;
+		constexpr virtual Bool deinit() noexcept = 0;
+		[[nodiscard]] constexpr virtual alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept = 0;
+		[[nodiscard]] constexpr virtual alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept = 0;
+		[[nodiscard]] constexpr virtual Bool deallocate(pointer ptr, const Size number = 0) noexcept = 0;
+	};
+
+	template <typename BindedAllocComposer>
+		requires(IsBindedAllocComposerC<BindedAllocComposer>)
+	struct BindedPolymorphicAlloc : PolymorphicAlloc {
+	public:
+		using alloc_result = ByteAllocResult;
+		using pointer = Byte*;
+		using binded_alloc_composer = BindedAllocComposer;
+
+	private:
+		union {
+			Bool isAllocInit;
+			binded_alloc_composer alloc;
+		};
+
+	public:
+		constexpr BindedPolymorphicAlloc() noexcept {
+			if (isConstantEvaluated()) {
+				natl::construct<Bool>(&isAllocInit, false);
+			} else {
+				natl::construct<binded_alloc_composer>(&alloc);
+			}
+		};
+		constexpr ~BindedPolymorphicAlloc() noexcept {
+			if (isConstantEvaluated()) {
+				natl::deconstruct<Bool>(&isAllocInit);
+			} else {
+				natl::deconstruct<binded_alloc_composer>(&alloc);
+			}
+		};
+
+		constexpr BindedPolymorphicAlloc operator=(BindedPolymorphicAlloc&& other) noexcept {
+			alloc = move(other.alloc);
+		}
+	public:
+		constexpr Bool isInit() noexcept override {
+			if (isConstantEvaluated()) {
+				return isAllocInit;
+			} else {
+				return alloc.isInit();
+			}
+		}
+		constexpr Bool init() noexcept override {
+			if (isConstantEvaluated()) {
+				if (isAllocInit == true) {
+					return false;
+				}
+				isAllocInit = true;
+				return true;
+			} else {
+				return alloc.init();
+			}
+		}
+		constexpr Bool deinit() noexcept override {
+			if (isConstantEvaluated()) {
+				if (isAllocInit == false) {
+					return false;
+				}
+				isAllocInit = false;
+				return true;
+			} else {
+				return alloc.deinit();
+			}
+		}
+		[[nodiscard]] constexpr alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept override {
+			if (isConstantEvaluated()) {
+				alloc_result result;
+				result.mPtr = constexprAllocate<Byte>(size);
+				result.mSize = size;
+				return result;
+			} else {
+				return alloc.allocate(defaultAllocateAlignment, size, flags);
+			}
+		}
+		[[nodiscard]] constexpr alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept override {
+			if (isConstantEvaluated()) {
+				alloc_result result;
+				result.mPtr = constexprAllocate<Byte>(size);
+				result.mSize = size;
+				return result;
+			} else {
+				return alloc.allocate(alignment, size, flags);
+			}
+		}
+		constexpr Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept override {
+			if (isConstantEvaluated()) {
+				constexprDeallocate<Byte>(ptr, number);
+				return true;
+			} else {
+				return alloc.deallocate(ptr);
+			}
+		}
+		binded_alloc_composer& getAlloc() noexcept {
+			return alloc;
+		}
+	};
+
+	template<typename Type>
+	struct PolymorphicAllocAdapater {
+	public:
+		using alloc_result = AllocResult<Type>;
+		using pointer = Type*;
+
+	private:
+		union {
+			Bool isAllocInit;
+			PolymorphicAlloc* alloc;
+		};
+
+	public:
+		constexpr PolymorphicAllocAdapater(PolymorphicAlloc& allocIn) noexcept {
+			if (isConstantEvaluated()) {
+				isAllocInit = false;
+			} else {
+				alloc = &allocIn;
+			}
+		}
+		constexpr ~PolymorphicAllocAdapater() noexcept = default;
+
+	public:
+		constexpr Bool isInit() noexcept {
+			if (isConstantEvaluated()) {
+				return isAllocInit;
+			} else {
+				return alloc->isInit();
+			}
+		}
+		constexpr Bool init() noexcept {
+			if (isConstantEvaluated()) {
+				if (isAllocInit == true) {
+					return false;
+				}
+				isAllocInit = true;
+				return true;
+			} else {
+				return alloc->init();
+			}
+		}
+		constexpr Bool deinit() noexcept {
+			if (isConstantEvaluated()) {
+				if (isAllocInit == false) {
+					return false;
+				}
+				isAllocInit = false;
+				return true;
+			} else {
+				return alloc->deinit();
+			}
+		}
+
+		[[nodiscard]] constexpr alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			alloc_result result;
+			result.mSize = 0;
+			result.mPtr = nullptr;
+
+			if (isConstantEvaluated()) {
+				result.mPtr = constexprAllocate<Type>(size);
+				result.mSize = size;
+			} else {
+				ByteAllocResult rawBytes = alloc->allocateAligned(alignof(Type), size * sizeof(Type), flags);
+				if (rawBytes.mPtr == nullptr) {
+					return result;
+				}
+
+				result.mPtr = reinterpret_cast<Type*>(rawBytes.mPtr);
+				result.mSize = rawBytes.mSize / sizeof(Type);
+			}
+
+			return result;
+		}
+		[[nodiscard]] constexpr alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			alloc_result result;
+			result.mSize = 0;
+			result.mPtr = nullptr;
+
+			if (isConstantEvaluated()) {
+				result.mPtr = constexprAllocate<Type>(size);
+				result.mSize = size;
+			} else {
+				if (!isPowerOf2(alignment)) {
+					return result;
+				}
+
+				ByteAllocResult rawBytes = alloc->allocateAligned(max<Size>(alignof(Type), alignment), size * sizeof(Type), flags);
+				if (rawBytes.mPtr == nullptr) {
+					return result;
+				}
+
+				result.mPtr = reinterpret_cast<Type*>(rawBytes.mPtr);
+				result.mSize = rawBytes.mSize / sizeof(Type);
+			}
+			return result;
+		}
+		constexpr Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept {
+			if (!ptr) {
+				return false;
+			}
+
+			if (isConstantEvaluated()) {
+				constexprDeallocate<Type>(ptr, number);
+				return true;
+			} else {
+				Byte* bytePtr = reinterpret_cast<Byte*>(ptr);
+				return alloc->deallocate(bytePtr);
+			}
+		}
+
+		PolymorphicAlloc& getAlloc() noexcept {
+			return *alloc;
+		}
+	};
+
+	template<typename BindedAllocComposer>
+		requires(IsBindedAllocComposerC<BindedAllocComposer>)
+	[[nodiscard]] constexpr BindedPolymorphicAlloc<BindedAllocComposer> makePolymorphicAlloc() noexcept {
+		return BindedPolymorphicAlloc<BindedAllocComposer>();
+	}
+
+	template<typename Type>
+	[[nodiscard]] constexpr PolymorphicAllocAdapater<Type> adaptPolymorphicAlloc(PolymorphicAlloc& ployAlloc) noexcept {
+		return PolymorphicAllocAdapater<Type>(ployAlloc);
+	}
 }

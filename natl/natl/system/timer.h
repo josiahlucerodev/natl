@@ -224,14 +224,14 @@ namespace natl {
 			if (rTime.value() == 0) {
 				return 0;
 			} else {
-				return rTime.value() / mTimeout.value();
+				return f64(rTime.value()) / f64(mTimeout.value());
 			}
 		}
 		f64 elapsed() const noexcept {
 			if (isTimedOut()) {
 				return 1;
 			} else {
-				return elapsedTime().value() / mTimeout.value();
+				return f64(elapsedTime().value()) / f64(mTimeout.value());
 			}
 		}
 		f64 remainingPercent() const noexcept {

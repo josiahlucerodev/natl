@@ -172,7 +172,7 @@ namespace natl {
 
 					Bool found = false;
 					for (const auto suiteTest : suiteTests.value().value()) {
-						if (testArg == suiteTest.name) {
+						if (testName == suiteTest.name) {
 							found = true;
 						}
 					}
@@ -509,6 +509,7 @@ namespace natl {
 					return ExitCode::failure;
 				}
 			} else if (arg == "-t" || arg == "--test") {
+				defaultRunAll = false;
 				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::test); }
 				if (!hasNextArg()) {
 					println("CLI Error: expect -t to have assocated test or test suite name");
@@ -588,6 +589,11 @@ namespace natl {
 		runAll = runAll || defaultRunAll;
 		natl::DynArray<impl::FilteredSuiteTests> testsToRun;
 		if (!onlyInfoCommands) {
+			if (tests.isNotEmpty() && runAll) {
+				println("CLI Error: cannot specify run all and set test(s) and/or tests suite(s) to run");
+				return ExitCode::failure;
+			}
+
 			testsToRun = runAll ? impl::allTests() : impl::filterTests(tests);
 
 			if (testsToRun.isEmpty()) {

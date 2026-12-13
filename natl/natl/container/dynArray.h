@@ -63,6 +63,9 @@ namespace natl {
 
 		constexpr static Size npos = Limits<Size>::max();
 	private:
+		using alloc_result = AllocResult<value_type>;
+	
+	private:
 		size_type arraySize;
 		size_type arrayCapacity;
 		pointer arrayDataPtr;
@@ -326,6 +329,7 @@ namespace natl {
 		}
 		constexpr DynArray& assign(std::initializer_list<value_type> ilist) noexcept {
 			assign(ilist.begin(), ilist.size());
+			return self();
 		}
 
 
@@ -381,10 +385,13 @@ namespace natl {
 			reserveExact(newCapacity);
 		}
 
-		constexpr void reserveExact(const size_type newCapacity) noexcept {
+		constexpr void reserveExact(size_type newCapacity) noexcept {
 			if (newCapacity <= capacity()) { return; }
 
-			pointer newDataPtr = typed_allocator_type::allocate(newCapacity);
+
+			alloc_result newAlloc = typed_allocator_type::allocate(newCapacity);
+			newCapacity = newAlloc.mSize;
+			pointer newDataPtr = newAlloc.mPtr;
 
 			if (data()) {
 				const_pointer srcDataPtrFirst = data();

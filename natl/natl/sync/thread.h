@@ -116,7 +116,7 @@ namespace natl {
 
 			using StorageTuple = Tuple<Functor, ArgTypes...>;
 			using StorageTupleAlloc = DefaultAllocator::template rebind<StorageTuple>;
-			StorageTuple* storageTuple = StorageTupleAlloc::allocate(1);
+			StorageTuple* storageTuple = StorageTupleAlloc::allocate(1).mPtr;
 
 			construct(storageTuple, natl::forward<Functor>(functor), natl::forward<ArgTypes>(args)...);
 			constexpr auto createThreadCallingFunction = getThreadFunction<StorageTuple>(natl::MakeIndexSequence<1 + sizeof...(ArgTypes)>{});

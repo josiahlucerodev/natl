@@ -164,30 +164,30 @@ namespace natl {
 
 		constexpr UniquePtr(pointer ptr) noexcept requires(IsEmpty<Deleter>) { dataPtr = ptr; }
 		constexpr UniquePtr(const value_type& value) noexcept requires(IsEmpty<Deleter>) {
-			dataPtr = Alloc::allocate(1);
+			dataPtr = Alloc::allocate(1).mPtr;
 			natl::construct<DataType, DataType>(dataPtr, value);
 		}
 		constexpr UniquePtr(value_type&& value) noexcept requires(IsEmpty<Deleter>) {
-			dataPtr = Alloc::allocate(1);
+			dataPtr = Alloc::allocate(1).mPtr;
 			natl::construct<DataType, DataType>(dataPtr, natl::forward<DataType>(value));
 		}
 
 		constexpr UniquePtr(pointer ptr, const deleter_type& deleterIn) noexcept requires(IsNotEmpty<Deleter>) : dataPtr(ptr), deleter(deleterIn) {}
 		constexpr UniquePtr(pointer ptr, deleter_type&& deleterIn) noexcept requires(IsNotEmpty<Deleter>) : dataPtr(ptr), deleter(natl::move(deleterIn)) {}
 		constexpr UniquePtr(const value_type& value, const deleter_type& deleterIn) noexcept requires(IsNotEmpty<Deleter>) : dataPtr(nullptr), deleter(deleterIn) {
-			dataPtr = Alloc::allocate(1);
+			dataPtr = Alloc::allocate(1).mPtr;
 			natl::construct<DataType, DataType>(dataPtr, value);
 		}
 		constexpr UniquePtr(const value_type& value, deleter_type&& deleterIn) noexcept requires(IsNotEmpty<Deleter>) : dataPtr(nullptr), deleter(natl::move(deleterIn)) {
-			dataPtr = Alloc::allocate(1);
+			dataPtr = Alloc::allocate(1).mPtr;
 			natl::construct<DataType, DataType>(dataPtr, value);
 		}
 		constexpr UniquePtr(value_type&& value, const deleter_type& deleterIn) noexcept requires(IsNotEmpty<Deleter>) : dataPtr(nullptr), deleter(deleterIn) {
-			dataPtr = Alloc::allocate(1);
+			dataPtr = Alloc::allocate(1).mPtr;
 			natl::construct<DataType, DataType>(dataPtr, forward<DataType>(value));
 		}
 		constexpr UniquePtr(value_type&& value, deleter_type&& deleterIn) noexcept requires(IsNotEmpty<Deleter>) : dataPtr(nullptr), deleter(natl::move(deleterIn)) {
-			dataPtr = Alloc::allocate(1);
+			dataPtr = Alloc::allocate(1).mPtr;
 			natl::construct<DataType, DataType>(dataPtr, forward<DataType>(value));
 		}
 
@@ -1636,7 +1636,7 @@ namespace natl {
 				control_block_seperate_data_constexpr_alloc::deallocate(controlBlockPtr, 1);
 			};
 
-			SharedPtrControlBlockSeperateConstexprType* controlBlock = control_block_seperate_data_constexpr_alloc::allocate(1);
+			SharedPtrControlBlockSeperateConstexprType* controlBlock = control_block_seperate_data_constexpr_alloc::allocate(1).mPtr;
 			natl::construct(controlBlock, 
 				ptr,
 				natl::move(preDeleteFunction), 
@@ -1682,7 +1682,7 @@ namespace natl {
 
 			dataPtrAndControlBlockState.setValues(ptr, impl::SharedPtrControlBlockState::seperate);
 			using control_block_seperate_alloc = Alloc::template rebind<control_block_seperate>;
-			controlBlockSeperate = control_block_seperate_alloc::allocate(1);
+			controlBlockSeperate = control_block_seperate_alloc::allocate(1).mPtr;
 			natl::construct<control_block_seperate>(controlBlockSeperate, ptr, DefaultDeleter<DataType, Alloc>(), DefaultDeleter<control_block_seperate, control_block_seperate_alloc>());
 		}
 
@@ -1699,7 +1699,7 @@ namespace natl {
 
 			dataPtrAndControlBlockState.setValues(ptr, impl::SharedPtrControlBlockState::seperate);
 			using control_block_seperate_alloc = Alloc::template rebind<control_block_seperate>;
-			controlBlockSeperate = control_block_seperate_alloc::allocate(1);
+			controlBlockSeperate = control_block_seperate_alloc::allocate(1).mPtr;
 			natl::construct<control_block_seperate>(controlBlockSeperate, ptr, deleter, DefaultDeleter<control_block_seperate, control_block_seperate_alloc>());
 		}
 		template<typename OtherDataType, typename Alloc>
@@ -1718,7 +1718,7 @@ namespace natl {
 			dataPtrAndControlBlockState.setValues(dataPtr, impl::SharedPtrControlBlockState::seperatePolymorphic);
 			using other_control_block_type = impl::SharedPtrControlBlockSeperate<OtherDataType>;
 			using other_control_block_type_alloc = Alloc::template rebind<other_control_block_type>;
-			other_control_block_type* otherControlBlockSeperate = other_control_block_type_alloc::allocate(1);
+			other_control_block_type* otherControlBlockSeperate = other_control_block_type_alloc::allocate(1).mPtr;
 			natl::construct<other_control_block_type>(otherControlBlockSeperate, dataPtr, DefaultDeleter<DataType, Alloc>(), DefaultDeleter<other_control_block_type, other_control_block_type_alloc>());
 			controlBlockSeperatePolymorphic = static_cast<control_block_seperate_polymorphic*>(otherControlBlockSeperate);
 		}
@@ -1738,7 +1738,7 @@ namespace natl {
 			dataPtrAndControlBlockState.setValues(dataPtr, impl::SharedPtrControlBlockState::seperatePolymorphic);
 			using other_control_block_type = impl::SharedPtrControlBlockSeperate<OtherDataType>;
 			using other_control_block_type_alloc = Alloc::template rebind<other_control_block_type>;
-			other_control_block_type* otherControlBlockSeperate = other_control_block_type_alloc::allocate(1);
+			other_control_block_type* otherControlBlockSeperate = other_control_block_type_alloc::allocate(1).mPtr;
 			natl::construct<other_control_block_type>(otherControlBlockSeperate, dataPtr, deleter, DefaultDeleter<other_control_block_type, other_control_block_type_alloc>());
 			controlBlockSeperatePolymorphic = static_cast<control_block_seperate_polymorphic*>(otherControlBlockSeperate);
 		}
@@ -1790,7 +1790,7 @@ namespace natl {
 			requires(IsAllocatorC<Alloc>&& IsConstructibleC<DataType, ConstructArgTypes...>)
 		constexpr SharedPtr(SharedPtrFusedConstruct, Alloc, ConstructArgTypes&&... constructArgs) noexcept {
 			if (isConstantEvaluated()) {
-				DataType* ptr = Alloc::template rebind<DataType>::allocate(1);
+				DataType* ptr = Alloc::template rebind<DataType>::allocate(1).mPtr;
 				natl::construct(ptr, natl::forward<ConstructArgTypes>(constructArgs)...);
 				constructContexpr<DataType, Alloc>(
 					ptr,
@@ -1802,7 +1802,7 @@ namespace natl {
 
 
 			using control_block_fused_alloc = Alloc::template rebind<control_block_fused>;
-			controlBlockFused = control_block_fused_alloc::allocate(1);
+			controlBlockFused = control_block_fused_alloc::allocate(1).mPtr;
 
 			natl::construct<control_block_fused>(controlBlockFused,
 				typename control_block_fused::pre_delete_function_type(),

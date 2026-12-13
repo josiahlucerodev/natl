@@ -34,8 +34,7 @@ namespace natl {
     }
 
     template<typename DataType>
-    constexpr void defaultConstructAll(DataType* dataPtr, const Size count)
-        noexcept(std::is_nothrow_constructible_v<DataType>) {
+    constexpr void defaultConstructAll(DataType* dataPtr, const Size count) noexcept {
 
         if (!isConstantEvaluated()) {
             if constexpr (IsIterPtrZeroMemsetAble<DataType*, DataType> && CanGetSizeFormIterPtrSub<DataType*, Size>) {
@@ -50,8 +49,7 @@ namespace natl {
     }
 
     template<typename DataType>
-    constexpr void deconstructAll(DataType* dataPtr, const Size count)
-        noexcept(std::is_nothrow_destructible_v<DataType>) {
+    constexpr void deconstructAll(DataType* dataPtr, const Size count) noexcept {
         if (!isConstantEvaluated()) {
             if constexpr (IsTriviallyDestructible<DataType>) {
                 iterPtrMemset<DataType*>(dataPtr, 0, count);
@@ -65,10 +63,18 @@ namespace natl {
     }
 
     template<typename DataType>
-    constexpr void deconstruct(DataType* dataPtr)
-        noexcept(std::is_nothrow_destructible_v<DataType>) {
+    constexpr void deconstruct(DataType* dataPtr) noexcept {
         deconstructAll<DataType>(dataPtr, 1);
     }
+
+    template<typename DataType, typename... ConstructArgTypes>
+    constexpr void reconstruct(DataType* dataPtr, ConstructArgTypes&&... constructArgs) noexcept {
+        deconstruct<DataType>(dataPtr);
+        Byte* ptr = reinterpret_cast<Byte*>(dataPtr);
+        fill<Byte*, Byte>(ptr, ptr + natl::getTypeByteSize<DataType>(), Byte(0));
+        construct<DataType, ConstructArgTypes...>(dataPtr, natl::forward<ConstructArgTypes>(constructArgs)...);
+    }
+
 
     template<typename Iter, typename ForwardIter>
         requires(IsIterPtr<Iter> && IsIterPtr<ForwardIter>)

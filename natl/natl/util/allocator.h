@@ -19,73 +19,6 @@
 //@export
 namespace natl {
 	constexpr inline Size defaultAllocateAlignment = 8;
-	struct TrackedAllocator;
-	using TrackedAllocatorId = Id;
-
-	enum struct TrackAllocatorError {
-		none = 0,
-		noExecutionSession,
-		nullAllocationGlobalTracker,
-		wrongStorage,
-	};
-
-	enum struct UntrackAllocatorError {
-		none = 0,
-		noExecutionSession,
-		nullAllocationGlobalTracker,
-		nullTrackedAllocator,
-		wrongStorage,
-		allocaterNotFound,
-	};
-
-	using TrackedAllocatorDeallocateFunc = void(*)(void*, Size);
-
-	struct TrackAllocatorResult {
-	public:
-		ObserverPtr<TrackedAllocator> trackedAllocator;
-		TrackAllocatorError error;
-	public:
-		inline Bool hasError() {
-			return error != TrackAllocatorError::none;
-		}
-		inline Bool hasTraker() {
-			return error == TrackAllocatorError::none;
-		}
-	};
-
-	struct TopTrackedAllocator {
-	public:
-		OptionPtr<TrackedAllocator> trackedAllocator;
-
-	public:
-		constexpr OptionPtr<TrackedAllocator> getTrackedAllocator() noexcept {
-			return trackedAllocator;
-		}
-		constexpr void setTrackedAllocator(TrackedAllocator* trackedAllocatorIn) noexcept {
-			trackedAllocator = trackedAllocatorIn;
-		}
-	};
-
-	struct GlobalTracker;
-	TrackAllocatorResult trackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker, 
-		TrackedAllocatorDeallocateFunc deallocateFunc, OptionPtr<TopTrackedAllocator> topTrackedAllocator = nullptr) noexcept;
-	UntrackAllocatorError untrackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker, 
-		ObserverPtr<TrackedAllocator> trackedAllocator) noexcept;
-
-
-	enum struct TrackAllocationError {
-		none = 0,
-		nullTrackedAllocator,
-		alreadyExist,
-	};
-	enum struct UntrackAllocationError {
-		none = 0,
-		nullTrackedAllocator,
-		notFound,
-	};
-
-	TrackAllocationError trackAllocation(ObserverPtr<TrackedAllocator> trackedAllocator, const void* ptr, const Size size) noexcept;
-	UntrackAllocationError untrackAllocation(ObserverPtr<TrackedAllocator> trackedAllocator, const void* ptr, const Size size) noexcept;
 
 	enum struct AllocateFlags {
 		none = 0,
@@ -105,6 +38,36 @@ namespace natl {
 	};
 	using ByteAllocResult = AllocResult<Byte>;
 
+	constexpr void zeroMemory(Byte* ptr, Size size) noexcept {
+		for (Size i = 0; i < size; i++) {
+			ptr[i] = Byte(0);
+		}
+	}
+	constexpr void zeroMemory(ByteAllocResult allocResult) noexcept {
+		zeroMemory(allocResult.mPtr, allocResult.mSize);
+	}
+
+	template<typename Type>
+	struct DefaultAllocFunc {
+		constexpr static Bool allocatePre(const AllocateFlags flags) noexcept {
+			return flags != AllocateFlags::remappable && flags != AllocateFlags::largePages;
+		}
+		constexpr static Bool alignedAllocatePre(const Size alignment, const AllocateFlags flags) noexcept {
+			return flags != AllocateFlags::remappable && flags != AllocateFlags::largePages;
+		}
+		constexpr static Bool deallocatePre(Type* ptr) noexcept {
+			return ptr != nullptr;
+		}
+		
+		constexpr static Bool allocatePost(AllocResult<Type> allocResult, const AllocateFlags flags) noexcept {
+			if (!isConstantEvaluated() && allocResult.mPtr != nullptr && flags == AllocateFlags::zeroed) {
+				zeroMemory(reinterpret_cast<natl::Byte>(allocResult.mPtr), allocResult.mSize * sizeof(Type));
+			}
+		}
+
+	};
+	
+
 #ifdef NATL_COMPILER_MSVC
 #pragma warning(push)
 #pragma warning(disable : 4180)
@@ -122,10 +85,9 @@ namespace natl {
 			typename Alloc::alloc_result;
 
 			// Allocate and deallocate memory
-			//{ Alloc::allocate(natl::declval<typename Alloc::size_type>()) } -> natl::SameAs<typename Alloc::alloc_result>;
-			//{ Alloc::allocate(natl::declval<typename Alloc::size_type>()) } -> natl::SameAs<typename Alloc::pointer>;
-			{ Alloc::deallocate(natl::declval<typename Alloc::pointer>(), natl::declval<typename Alloc::size_type>()) };
-			{ Alloc::deallocate(natl::declval<typename Alloc::pointer>()) };
+			{ Alloc::allocate(natl::declval<typename Alloc::size_type>()) } -> natl::SameAs<typename Alloc::alloc_result>;
+			{ Alloc::deallocate(natl::declval<typename Alloc::pointer>(), natl::declval<typename Alloc::size_type>()) } -> IsSameC<Bool>;
+			{ Alloc::deallocate(natl::declval<typename Alloc::pointer>()) } -> IsSameC<Bool>;
 			{ typename Alloc::value_type{} } -> IsSameC<natl::Byte>;
 	};
 	template<typename Type> constexpr inline Bool IsAllocator = IsAllocatorC<Type>;
@@ -149,7 +111,7 @@ namespace natl {
 		using alloc_result = AllocResult<Type>;
 	};
 
-	Byte* stdAlignedAllocate(Size alignment, Size size) noexcept;
+	Byte* stdAlignedAllocate(Size size, Size alignment) noexcept;
 	void stdAlignedDeallocate(Byte* ptr) noexcept;
 
 	using AllocatorDefaultType = natl::Byte;
@@ -168,52 +130,83 @@ namespace natl {
 		template <typename Other>
 		using rebind = UntrackedStandardAllocator<Other>;
 		using allocator_type = UntrackedStandardAllocator<value_type>;
+	private:
+		constexpr static Bool testFlag(AllocateFlags lhs, AllocateFlags rhs) noexcept {
+			return (lhs & rhs) != AllocateFlags::none;
+		}
 
 	public:
-		[[nodiscard]] constexpr static pointer allocate(const Size number) noexcept {
-			pointer ptr;
-			if (isConstantEvaluated()) {
-				ptr = std::allocator<DataType>().allocate(static_cast<StdSize>(number));
-			} else {
-				ptr = reinterpret_cast<pointer>(stdAlignedAllocate(alignof(DataType), sizeof(DataType) * number));
+		[[nodiscard]] constexpr static alloc_result allocate(const Size number, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			alloc_result result{};
+			if (testFlag(flags, AllocateFlags::remappable) || testFlag(flags, AllocateFlags::largePages)) {
+				return result;
 			}
-			return ptr;
-		}
-		[[nodiscard]] constexpr static pointer allocateAligned(const Size number, const Size alignment) noexcept {
-			auto maxFunc = [](Size s1, Size s2) -> Size {
-				return (s1 > s2) ? s1 : s2;
-			};
-
-			pointer ptr;
+			
 			if (isConstantEvaluated()) {
-				ptr = std::allocator<DataType>().allocate(static_cast<StdSize>(number));
+				result.mPtr = std::allocator<DataType>().allocate(static_cast<StdSize>(number));
 			} else {
-				ptr = reinterpret_cast<pointer>(stdAlignedAllocate(maxFunc(alignof(DataType), alignment), sizeof(DataType) * number));
+				result.mPtr = reinterpret_cast<pointer>(stdAlignedAllocate(sizeof(DataType) * number, alignof(DataType)));
 			}
-			return ptr;
+
+			if (result.mPtr != nullptr) {
+				result.mSize = number;
+			}
+
+			if constexpr (isConstantEvaluated() && IsSameC<natl::Byte, Decay<DataType>>) {
+				zeroMemory(result);
+			} else if (!isConstantEvaluated() && result.mPtr != nullptr && testFlag(flags, AllocateFlags::zeroed)) {
+				zeroMemory(reinterpret_cast<natl::Byte*>(result.mPtr), result.mSize * sizeof(DataType));
+			}
+
+			return result;
+		}
+		[[nodiscard]] constexpr static alloc_result allocateAligned(const Size number, const Size alignment, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			alloc_result result{};
+			if (testFlag(flags, AllocateFlags::remappable) || testFlag(flags, AllocateFlags::largePages)) {
+				return result;
+			}
+			
+			if (isConstantEvaluated()) {
+				result.mPtr = std::allocator<DataType>().allocate(static_cast<StdSize>(number));
+			} else {
+				auto maxFunc = [](Size s1, Size s2) -> Size {
+					return (s1 > s2) ? s1 : s2;
+				};
+				result.mPtr = reinterpret_cast<pointer>(stdAlignedAllocate(sizeof(DataType) * number, maxFunc(alignof(DataType), alignment)));
+			}
+
+			if (result.mPtr != nullptr) {
+				result.mSize = number;
+			}
+
+			if constexpr (isConstantEvaluated() && IsSameC<natl::Byte, Decay<DataType>>) {
+				zeroMemory(result);
+			} else if (!isConstantEvaluated() && result.mPtr != nullptr && testFlag(flags, AllocateFlags::zeroed)) {
+				zeroMemory(reinterpret_cast<natl::Byte*>(result.mPtr), result.mSize * sizeof(DataType));
+			}
+
+			return result;
 		}
 
-		constexpr void static deallocate(pointer ptr, const Size number) noexcept {
-			if (!ptr) { return; }
+		constexpr static Bool deallocate(pointer ptr, const Size number) noexcept {
+			if (!ptr) { return false; }
 			if (isConstantEvaluated()) {
 				std::allocator<DataType>().deallocate(ptr, static_cast<StdSize>(number));
 			} else {
 				stdAlignedDeallocate(reinterpret_cast<Byte*>(ptr));
 			}
+			return true;
 		}
-		void static deallocate(pointer ptr) noexcept {
-			if (!ptr) { return; }
+		static Bool deallocate(pointer ptr) noexcept {
+			if (!ptr) { return false; }
 			stdAlignedDeallocate(reinterpret_cast<Byte*>(ptr));
+			return true;
 		}
 	};
 
-	Bool isAllocationTrackingEnabled() noexcept;
-	Bool enableAllocationTracking() noexcept;
-	OptionPtr<GlobalTracker> getAllocationGlobalTracker() noexcept;
-
 	namespace impl {
 		void standardAllocatorTrack(void* ptr, const Size size) noexcept;
-		void standardAllocatorUntrack(void* ptr) noexcept;
+		void standardAllocatorUntrack(void* ptr, const Size size) noexcept;
 	}
 	Bool isStandardAllocatorTrackingEnabled() noexcept;
 	Bool enableStadardAllocatorTracking() noexcept;
@@ -241,36 +234,39 @@ namespace natl {
 		constexpr static inline Bool isMeshable = false;
 
 	public:
-		[[nodiscard]] constexpr static pointer allocate(const Size number) noexcept {
-			pointer ptr = typed_support_allocator::allocate(number);
+		[[nodiscard]] constexpr static alloc_result allocate(const Size number, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			alloc_result result = typed_support_allocator::allocate(number, flags);
 			if (!isConstantEvaluated()) {
-				impl::standardAllocatorTrack(reinterpret_cast<void*>(ptr), number * sizeof(value_type));
+				impl::standardAllocatorTrack(reinterpret_cast<void*>(result.mPtr), number * sizeof(value_type));
 			}
-			return ptr;
+			return result;
 		}
-		[[nodiscard]] constexpr static pointer allocateAligned(const Size number, const Size alignment) noexcept {
-			pointer ptr = typed_support_allocator::allocateAligned(number, alignment);
+		[[nodiscard]] constexpr static alloc_result allocateAligned(const Size number, const Size alignment, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			alloc_result result = typed_support_allocator::allocateAligned(number, alignment, flags);
 			if (!isConstantEvaluated()) {
-				impl::standardAllocatorTrack(reinterpret_cast<void*>(ptr), number * sizeof(value_type));
+				impl::standardAllocatorTrack(reinterpret_cast<void*>(result.mPtr), number * sizeof(value_type));
 			}
-			return ptr;
+			return result;
 		}
 
-		constexpr void static deallocate(pointer ptr, const Size number) noexcept {
+		constexpr static Bool deallocate(pointer ptr, const Size number) noexcept {
 			if (!ptr) { 
-				return; 
+				return false; 
 			}
 			if (!isConstantEvaluated()) {
-				impl::standardAllocatorUntrack(reinterpret_cast<void*>(ptr));
+				impl::standardAllocatorUntrack(reinterpret_cast<void*>(ptr), sizeof(value_type) * number);
 			}
-			typed_support_allocator::deallocate(ptr, number);
+			return typed_support_allocator::deallocate(ptr, number);
 		}
-		void static deallocate(pointer ptr) noexcept {
+
+		static Bool deallocate(pointer ptr) noexcept {
 			if (!ptr) {
-				return;
+				return false;
 			}
-			impl::standardAllocatorUntrack(reinterpret_cast<void*>(ptr));
-			typed_support_allocator::deallocate(ptr);
+			if (!isConstantEvaluated()) {
+				impl::standardAllocatorUntrack(reinterpret_cast<void*>(ptr), 0);
+			}
+			return typed_support_allocator::deallocate(ptr);
 		}
 	};
 
@@ -305,18 +301,21 @@ namespace natl {
 		constexpr static inline Size minAlignment = MinAlignment;
 
 	public:
-		[[nodiscard]] constexpr static pointer allocate(const Size number) noexcept {
-			return typed_support_allocator::allocateAligned(number, minAlignment);
+		[[nodiscard]] constexpr static alloc_result allocate(const Size number, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			return typed_support_allocator::allocateAligned(number, minAlignment, flags);
 		}
-		[[nodiscard]] constexpr static pointer allocateAligned(const Size number, const Size alignment) noexcept {
+		[[nodiscard]] constexpr static alloc_result allocateAligned(const Size number, const Size alignment, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			auto maxFunc = [](Size s1, Size s2) -> Size {
 				return (s1 > s2) ? s1 : s2;
 			};
-			return typed_support_allocator::allocateAligned(number, maxFunc(minAlignment, alignment));
+			return typed_support_allocator::allocateAligned(number, maxFunc(minAlignment, alignment), flags);
 		}
 
-		constexpr void static deallocate(pointer ptr, const Size number) noexcept {
-			typed_support_allocator::deallocate(ptr, number);
+		constexpr static Bool deallocate(pointer ptr, const Size number) noexcept {
+			return typed_support_allocator::deallocate(ptr, number);
+		}
+		static Bool deallocate(pointer ptr) noexcept {
+			return typed_support_allocator::deallocate(ptr);
 		}
 	};
 

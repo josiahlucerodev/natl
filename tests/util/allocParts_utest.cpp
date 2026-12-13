@@ -32,6 +32,8 @@ struct OsAllocTestSuiteTests {
 	NATL_REGISTER_TEST(zeroedTest);
 };
 
+NATL_REGISTER_STD_TESTS(OsAllocTestSuite);
+
 template<natl::Size vMinAlloc, natl::Size vMaxAlloc, typename Alloc>
 struct FreeListAllocTestSuite : public natl::TestSuite<FreeListAllocTestSuite<vMinAlloc, vMaxAlloc, Alloc>> {
 	using alloc_type = Alloc;
@@ -363,8 +365,6 @@ struct SlabTestSuiteTests {
 	NATL_REGISTER_TEST(meshTest);
 };
 
-NATL_REGISTER_STD_TESTS(OsAllocTestSuite);
-
 struct SlabBitmap16AllocTestSuite : SlabTestSuite<16, natl::BindAllocComposer<natl::SlabBitmapAllocRoot<16, os_alloc>::alloc, region_manager>> {};
 NATL_REGISTER_TESTS(SlabBitmap16AllocTestSuite, SlabTestSuiteTests);
 
@@ -401,9 +401,164 @@ NATL_REGISTER_TESTS(SlabList256AllocTestSuite, SlabTestSuiteTests);
 struct SlabList512AllocTestSuite : SlabTestSuite<512, natl::BindAllocComposer<natl::SlabListAllocRoot<512, os_alloc>::alloc, region_manager>> {};
 NATL_REGISTER_TESTS(SlabList512AllocTestSuite, SlabTestSuiteTests);
 
-/*
-struct FreeList1024AllocTestSuite : FreeListAllocTestSuite<16, 1024, natl::BindAllocComposer<natl::FreeListAllocRoot<os_alloc>::alloc, region_manager>> {};
-NATL_REGISTER_TESTS(FreeList1024AllocTestSuite, FreeListAllocTestSuiteTests);
-*/
+struct PolymorphicAllocTestSuite : public natl::TestSuite<PolymorphicAllocTestSuite> {};
+
+template<typename test_suite_type = PolymorphicAllocTestSuite>
+struct PolymorphicAllocTestSuiteTests {
+	struct TestStruct {
+		natl::Size m1;
+		natl::Size m2;
+	};
+	constexpr static natl::Size allocSize = sizeof(TestStruct);
+	using binded_alloc_composer = natl::BindAllocComposer<natl::SlabBitmapAllocRoot<allocSize, os_alloc>::alloc, region_manager>;
+
+	constexpr static void singalAllocTest(test_suite_type& ts) noexcept {
+		auto alloc = natl::makePolymorphicAlloc<binded_alloc_composer>();
+		alloc.init();
+		
+		natl::ByteAllocResult allocResult = alloc.allocate(allocSize);
+		ts.assertEqual(allocSize, allocResult.mSize);
+		ts.assertNotNull(allocResult.mPtr);
+		
+		ts.assertTrue(alloc.deallocate(allocResult.mPtr, allocResult.mSize));
+
+		alloc.deinit();
+		ts.assertFalse(alloc.isInit());
+	}
+	NATL_REGISTER_TEST_CONSTEXPR(singalAllocTest);
+
+	constexpr static void adapterAllocTest(test_suite_type& ts) noexcept {
+		auto alloc = natl::makePolymorphicAlloc<binded_alloc_composer>();
+		auto adpaterAlloc = natl::adaptPolymorphicAlloc<TestStruct>(alloc);
+		adpaterAlloc.init();
+
+		natl::AllocResult<TestStruct> allocResult = adpaterAlloc.allocate(1);
+		ts.assertEqual(1, allocResult.mSize);
+		ts.assertNotNull(allocResult.mPtr);
+
+		ts.assertTrue(adpaterAlloc.deallocate(allocResult.mPtr, 1));
+
+		adpaterAlloc.deinit();
+		ts.assertFalse(adpaterAlloc.isInit());
+	}
+	NATL_REGISTER_TEST_CONSTEXPR(adapterAllocTest);
+};
+NATL_REGISTER_STD_TESTS(PolymorphicAllocTestSuite);
+
+struct MonotonicAllocTestSuite : public natl::TestSuite<MonotonicAllocTestSuite> {};
+
+template<typename test_suite_type = MonotonicAllocTestSuite>
+struct MonotonicAllocTestSuiteTests {
+	using binded_stack_composer = natl::BindAllocComposer<natl::SignalStackAllocRoot<natl::pageSize64k, 8>::alloc, natl::NullAllocRegionManager<natl::pageSize64k>>;
+
+	constexpr static void singleAllocTest(test_suite_type& ts) noexcept {
+		static binded_stack_composer bindedStackComposer;
+		natl::reconstruct(&bindedStackComposer);
+		ts.assertTrue(bindedStackComposer.init());
+
+		using stack_alloc = natl::LocalAllocator<bindedStackComposer>;
+		using binded_alloc_composer = natl::BindAllocComposer<natl::MonotonicAllocRoot<stack_alloc>::alloc, natl::NullAllocRegionManager<natl::pageSize64k>>;
+		
+		binded_alloc_composer alloc{};
+		ts.assertTrue(alloc.init());
+
+		natl::ByteAllocResult allocResult = alloc.allocate(alignof(natl::Size), sizeof(natl::Size), natl::AllocateFlags::none);
+		ts.assertEqual(sizeof(natl::Size), allocResult.mSize);
+		ts.assertNotNull(allocResult.mPtr);
+
+		ts.assertTrue(alloc.deallocate(allocResult.mPtr));
+
+		alloc.deinit();
+		ts.assertFalse(alloc.isInit());
+	}
+	NATL_REGISTER_TEST(singleAllocTest);
+
+	constexpr static void multiAllocTest(test_suite_type& ts) noexcept {
+		static binded_stack_composer bindedStackComposer;
+		using alloc_result = natl::AllocResult<natl::Size>;
+		natl::reconstruct(&bindedStackComposer);
+		ts.assertTrue(bindedStackComposer.init());
+		
+		using stack_alloc = natl::LocalAllocator<bindedStackComposer>;
+		using binded_alloc_composer = natl::BindAllocComposer<natl::MonotonicAllocRoot<stack_alloc>::alloc, natl::NullAllocRegionManager<natl::pageSize64k>>;
+		static binded_alloc_composer monotonicAlloc;
+		using alloc = natl::MakeAllocator<natl::LocalAllocator<monotonicAlloc>>::alloc<natl::Size>;
+		natl::reconstruct(&monotonicAlloc);
+		ts.assertTrue(monotonicAlloc.init());
+
+		constexpr static natl::Size allocCount = 1000;
+		natl::Array<alloc_result, allocCount> allocResults;
+		for (natl::Size i : natl::Repeat(allocCount)) {
+			alloc_result& allocResult = allocResults[i];
+			allocResult = alloc::allocate(1);
+			ts.assertEqual(allocResult.mSize, 1);
+			ts.assertNotNull(allocResult.mPtr);
+			*allocResult.mPtr = i;
+		}
+
+		for (natl::Size i : natl::Repeat(allocCount)) {
+			alloc_result& allocResult = allocResults[i];
+			ts.assertEqual(i, *allocResult.mPtr);
+		}
+
+		monotonicAlloc.deinit();
+		ts.assertFalse(monotonicAlloc.isInit());
+	}
+	NATL_REGISTER_TEST(multiAllocTest);
+};
+
+NATL_REGISTER_STD_TESTS(MonotonicAllocTestSuite);
+
+struct GroupAllocTestSuite : public natl::TestSuite<GroupAllocTestSuite> {};
+
+template<typename test_suite_type = GroupAllocTestSuite>
+struct GroupAllocTestSuiteTests {
+	constexpr static natl::Size blockSize = 512;
+
+	using alloc_type = natl::BindAllocComposer<
+		typename natl::GroupAllocComposer<256, os_alloc,
+				natl::SlabBitmapAllocRoot<blockSize, os_alloc>::alloc,
+				natl::StandardRNG
+		>::alloc,
+		region_manager
+	>;
+
+	static void randomAllocsTest(test_suite_type& ts) noexcept {
+		alloc_type alloc;
+		alloc.init();
+
+		constexpr natl::Size maxLiveAllocs = 1024;
+		constexpr natl::Size maxActions = maxLiveAllocs * 32;
+		natl::Array<natl::ByteAllocResult, maxLiveAllocs> allocResults{};
+		for (natl::Size NATL_UNUSED_PLACE_HOLDER_NAME : natl::Repeat(maxActions)) {
+			natl::ByteAllocResult& allocResult = allocResults[ts.getRNG().randomUI64(0, maxLiveAllocs - 1)];
+			if (allocResult.mPtr == nullptr) {
+				allocResult = alloc.allocate(8, blockSize, natl::AllocateFlags::zeroed);
+				if (allocResult.mPtr == nullptr) {
+					continue;
+				}
+
+				ts.assertEqual(blockSize, allocResult.mSize);
+				natl::Size* ptr = reinterpret_cast<natl::Size*>(allocResult.mPtr);
+				for (natl::Size i : natl::Repeat(blockSize / sizeof(natl::Size))) {
+					ptr[i] = i;
+				}
+			} else {
+				natl::Size* ptr = reinterpret_cast<natl::Size*>(allocResult.mPtr);
+				for (natl::Size i : natl::Repeat(blockSize / sizeof(natl::Size))) {
+					ts.assertEq(i, ptr[i]);
+				}
+				natl::zeroMemory(allocResult.mPtr, blockSize);
+				ts.assertTrue(alloc.deallocate(allocResult.mPtr));
+				allocResult = natl::ByteAllocResult{};
+			}
+		}
+
+		alloc.deinit();
+	}
+	NATL_REGISTER_TEST(randomAllocsTest);
+};
+
+NATL_REGISTER_STD_TESTS(GroupAllocTestSuite);
 
 NATL_TESTS_MAIN();

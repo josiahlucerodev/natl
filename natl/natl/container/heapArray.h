@@ -42,10 +42,10 @@ namespace natl {
 			other.arrayDataPtr = nullptr;
 			other.arraySize = 0;
 		}
-		constexpr HeapArray(const size_type count) noexcept : arrayDataPtr(typed_allocator_type::allocate(count)), arraySize(count) {
+		constexpr HeapArray(const size_type count) noexcept : arrayDataPtr(typed_allocator_type::allocate(count).mPtr), arraySize(count) {
 			constructAll();
 		}
-		constexpr HeapArray(const size_type count, const value_type& value) noexcept : arrayDataPtr(typed_allocator_type::allocate(count)), arraySize(count) {
+		constexpr HeapArray(const size_type count, const value_type& value) noexcept : arrayDataPtr(typed_allocator_type::allocate(count).mPtr), arraySize(count) {
 			pointer fillDstPtrFirst = arrayDataPtr;
 			pointer fillDstPtrLast = fillDstPtrFirst + count;
 			natl::uninitializedFill<pointer, value_type>(fillDstPtrFirst, fillDstPtrLast, value);
@@ -57,7 +57,7 @@ namespace natl {
 				arraySize = 0;
 			} else if (allocationMoveAdapater.requiresCopy()) {
 				arraySize = allocationMoveAdapater.capacity();
-				arrayDataPtr = typed_allocator_type::allocate(arraySize);
+				arrayDataPtr = typed_allocator_type::allocate(arraySize).mPtr;
 
 				pointer copyDstPtr = arrayDataPtr;
 				const_pointer copySrcPtrFirst = allocationMoveAdapater.data();

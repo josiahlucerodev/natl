@@ -24,7 +24,7 @@
     </Type>
 
     <Type Name="natl::BaseStringView&lt;*&gt;">
-      <DisplayString>{_dataPtr, sb}</DisplayString>
+      <DisplayString>{_dataPtr, [_stringLength]sb}</DisplayString>
       <Expand>
          <Item Name="[size]">_stringLength</Item>
          <Item Name="[ptr]">_dataPtr</Item>
@@ -58,5 +58,29 @@
 
       </Expand>
     </Type>
+
+	<Type Name="natl::DynArray&lt;*&gt;">
+		<DisplayString>size = {arraySize}, capacity = {arrayCapacity}</DisplayString>
+		<Expand>
+			<Item Name="[size]">arraySize</Item>
+			<Item Name="[Capacity]">arrayCapacity</Item>
+			<ArrayItems>
+				<Size>arraySize</Size>
+				<ValuePointer>arrayDataPtr</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
+
+	<Type Name="natl::SmallDynArray&lt;*&gt;">
+		<DisplayString>size = {arraySize}, capacity = {arrayCapacity}</DisplayString>
+		<Expand>
+			<Item Name="[size]">arraySize</Item>
+			<Item Name="[Capacity]">arrayCapacity</Item>
+			<ArrayItems>
+				<Size>arraySize</Size>
+				<ValuePointer>arrayDataPtr</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
 
 </AutoVisualizer>

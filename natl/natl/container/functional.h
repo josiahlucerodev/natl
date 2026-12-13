@@ -49,7 +49,7 @@ namespace natl {
 						construct<Callable>(static_cast<Callable*>(location), functor);
 						return nullptr;
 					} else {
-						Callable* newCallable = Alloc::template rebind<Callable>::allocate(1);
+						Callable* newCallable = Alloc::template rebind<Callable>::allocate(1).mPtr;
 						construct<Callable>(newCallable, functor);
 						return static_cast<callable_base*>(newCallable);
 					}
@@ -62,7 +62,7 @@ namespace natl {
 					construct<Callable>(static_cast<Callable*>(location), move(functor));
 					return nullptr;
 				} else {
-					Callable* newCallable = Alloc::template rebind<Callable>::allocate(1);
+					Callable* newCallable = Alloc::template rebind<Callable>::allocate(1).mPtr;
 					construct<Callable>(newCallable, move(functor));
 					return static_cast<callable_base*>(newCallable);
 				}
@@ -114,7 +114,7 @@ namespace natl {
 				return [](const constexpr_callable_base* callableBase) noexcept -> constexpr_callable_base* {
 					if constexpr (IsCopyConstructibleC<Functor>) {
 						using constexpr_callable_alloc = DefaultAllocator::template rebind<ConstexprCallable>;
-						ConstexprCallable* newCallable = constexpr_callable_alloc::allocate(1);
+						ConstexprCallable* newCallable = constexpr_callable_alloc::allocate(1).mPtr;
 						construct<ConstexprCallable>(newCallable, static_cast<const ConstexprCallable*>(callableBase)->functor);
 
 						return static_cast<constexpr_callable_base*>(newCallable);
@@ -345,7 +345,7 @@ namespace natl {
 					if (isConstantEvaluated()) {
 						using constexpr_callable_type = impl::ConstexprCallable<Functor, ReturnType, ArgTypes...>;
 						using constexpr_callable_type_alloc = DefaultAllocator::template rebind<constexpr_callable_type>;
-						constexpr_callable_type* newConstexprCallable = constexpr_callable_type_alloc::allocate(1);
+						constexpr_callable_type* newConstexprCallable = constexpr_callable_type_alloc::allocate(1).mPtr;
 						construct<constexpr_callable_type>(newConstexprCallable, move(functor));
 
 						functionStorageType = impl::FunctionStorageType::constexprCallable;
@@ -360,7 +360,7 @@ namespace natl {
 						} else {
 							numberOfBytesUsed = TypeByteSize<FunctorCallableType>;
 							functionStorageType = impl::FunctionStorageType::heapCallable;
-							FunctorCallableType* functorCallable = Alloc::template rebind<FunctorCallableType>::allocate(1);
+							FunctorCallableType* functorCallable = Alloc::template rebind<FunctorCallableType>::allocate(1).mPtr;
 							construct<FunctorCallableType>(functorCallable, move(functor));
 							heapCallable = static_cast<callable_base*>(functorCallable);
 						}

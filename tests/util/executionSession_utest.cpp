@@ -39,7 +39,7 @@ struct ExecutionSessionTestSuiteTests {
 		{
 			for (natl::Size i : natl::Repeat(100)) {
 				constexpr natl::Size size = natl::abbr::MB.convertTo<natl::abbrt::B>().value();
-				auto ptr = natl::DefaultAllocator::allocate(size);
+				auto ptr = natl::DefaultAllocator::allocate(size).mPtr;
 				if (i % 2) {
 					natl::DefaultAllocator::deallocate(ptr, size);
 				}

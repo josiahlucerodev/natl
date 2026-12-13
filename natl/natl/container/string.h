@@ -60,6 +60,8 @@ namespace natl {
 
 		constexpr static Bool enableSmallString = true;
 	private:
+		using alloc_result = AllocResult<value_type>;
+
 		constexpr static Bool enableIncreasedSmallBufferSize = 
 			sizeof(BaseStringBaseMembersRef) + bufferSize <= 64
 			&& TypeByteSize<CharType> == 1 &&
@@ -883,7 +885,9 @@ namespace natl {
 				if (reserveTest(newCapacity)) { return; }
 				newCapacity += 1;
 
-				pointer newStringPtr = typed_allocator_type::allocate(newCapacity);
+				alloc_result newStringAlloc = typed_allocator_type::allocate(newCapacity);
+				pointer newStringPtr = newStringAlloc.mPtr;
+				newCapacity = newStringAlloc.mSize;
 
 				const_pointer srcStringPtrFirst = data();
 				const_pointer srcStringPtrLast = srcStringPtrFirst + size();
@@ -926,7 +930,7 @@ namespace natl {
 		}
 
 		constexpr void shrink_to_fit() {
-			const size_type newCapacity = size() + 1;
+			size_type newCapacity = size() + 1;
 			const Bool sameSize = newCapacity == capacity();
 			const Bool canBeSmallString = newCapacity <= smallStringCapacity();
 			if (isSmallString()) {
@@ -964,7 +968,10 @@ namespace natl {
 				release();
 				stringSizeAndSmallStringFlag = 0;
 			} else {
-				pointer newStringPtr = typed_allocator_type::allocate(newCapacity);
+				alloc_result newStringAlloc = typed_allocator_type::allocate(newCapacity);
+				pointer newStringPtr = newStringAlloc.mPtr;
+				newCapacity = newStringAlloc.mSize;
+
 				const_pointer srcStringPtrFirst = stringPtr;
 				const_pointer srcStringPtrLast = stringPtr + newCapacity;
 				uninitializedCopyNoOverlap<const_pointer, pointer>(srcStringPtrFirst, srcStringPtrLast, newStringPtr);

@@ -443,7 +443,7 @@ namespace natl {
             constexpr TypeErasedBackInsertIteratorDataConstexpr(Container* containerIn) noexcept : container(containerIn) {}
 
             constexpr static data_constexpr_polymorphic* createNew(Container* newContainer) noexcept {
-                TypeErasedBackInsertIteratorDataConstexpr* newData = typed_allocator_type::allocate(1);
+                TypeErasedBackInsertIteratorDataConstexpr* newData = typed_allocator_type::allocate(1).mPtr;
                 construct(newData, newContainer);
                 return static_cast<data_constexpr_polymorphic*>(newData);;
             }

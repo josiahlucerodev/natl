@@ -100,7 +100,7 @@ namespace natl {
 				TypeInfo numberInfo;
 			};
 
-			using MemberInfo = NamedVariant<
+			using MemberInfo = Variant<
 				NamedElement<"op", OpInfo>,
 				NamedElement<"enum", EnumInfo>,
 				NamedElement<"farray", FarrayInfo>,

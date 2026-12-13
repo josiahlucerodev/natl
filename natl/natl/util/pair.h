@@ -14,7 +14,7 @@ namespace natl {
 		using second_type = DataTypeSecond;
 	public:
 		DataTypeFirst first;
-		DataTypeFirst second;
+		DataTypeSecond second;
 	public:
 		//constructor
 		constexpr Pair() noexcept = default;

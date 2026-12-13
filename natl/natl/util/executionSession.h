@@ -175,4 +175,76 @@ namespace natl {
 
 	Expect<ObserverPtr<GlobalTracker>, RegisterGlobalTrakerError> registerAllocationGlobalTraker(
 		const ConstAsciiStringView& name, OptionPtr<TopGlobalTracker> top = nullptr) noexcept;
+
+	// Allocator
+	struct TrackedAllocator;
+	using TrackedAllocatorId = Id;
+
+	enum struct TrackAllocatorError {
+		none = 0,
+		noExecutionSession,
+		nullAllocationGlobalTracker,
+		wrongStorage,
+	};
+
+	enum struct UntrackAllocatorError {
+		none = 0,
+		noExecutionSession,
+		nullAllocationGlobalTracker,
+		nullTrackedAllocator,
+		wrongStorage,
+		allocaterNotFound,
+	};
+
+	using TrackedAllocatorDeallocateFunc = void(*)(void*, Size);
+
+	struct TrackAllocatorResult {
+	public:
+		ObserverPtr<TrackedAllocator> trackedAllocator;
+		TrackAllocatorError error;
+	public:
+		inline Bool hasError() {
+			return error != TrackAllocatorError::none;
+		}
+		inline Bool hasTraker() {
+			return error == TrackAllocatorError::none;
+		}
+	};
+
+	struct TopTrackedAllocator {
+	public:
+		OptionPtr<TrackedAllocator> trackedAllocator;
+
+	public:
+		constexpr OptionPtr<TrackedAllocator> getTrackedAllocator() noexcept {
+			return trackedAllocator;
+		}
+		constexpr void setTrackedAllocator(TrackedAllocator* trackedAllocatorIn) noexcept {
+			trackedAllocator = trackedAllocatorIn;
+		}
+	};
+
+	TrackAllocatorResult trackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker,
+		TrackedAllocatorDeallocateFunc deallocateFunc, OptionPtr<TopTrackedAllocator> topTrackedAllocator = nullptr) noexcept;
+	UntrackAllocatorError untrackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker,
+		ObserverPtr<TrackedAllocator> trackedAllocator) noexcept;
+
+
+	enum struct TrackAllocationError {
+		none = 0,
+		nullTrackedAllocator,
+		alreadyExist,
+	};
+	enum struct UntrackAllocationError {
+		none = 0,
+		nullTrackedAllocator,
+		notFound,
+	};
+
+	TrackAllocationError trackAllocation(ObserverPtr<TrackedAllocator> trackedAllocator, void* ptr, const Size size) noexcept;
+	UntrackAllocationError untrackAllocation(ObserverPtr<TrackedAllocator> trackedAllocator, void* ptr, const Size size) noexcept;
+
+	Bool isAllocationTrackingEnabled() noexcept;
+	Bool enableAllocationTracking() noexcept;
+	OptionPtr<GlobalTracker> getAllocationGlobalTracker() noexcept;
 }

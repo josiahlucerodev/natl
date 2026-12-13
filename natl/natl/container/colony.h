@@ -347,11 +347,11 @@ namespace natl {
 				using colony_block_allocator_type = Alloc::template rebind<colony_block>;
 				using skipfield_allocator_type = Alloc::template rebind<SkipFieldType>;
 
-				newColonyBlock = colony_block_allocator_type::allocate(1);
+				newColonyBlock = colony_block_allocator_type::allocate(1).mPtr;
 				newColonyBlock->colonyBlockSize = 0;
 				newColonyBlock->colonyBlockCapacity = newColonyBlockCapacity;
-				newColonyBlock->skipField = skipfield_allocator_type::allocate(newColonyBlockCapacity);
-				newColonyBlock->data = typed_allocator_type::allocate(newColonyBlockCapacity);
+				newColonyBlock->skipField = skipfield_allocator_type::allocate(newColonyBlockCapacity).mPtr;
+				newColonyBlock->data = typed_allocator_type::allocate(newColonyBlockCapacity).mPtr;
 				newColonyBlock->previousColonyBlock = nullptr;
 				newColonyBlock->nextColonyBlock = nullptr;
 				newColonyBlock->emptySkipFieldStartIndex = 0;
@@ -365,7 +365,7 @@ namespace natl {
 					((sizeof(SkipFieldType) * newColonyBlockCapacity) + alignof(SkipFieldType)) +
 					((sizeof(DataType) * newColonyBlockCapacity) + alignof(DataType));
 
-				Byte* byteStorage = byte_allocator_type::allocate(storageByteSize);
+				Byte* byteStorage = byte_allocator_type::allocate(storageByteSize).mPtr;
 
 				AlignPtrInfo alignInfo = createAlignPtrInfo(byteStorage, storageByteSize);
 				AlignPtrExpect colonyBlockAlignPtr = alignPtrWithType<colony_block>(alignInfo);

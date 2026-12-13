@@ -33,8 +33,8 @@
 //own
 namespace natl {
 #ifdef NATL_WINDOWS_PLATFORM
-	Bool osIsValidPageSize(Size pageSize) noexcept {
-		return pageSize == 4096;
+	Bool osIsValidPageSize(Size pSize) noexcept {
+		return pSize == 4096;
 	}
 
 	struct RemappableMemoryInfo {
@@ -88,16 +88,16 @@ namespace natl {
 		return memoryGlobal;
 	}
 	
-	ByteAllocResult osMemoryAllocate(Size alignment, Size size, AllocateFlags flags, Size pageSize) noexcept {
+	ByteAllocResult osMemoryAllocate(Size alignment, Size size, AllocateFlags flags, Size pSize) noexcept {
 		ByteAllocResult  result;
 		result.mPtr = nullptr;
 		result.mSize = 0;
 
-		if (!osIsValidPageSize(pageSize)) {
+		if (!osIsValidPageSize(pSize)) {
 			return result;
 		}
 
-		size = roundSizeToPage(size, pageSize);
+		size = roundSizeToPage(size, pSize);
 
 		SYSTEM_INFO si;
 		GetSystemInfo(&si);
@@ -109,7 +109,7 @@ namespace natl {
 				nullptr,
 				PAGE_READWRITE,
 				0,
-				size, nullptr
+				DWORD(size), nullptr
 			);
 
 			if (section == nullptr) {
@@ -242,7 +242,6 @@ namespace natl {
 		}
 
 		void* faultAddress = (void*)ep->ExceptionRecord->ExceptionInformation[1];
-		Byte* faultAddressByte = reinterpret_cast<Byte*>(faultAddress);
 
 		LockGuard lock(getOsMemoryGlobal().mRemapProtectMutex);
 		RemapMemoryProtectInfo* protectInfo = nullptr;
@@ -259,7 +258,7 @@ namespace natl {
 		}
 
 		while (InterlockedCompareExchange(&protectInfo->mProtectActive, 0, 0)) {
-			WaitForSingleObject(protectInfo->mProtectCompleteEvent, protectInfoWaitTime.value());
+			WaitForSingleObject(protectInfo->mProtectCompleteEvent, DWORD(protectInfoWaitTime.value()));
 		}
 
 		return EXCEPTION_CONTINUE_EXECUTION;
@@ -399,7 +398,7 @@ namespace natl {
 	}
 
 #elif defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
-	Byte* stdAlignedAllocate(Size alignment, Size size) noexcept {
+	Byte* stdAlignedAllocate(Size size, Size alignment) noexcept {
 		return reinterpret_cast<Byte*>(std::aligned_alloc(size, alignment));
 	}
 	void stdAlignedDeallocate(Byte* ptr) noexcept {

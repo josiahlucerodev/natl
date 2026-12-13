@@ -46,12 +46,13 @@ namespace natl {
 
 		constexpr static Size npos = Limits<Size>::max();
 	private:
+		using alloc_result = AllocResult<value_type>;
+	
+	private:
 		size_type arraySizeAndSmallArrayFlag;
 		pointer arrayDataPtr;
 		size_type arrayCapacity;
-		union {
-			value_type smallArrayStorage[bufferSize];
-		};
+		value_type smallArrayStorage[bufferSize];
 
 		//small array 
 	private:
@@ -523,7 +524,9 @@ namespace natl {
 			if (reserveTest(newCapacity)) { return; }
 			if (newCapacity < capacity()) { return; }
 
-			pointer newDataPtr = typed_allocator_type::allocate(newCapacity);
+			alloc_result newDataAlloc = typed_allocator_type::allocate(newCapacity);
+			pointer newDataPtr = newDataAlloc.mPtr;
+			newCapacity = newDataAlloc.mSize;
 
 			if (data()) {
 				const_pointer srcDataPtrFirst = data();
@@ -957,7 +960,7 @@ namespace natl {
 			const size_type newSize = index + 1;
 			factorReserve(newSize);
 			setSize(newSize);
-			return set(index, forward<value_type>(value));
+			return set(index, forward<value_type>(value));;
 		}
 
 		template<typename... Args >

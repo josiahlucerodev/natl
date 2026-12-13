@@ -27,7 +27,7 @@ namespace natl {
 		Size index;
 
 	public:
-		constexpr NumericConvertError() noexcept {};
+		constexpr NumericConvertError() noexcept : flag(Flag::none), index(0) {};
 		constexpr NumericConvertError(const Flag& flagIn, const Size& indexIn) noexcept 
 			:  flag(flagIn), index(indexIn) {};
 		constexpr NumericConvertError(const Flag& flagIn) noexcept 

@@ -1,7 +1,7 @@
 ﻿#VERSION
 cmake_minimum_required (VERSION 3.28)
 
-#PROJECT
+#PROJECT 
 project(natl)
 
 option(ENABLE_CODE_COVERAGE "Enable coverage reporting" OFF)
@@ -16,8 +16,6 @@ else()
 		message(FATAL_ERROR "natl: requires nactemplate")
 	endif()
 endif()
-
-SET(NATL_NO_MODULES TRUE)
 
 #IS ROOT
 CHECK_IF_IS_ROOT(NATL_IS_ROOT)

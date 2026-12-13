@@ -221,7 +221,7 @@ namespace natl {
 					UninitializedValue<ThreadStopData>
 				>;
 
-				StorageTuple* storageTuple = DefaultAllocator::template rebind<StorageTuple>::allocate(1);
+				StorageTuple* storageTuple = DefaultAllocator::template rebind<StorageTuple>::allocate(1).mPtr;
 				StorageTuple& storageTupleRef = *storageTuple;
 				construct<StorageTuple>(storageTuple);
 				construct<FunctorStorage, Functor>(storageTupleRef.template get<0>().valueAsPtr(), natl::forward<Functor>(functor));
