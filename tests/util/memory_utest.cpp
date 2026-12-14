@@ -6,13 +6,10 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/util/memory.h>
-
+#include <natl/util/test.h>
 struct MemoryTestSuite : public natl::TestSuite<MemoryTestSuite> {};
-
-template<typename test_suite_type = MemoryTestSuite>
-struct MemoryTestSuiteTests {
+template<typename test_suite_type = MemoryTestSuite> struct MemoryTestSuiteTests {
 	static void allocateTest(test_suite_type& ts) noexcept {
 		natl::ByteAllocResult result = natl::osMemoryAllocate(1, 1, natl::AllocateFlags::zeroed, natl::pageSize);
 		ts.assertNotNull(result.mPtr);
@@ -24,7 +21,6 @@ struct MemoryTestSuiteTests {
 		ts.assertTrue(natl::osMemoryDeallocate(result.mPtr));
 	}
 	NATL_REGISTER_TEST(allocateTest);
-
 	static void remapTest(test_suite_type& ts) noexcept {
 		natl::ByteAllocResult targetResult = natl::osMemoryAllocate(1, 1, natl::AllocateFlags::remappable, natl::pageSize);
 		ts.assertNotNull(targetResult.mPtr);
@@ -44,7 +40,7 @@ struct MemoryTestSuiteTests {
 		}
 
 		ts.assertTrue(natl::osMemoryRemap(targetResult.mPtr, donorResult.mPtr, targetResult.mSize));
-		
+
 		for (natl::Size i : natl::Repeat(donorResult.mSize)) {
 			ts.assertEqual(targetValue, donorResult.mPtr[i]);
 		}
@@ -61,7 +57,6 @@ struct MemoryTestSuiteTests {
 	}
 	NATL_REGISTER_TEST(remapTest);
 };
-
 NATL_REGISTER_STD_TESTS(MemoryTestSuite);
 
 NATL_TESTS_MAIN();

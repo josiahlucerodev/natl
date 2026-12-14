@@ -6,13 +6,10 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/util/basicTypes.h>
-
+#include <natl/util/test.h>
 struct BasicTypesTestSuite : public natl::TestSuite<BasicTypesTestSuite> {};
-
-template<typename test_suite_type = BasicTypesTestSuite>
-struct BasicTypesTestSuiteTests {
+template<typename test_suite_type = BasicTypesTestSuite> struct BasicTypesTestSuiteTests {
 	constexpr static void byteSizeTest(test_suite_type& ts) noexcept {
 		ts.assertEqual(static_cast<natl::Size>(1), natl::TypeByteSize<natl::Bool>);
 		ts.assertEqual(static_cast<natl::Size>(1), natl::TypeByteSize<natl::i8>);
@@ -27,7 +24,6 @@ struct BasicTypesTestSuiteTests {
 		ts.assertEqual(static_cast<natl::Size>(8), natl::TypeByteSize<natl::f64>);
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(byteSizeTest);
-
 	constexpr static void bitSizeTest(test_suite_type& ts) noexcept {
 		ts.assertEqual(static_cast<natl::Size>(1) * 8, natl::TypeBitSize<natl::Bool>);
 		ts.assertEqual(static_cast<natl::Size>(1) * 8, natl::TypeBitSize<natl::i8>);
@@ -42,9 +38,7 @@ struct BasicTypesTestSuiteTests {
 		ts.assertEqual(static_cast<natl::Size>(8) * 8, natl::TypeBitSize<natl::f64>);
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(bitSizeTest);
-
 };
-
 NATL_REGISTER_STD_TESTS(BasicTypesTestSuite);
 
 NATL_TESTS_MAIN();

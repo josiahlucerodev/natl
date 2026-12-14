@@ -8,67 +8,61 @@
 
 //own
 #include "../util/basicTypes.h"
-#include "../util/utility.h"
 #include "../util/dataMovement.h"
 #include "../util/typeTraits.h"
-
+#include "../util/utility.h"
 //@export
 namespace natl {
 	enum struct MemoryOrder {
-		relaxed, consume, acquire, release, acq_rel, seq_cst
+		relaxed,
+		consume,
+		acquire,
+		release,
+		acq_rel,
+		seq_cst
 	};
-	inline constexpr MemoryOrder memory_order_relaxed = MemoryOrder::relaxed;
-	inline constexpr MemoryOrder memory_order_consume = MemoryOrder::consume;
-	inline constexpr MemoryOrder memory_order_acquire = MemoryOrder::acquire;
-	inline constexpr MemoryOrder memory_order_release = MemoryOrder::release;
-	inline constexpr MemoryOrder memory_order_acq_rel = MemoryOrder::acq_rel;
-	inline constexpr MemoryOrder memory_order_seq_cst = MemoryOrder::seq_cst;
-
+	constexpr inline MemoryOrder memory_order_relaxed = MemoryOrder::relaxed;
+	constexpr inline MemoryOrder memory_order_consume = MemoryOrder::consume;
+	constexpr inline MemoryOrder memory_order_acquire = MemoryOrder::acquire;
+	constexpr inline MemoryOrder memory_order_release = MemoryOrder::release;
+	constexpr inline MemoryOrder memory_order_acq_rel = MemoryOrder::acq_rel;
+	constexpr inline MemoryOrder memory_order_seq_cst = MemoryOrder::seq_cst;
 	constexpr std::memory_order convertToStdMemoryOrder(const MemoryOrder memoryOrder) {
 		switch (memoryOrder) {
-			case MemoryOrder::relaxed:
-				return std::memory_order::relaxed;
-			case MemoryOrder::consume:
-				return std::memory_order::consume;
-			case MemoryOrder::acquire:
-				return std::memory_order::acquire;
-			case MemoryOrder::release:
-				return std::memory_order::release;
-			case MemoryOrder::acq_rel:
-				return std::memory_order::acq_rel;
-			case MemoryOrder::seq_cst:
-				return std::memory_order::seq_cst;
+			case MemoryOrder::relaxed: return std::memory_order::relaxed;
+			case MemoryOrder::consume: return std::memory_order::consume;
+			case MemoryOrder::acquire: return std::memory_order::acquire;
+			case MemoryOrder::release: return std::memory_order::release;
+			case MemoryOrder::acq_rel: return std::memory_order::acq_rel;
+			case MemoryOrder::seq_cst: return std::memory_order::seq_cst;
 		}
 		return std::memory_order::seq_cst;
 	}
-
-
 #ifdef _MSC_VER
-#pragma warning(disable: 6031)
+#pragma warning(disable : 6'031)
 #endif //_MSC_VER
-
 	namespace impl {
-
 		template<typename DataType>
-			requires(
-				natl::IsBuiltInTriviallyConstructibleC<DataType> 
-				&& natl::IsCopyConstructibleC<DataType> 
-				&& natl::IsMoveConstructibleC<DataType> 
-				&& natl::IsCopyAssignableC<DataType> 
-				&& natl::IsMoveAssignableC<DataType>)
+			requires(natl::IsBuiltInTriviallyConstructibleC<DataType> &&
+					 natl::IsCopyConstructibleC<DataType> &&
+					 natl::IsMoveConstructibleC<DataType> &&
+					 natl::IsCopyAssignableC<DataType> &&
+					 natl::IsMoveAssignableC<DataType>)
 		struct AtomicBase {
 		public:
 			using value_type = DataType;
 			using atomic_value_type = std::atomic<DataType>;
 
-			static constexpr Bool is_always_lock_free = atomic_value_type::is_always_lock_free;
+			constexpr static Bool is_always_lock_free = atomic_value_type::is_always_lock_free;
+
 		protected:
 			union {
 				value_type value;
 				atomic_value_type atomicValue;
 			};
+
 		public:
-			//constructor 
+			//constructor
 			constexpr AtomicBase(const AtomicBase&) noexcept = delete;
 			constexpr AtomicBase() noexcept {
 				if (isConstantEvaluated()) {
@@ -84,7 +78,7 @@ namespace natl {
 					natl::construct<atomic_value_type>(&atomicValue, desired);
 				}
 			}
-			//destructor 
+			//destructor
 			constexpr ~AtomicBase() noexcept {
 				if (isConstantEvaluated()) {
 					natl::deconstruct<value_type>(&value);
@@ -92,7 +86,6 @@ namespace natl {
 					natl::deconstruct<atomic_value_type>(&atomicValue);
 				}
 			}
-
 			//util
 			constexpr AtomicBase& self() noexcept { return *this; }
 			constexpr const AtomicBase& self() const noexcept { return *this; }
@@ -102,11 +95,9 @@ namespace natl {
 			constexpr const value_type& getValue() const noexcept { return value; }
 			constexpr atomic_value_type& getAtomicValue() noexcept { return atomicValue; }
 			constexpr const atomic_value_type& getAtomicValue() const noexcept { return atomicValue; }
-
-			//assignment 
+			//assignment
 			constexpr AtomicBase& operator=(const AtomicBase&) = delete;
 			constexpr AtomicBase& operator=(const AtomicBase&) volatile = delete;
-
 			constexpr Bool is_lock_free() const noexcept {
 				if (isConstantEvaluated()) {
 					return false;
@@ -114,14 +105,13 @@ namespace natl {
 					return atomicValue.is_lock_free();
 				}
 			}
-			constexpr Bool is_lock_free() const volatile  noexcept {
+			constexpr Bool is_lock_free() const volatile noexcept {
 				if (isConstantEvaluated()) {
 					return false;
 				} else {
 					return atomicValue.is_lock_free();
 				}
 			}
-
 			constexpr void store(value_type desired, MemoryOrder order = memory_order_seq_cst) noexcept {
 				if (isConstantEvaluated()) {
 					value = desired;
@@ -136,7 +126,6 @@ namespace natl {
 					atomicValue.store(desired, convertToStdMemoryOrder(order));
 				}
 			}
-
 			constexpr value_type load(MemoryOrder order = memory_order_seq_cst) const noexcept {
 				if (isConstantEvaluated()) {
 					return value;
@@ -151,7 +140,6 @@ namespace natl {
 					return atomicValue.load(convertToStdMemoryOrder(order));
 				}
 			}
-
 			constexpr value_type exchange(value_type desired, MemoryOrder order = memory_order_seq_cst) noexcept {
 				if (isConstantEvaluated()) {
 					value_type original = value;
@@ -183,7 +171,8 @@ namespace natl {
 					return atomicValue.compare_exchange_weak(expected, desired, convertToStdMemoryOrder(success), convertToStdMemoryOrder(failure));
 				}
 			}
-			constexpr Bool compare_exchange_weak(value_type& expected, value_type desired, MemoryOrder success, MemoryOrder failure) volatile noexcept {
+			constexpr Bool compare_exchange_weak(
+				value_type& expected, value_type desired, MemoryOrder success, MemoryOrder failure) volatile noexcept {
 				if (isConstantEvaluated()) {
 					if (value == expected) {
 						value = desired;
@@ -209,7 +198,8 @@ namespace natl {
 					return atomicValue.compare_exchange_weak(expected, desired, convertToStdMemoryOrder(order));
 				}
 			}
-			constexpr Bool compare_exchange_weak(value_type& expected, value_type desired, MemoryOrder order = memory_order_seq_cst) volatile noexcept {
+			constexpr Bool compare_exchange_weak(
+				value_type& expected, value_type desired, MemoryOrder order = memory_order_seq_cst) volatile noexcept {
 				if (isConstantEvaluated()) {
 					if (value == expected) {
 						value = desired;
@@ -222,7 +212,6 @@ namespace natl {
 					return atomicValue.compare_exchange_weak(expected, desired, convertToStdMemoryOrder(order));
 				}
 			}
-
 			constexpr Bool compare_exchange_strong(value_type& expected, value_type desired, MemoryOrder success, MemoryOrder failure) noexcept {
 				if (isConstantEvaluated()) {
 					if (value == expected) {
@@ -236,7 +225,8 @@ namespace natl {
 					return atomicValue.compare_exchange_strong(expected, desired, success, failure);
 				}
 			}
-			constexpr Bool compare_exchange_strong(value_type& expected, value_type desired, MemoryOrder success, MemoryOrder failure) volatile noexcept {
+			constexpr Bool compare_exchange_strong(
+				value_type& expected, value_type desired, MemoryOrder success, MemoryOrder failure) volatile noexcept {
 				if (isConstantEvaluated()) {
 					if (value == expected) {
 						value = desired;
@@ -262,7 +252,8 @@ namespace natl {
 					return atomicValue.compare_exchange_strong(expected, desired, convertToStdMemoryOrder(order));
 				}
 			}
-			constexpr Bool compare_exchange_strong(value_type& expected, value_type desired, MemoryOrder order = memory_order_seq_cst) volatile noexcept {
+			constexpr Bool compare_exchange_strong(
+				value_type& expected, value_type desired, MemoryOrder order = memory_order_seq_cst) volatile noexcept {
 				if (isConstantEvaluated()) {
 					if (value == expected) {
 						value = desired;
@@ -275,27 +266,18 @@ namespace natl {
 					return atomicValue.compare_exchange_strong(expected, desired, convertToStdMemoryOrder(order));
 				}
 			}
-
-			//operator 
-			constexpr operator value_type() const noexcept {
-				return load();
-			}
-			constexpr operator value_type() const volatile noexcept {
-				return load();
-			}
+			//operator
+			constexpr operator value_type() const noexcept { return load(); }
+			constexpr operator value_type() const volatile noexcept { return load(); }
 		};
-	}
-
+	} //namespace impl
 #ifdef _MSC_VER
-#pragma warning(default: 6031)
+#pragma warning(default : 6'031)
 #endif
-
-	template<typename DataType>
-	struct Atomic : public impl::AtomicBase<DataType> {
+	template<typename DataType> struct Atomic : public impl::AtomicBase<DataType> {
 	public:
 		using impl::AtomicBase<DataType>::AtomicBase;
 	};
-
 	template<typename DataType>
 		requires(std::is_integral_v<DataType>)
 	struct Atomic<DataType> : public impl::AtomicBase<DataType> {
@@ -303,14 +285,13 @@ namespace natl {
 		using value_type = DataType;
 		using atomic_value_type = std::atomic<DataType>;
 
-		static constexpr Bool is_always_lock_free = atomic_value_type::is_always_lock_free;
+		constexpr static Bool is_always_lock_free = atomic_value_type::is_always_lock_free;
+
 	public:
 		using impl::AtomicBase<DataType>::AtomicBase;
-
 		//util
 		constexpr Atomic& self() noexcept { return *this; }
 		constexpr const Atomic& self() const noexcept { return *this; }
-
 		constexpr value_type fetch_add(value_type arg, MemoryOrder order = memory_order_seq_cst) noexcept {
 			if (isConstantEvaluated()) {
 				value_type original = this->value;
@@ -401,77 +382,28 @@ namespace natl {
 				return this->atomicValue.fetch_xor(arg, convertToStdMemoryOrder(order));
 			}
 		}
-
-		//operators 
-		constexpr operator value_type() const noexcept {
-			return this->load();
-		}
-		constexpr operator value_type() const volatile noexcept {
-			return this->load();
-		}
-
-		constexpr value_type operator++() noexcept {
-			return fetch_add(value_type(1)) + value_type(1);
-		}
-		constexpr value_type operator++() volatile noexcept {
-			return fetch_add(value_type(1)) + value_type(1);
-		}
-		constexpr value_type operator++(int) noexcept {
-			return fetch_add(value_type(1));
-		}
-		constexpr value_type operator++(int) volatile noexcept {
-			return fetch_add(value_type(1));
-		}
-
-		constexpr value_type operator--() noexcept {
-			return fetch_sub(value_type(1)) - value_type(1);
-		}
-		constexpr value_type operator--() volatile noexcept {
-			return fetch_sub(value_type(1)) - value_type(1);
-		}
-		constexpr value_type operator--(int) noexcept {
-			return fetch_sub(value_type(1));
-		}
-		constexpr value_type operator--(int) volatile noexcept {
-			return fetch_sub(value_type(1));
-		}
-
-		constexpr value_type operator+=(value_type arg) noexcept {
-			return fetch_add(arg) + arg;
-		}
-		constexpr value_type operator+=(value_type arg) volatile noexcept {
-			return fetch_add(arg) + arg;
-		}
-
-		constexpr value_type operator-=(value_type arg) noexcept {
-			return fetch_sub(arg) - arg;
-		}
-		constexpr value_type operator-=(value_type arg) volatile noexcept {
-			return fetch_sub(arg) - arg;
-		}
-
-		constexpr value_type operator&=(value_type arg) noexcept {
-			return fetch_and(arg) & arg;
-		}
-		constexpr value_type operator&=(value_type arg) volatile noexcept {
-			return fetch_and(arg) & arg;
-		}
-
-		constexpr value_type operator|=(value_type arg) noexcept {
-			return fetch_or(arg) | arg;
-		}
-		constexpr value_type operator|=(value_type arg) volatile noexcept {
-			return fetch_or(arg) | arg;
-		}
-
-		constexpr value_type operator^=(value_type arg) noexcept {
-			return fetch_xor(arg) ^ arg;
-		}
-		constexpr value_type operator^=(value_type arg) volatile noexcept {
-			return fetch_xor(arg) ^ arg;
-		}
+		//operators
+		constexpr operator value_type() const noexcept { return this->load(); }
+		constexpr operator value_type() const volatile noexcept { return this->load(); }
+		constexpr value_type operator++() noexcept { return fetch_add(value_type(1)) + value_type(1); }
+		constexpr value_type operator++() volatile noexcept { return fetch_add(value_type(1)) + value_type(1); }
+		constexpr value_type operator++(int) noexcept { return fetch_add(value_type(1)); }
+		constexpr value_type operator++(int) volatile noexcept { return fetch_add(value_type(1)); }
+		constexpr value_type operator--() noexcept { return fetch_sub(value_type(1)) - value_type(1); }
+		constexpr value_type operator--() volatile noexcept { return fetch_sub(value_type(1)) - value_type(1); }
+		constexpr value_type operator--(int) noexcept { return fetch_sub(value_type(1)); }
+		constexpr value_type operator--(int) volatile noexcept { return fetch_sub(value_type(1)); }
+		constexpr value_type operator+=(value_type arg) noexcept { return fetch_add(arg) + arg; }
+		constexpr value_type operator+=(value_type arg) volatile noexcept { return fetch_add(arg) + arg; }
+		constexpr value_type operator-=(value_type arg) noexcept { return fetch_sub(arg) - arg; }
+		constexpr value_type operator-=(value_type arg) volatile noexcept { return fetch_sub(arg) - arg; }
+		constexpr value_type operator&=(value_type arg) noexcept { return fetch_and(arg) & arg; }
+		constexpr value_type operator&=(value_type arg) volatile noexcept { return fetch_and(arg) & arg; }
+		constexpr value_type operator|=(value_type arg) noexcept { return fetch_or(arg) | arg; }
+		constexpr value_type operator|=(value_type arg) volatile noexcept { return fetch_or(arg) | arg; }
+		constexpr value_type operator^=(value_type arg) noexcept { return fetch_xor(arg) ^ arg; }
+		constexpr value_type operator^=(value_type arg) volatile noexcept { return fetch_xor(arg) ^ arg; }
 	};
-
 	template<typename DataType>
 		requires(std::is_floating_point_v<DataType>)
 	struct Atomic<DataType> : public impl::AtomicBase<DataType> {
@@ -479,14 +411,13 @@ namespace natl {
 		using value_type = DataType;
 		using atomic_value_type = std::atomic<DataType>;
 
-		static constexpr Bool is_always_lock_free = atomic_value_type::is_always_lock_free;
+		constexpr static Bool is_always_lock_free = atomic_value_type::is_always_lock_free;
+
 	public:
 		using impl::AtomicBase<DataType>::AtomicBase;
-
 		//util
 		constexpr Atomic& self() noexcept { return *this; }
 		constexpr const Atomic& self() const noexcept { return *this; }
-
 		constexpr value_type fetch_add(value_type arg, MemoryOrder order = memory_order_seq_cst) noexcept {
 			if (isConstantEvaluated()) {
 				value_type original = this->value;
@@ -523,46 +454,26 @@ namespace natl {
 				return this->atomicValue.fetch_sub(arg, convertToStdMemoryOrder(order));
 			}
 		}
-
 		//operators
-		constexpr operator value_type() const noexcept {
-			return this->load();
-		}
-		constexpr operator value_type() const volatile noexcept {
-			return this->load();
-		}
-
-		constexpr value_type operator+=(value_type arg) noexcept {
-			return fetch_add(arg) + arg;
-		}
-		constexpr value_type operator+=(value_type arg) volatile noexcept {
-			return fetch_add(arg) + arg;
-		}
-
-		constexpr value_type operator-=(value_type arg) noexcept {
-			return fetch_sub(arg) - arg;
-		}
-		constexpr value_type operator-=(value_type arg) volatile noexcept {
-			return fetch_sub(arg) - arg;
-		}
+		constexpr operator value_type() const noexcept { return this->load(); }
+		constexpr operator value_type() const volatile noexcept { return this->load(); }
+		constexpr value_type operator+=(value_type arg) noexcept { return fetch_add(arg) + arg; }
+		constexpr value_type operator+=(value_type arg) volatile noexcept { return fetch_add(arg) + arg; }
+		constexpr value_type operator-=(value_type arg) noexcept { return fetch_sub(arg) - arg; }
+		constexpr value_type operator-=(value_type arg) volatile noexcept { return fetch_sub(arg) - arg; }
 	};
-
-
-
-	template<typename DataType>
-	struct Atomic<DataType*> : public impl::AtomicBase<DataType> {
+	template<typename DataType> struct Atomic<DataType*> : public impl::AtomicBase<DataType> {
 	public:
 		using value_type = DataType;
 		using atomic_value_type = std::atomic<DataType>;
 
-		static constexpr Bool is_always_lock_free = atomic_value_type::is_always_lock_free;
+		constexpr static Bool is_always_lock_free = atomic_value_type::is_always_lock_free;
+
 	public:
 		using impl::AtomicBase<DataType>::AtomicBase;
-
 		//util
 		constexpr Atomic& self() noexcept { return *this; }
 		constexpr const Atomic& self() const noexcept { return *this; }
-
 		constexpr value_type* fetch_add(PtrDiff arg, MemoryOrder order = memory_order_seq_cst) noexcept {
 			if (isConstantEvaluated()) {
 				value_type* original = this->value;
@@ -577,8 +488,7 @@ namespace natl {
 				value_type* original = this->value;
 				this->value += arg;
 				return original;
-			}
-			else {
+			} else {
 				return this->atomicValue.fetch_add(arg, convertToStdMemoryOrder(order));
 			}
 		}
@@ -600,54 +510,21 @@ namespace natl {
 				return this->atomicValue.fetch_sub(arg, convertToStdMemoryOrder(order));
 			}
 		}
-
-		//operators 
-		constexpr operator value_type*() const noexcept {
-			return this->load();
-		}
-		constexpr operator value_type*() const volatile noexcept {
-			return this->load();
-		}
-
-		constexpr value_type* operator++() noexcept {
-			return fetch_add(PtrDiff(1)) + PtrDiff(1);
-		}
-		constexpr value_type* operator++() volatile noexcept {
-			return fetch_add(PtrDiff(1)) + PtrDiff(1);
-		}
-		constexpr value_type* operator++(int) noexcept {
-			return fetch_add(PtrDiff(1));
-		}
-		constexpr value_type* operator++(int) volatile noexcept {
-			return fetch_add(PtrDiff(1));
-		}
-
-		constexpr value_type* operator--() noexcept {
-			return fetch_sub(PtrDiff(1)) - PtrDiff(1);
-		}
-		constexpr value_type* operator--() volatile noexcept {
-			return fetch_sub(PtrDiff(1)) - PtrDiff(1);
-		}
-		constexpr value_type* operator--(int) noexcept {
-			return fetch_sub(PtrDiff(1));
-		}
-		constexpr value_type* operator--(int) volatile noexcept {
-			return fetch_sub(PtrDiff(1));
-		}
-
-		constexpr value_type* operator+=(PtrDiff arg) noexcept {
-			return fetch_add(arg) + arg;
-		}
-		constexpr value_type* operator+=(PtrDiff arg) volatile noexcept {
-			return fetch_add(arg) + arg;
-		}
-
-		constexpr value_type* operator-=(PtrDiff arg) noexcept {
-			return fetch_sub(arg) - arg;
-		}
-		constexpr value_type* operator-=(PtrDiff arg) volatile noexcept {
-			return fetch_sub(arg) - arg;
-		}
+		//operators
+		constexpr operator value_type*() const noexcept { return this->load(); }
+		constexpr operator value_type*() const volatile noexcept { return this->load(); }
+		constexpr value_type* operator++() noexcept { return fetch_add(PtrDiff(1)) + PtrDiff(1); }
+		constexpr value_type* operator++() volatile noexcept { return fetch_add(PtrDiff(1)) + PtrDiff(1); }
+		constexpr value_type* operator++(int) noexcept { return fetch_add(PtrDiff(1)); }
+		constexpr value_type* operator++(int) volatile noexcept { return fetch_add(PtrDiff(1)); }
+		constexpr value_type* operator--() noexcept { return fetch_sub(PtrDiff(1)) - PtrDiff(1); }
+		constexpr value_type* operator--() volatile noexcept { return fetch_sub(PtrDiff(1)) - PtrDiff(1); }
+		constexpr value_type* operator--(int) noexcept { return fetch_sub(PtrDiff(1)); }
+		constexpr value_type* operator--(int) volatile noexcept { return fetch_sub(PtrDiff(1)); }
+		constexpr value_type* operator+=(PtrDiff arg) noexcept { return fetch_add(arg) + arg; }
+		constexpr value_type* operator+=(PtrDiff arg) volatile noexcept { return fetch_add(arg) + arg; }
+		constexpr value_type* operator-=(PtrDiff arg) noexcept { return fetch_sub(arg) - arg; }
+		constexpr value_type* operator-=(PtrDiff arg) volatile noexcept { return fetch_sub(arg) - arg; }
 	};
 	using AtomicBool = Atomic<Bool>;
 
@@ -670,4 +547,4 @@ namespace natl {
 	using AtomicChar = Atomic<Char>;
 	using AtomicAssciCode = Atomic<Ascii>;
 	using AtomicUtf32 = Atomic<Utf32>;
-}
+} //namespace natl

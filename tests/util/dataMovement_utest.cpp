@@ -6,17 +6,14 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
-#include <natl/util/dataMovement.h>
-#include <natl/container/smallDynArray.h>
 #include <natl/container/dynArray.h>
-#include <natl/container/string.h>
 #include <natl/container/heapArray.h>
-
+#include <natl/container/smallDynArray.h>
+#include <natl/container/string.h>
+#include <natl/util/dataMovement.h>
+#include <natl/util/test.h>
 struct DataMovementTestSuite : public natl::TestSuite<DataMovementTestSuite> {};
-
-template<typename test_suite_type = DataMovementTestSuite>
-struct DataMovementTestSuiteTests {
+template<typename test_suite_type = DataMovementTestSuite> struct DataMovementTestSuiteTests {
 	constexpr static void moveAdapterTest(test_suite_type& ts) noexcept {
 		natl::DynArray<char> charArray(100, 't');
 		natl::SmallDynArray<char, 10> smallCharArray;
@@ -35,7 +32,6 @@ struct DataMovementTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(moveAdapterTest);
 };
-
 NATL_REGISTER_STD_TESTS(DataMovementTestSuite);
 
 NATL_TESTS_MAIN();

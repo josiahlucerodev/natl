@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 //@begin_non_modules
 //own
@@ -9,14 +9,13 @@
 #include "../container/array.h"
 #include "../util/option.h"
 #include "thread.h"
-
 //@export
 namespace natl {
 
 #ifdef NATL_WINDOWS_PLATFORM
 	using NativeMutex = void*;
 #define NATL_NATIVE_INVALID_MUTEX_HANDEL_VALUE 0
-#endif // NATL_WINDOWS_PLATFORM 
+#endif // NATL_WINDOWS_PLATFORM
 
 #if defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
 	using NativeMutex = natl::Option<Array<AlignedType<natl::Byte, 8>, 40>>;
@@ -32,15 +31,15 @@ namespace natl {
 	};
 	MutexTryLockResult trylockMutex(NativeMutex& mutex) noexcept;
 	Bool unlockMutex(NativeMutex& mutex) noexcept;
-
-
 	struct Mutex {
 	public:
 		using native_type = NativeMutex;
+
 	private:
 		native_type mutex;
+
 	public:
-		//constructor 
+		//constructor
 		constexpr Mutex() noexcept {
 			if (!isConstantEvaluated()) {
 				const Bool mutexCreated = createMutex(mutex);
@@ -50,18 +49,15 @@ namespace natl {
 			}
 		}
 		constexpr Mutex(const Mutex&) noexcept = delete;
-
-		//destructor 
+		//destructor
 		constexpr ~Mutex() noexcept {
 			if (!isConstantEvaluated()) {
 				destroyMutex(mutex);
 			}
 		}
-
-		//util 
+		//util
 		constexpr Mutex& self() noexcept { return *this; }
 		constexpr const Mutex& self() const noexcept { return *this; }
-
 		//locking
 		constexpr void lock() noexcept {
 			if (!isConstantEvaluated()) {
@@ -86,30 +82,28 @@ namespace natl {
 				unlockMutex(mutex);
 			}
 		}
-		
-		//observers 
-		constexpr native_type& native() noexcept { return mutex; };
+		//observers
+		constexpr native_type& native() noexcept { return mutex; }
 	};
-
 	struct RecursiveMutex {
 	public:
 		using native_type = Mutex::native_type;
+
 	private:
 		Mutex mutex;
 		ThreadId currentLockingThread;
 		Size lockLevel;
+
 	public:
-		//constructor 
+		//constructor
 		constexpr RecursiveMutex() noexcept : mutex(), currentLockingThread(), lockLevel(0) {}
 		constexpr RecursiveMutex(const RecursiveMutex&) noexcept = delete;
 
-		//destructor 
+		//destructor
 		constexpr ~RecursiveMutex() noexcept = default;
-
-		//util 
+		//util
 		constexpr RecursiveMutex& self() noexcept { return *this; }
 		constexpr const RecursiveMutex& self() const noexcept { return *this; }
-
 		//locking
 		constexpr void lock() noexcept {
 			if (!isConstantEvaluated()) {
@@ -156,35 +150,27 @@ namespace natl {
 				}
 			}
 		}
-
-		//observers 
-		constexpr native_type& native() noexcept { return mutex.native(); };
+		//observers
+		constexpr native_type& native() noexcept { return mutex.native(); }
 	};
-
 	struct AdoptLockFlag {};
-
-	template<typename MutexType>
-	struct LockGuard {
+	template<typename MutexType> struct LockGuard {
 	public:
 		using mutex_type = MutexType;
+
 	private:
 		mutex_type& mutexRef;
+
 	public:
-		//constructor 
+		//constructor
 		constexpr LockGuard() noexcept = delete;
 		constexpr LockGuard(const LockGuard&) noexcept = delete;
-		constexpr LockGuard(mutex_type& mutexRefIn) noexcept : mutexRef(mutexRefIn) {
-			mutexRef.lock();
-		}
+		constexpr LockGuard(mutex_type& mutexRefIn) noexcept : mutexRef(mutexRefIn) { mutexRef.lock(); }
 		constexpr LockGuard(mutex_type& mutexRefIn, AdoptLockFlag) noexcept : mutexRef(mutexRefIn) {}
-
-		//destructor  
-		constexpr ~LockGuard() noexcept {
-			mutexRef.unlock();
-		}
-
-		//util 
+		//destructor
+		constexpr ~LockGuard() noexcept { mutexRef.unlock(); }
+		//util
 		constexpr LockGuard& self() noexcept { *this; }
 		constexpr const LockGuard& self() const noexcept { *this; }
 	};
-}
+} //namespace natl

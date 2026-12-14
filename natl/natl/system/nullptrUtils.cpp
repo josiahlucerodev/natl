@@ -5,11 +5,11 @@
 //own
 #include "../util/compilerDependent.h"
 
-//system 
+//system
 #ifdef NATL_WINDOWS_PLATFORM
 #define NOMINMAX
 #include <Windows.h>
-#endif // NATL_WINDOWS_PLATFORM 
+#endif // NATL_WINDOWS_PLATFORM
 
 #if defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
 #include <pthread.h>
@@ -18,9 +18,8 @@
 //@end_non_modules
 
 //own
-#include "../util/executionSession.h"
 #include "../sync/once.h"
-
+#include "../util/executionSession.h"
 namespace natl {
 	namespace impl {
 #ifdef NATL_WINDOWS_PLATFORM
@@ -29,12 +28,11 @@ namespace natl {
 				constexpr ConstAsciiStringView errorMessage = "natl: null pointer dereference";
 				if (hasExecutionSessions()) {
 					raiseExecutionSessionError(1, errorMessage);
-				} 
+				}
 				fatalError(errorMessage);
 			}
 			return EXCEPTION_CONTINUE_SEARCH;
 		}
-
 		void enableSessionNullptrHandlingOnce() noexcept {
 			AddVectoredExceptionHandler(0, nullptrUnhandledExceptionHandler);
 		}
@@ -46,5 +44,5 @@ namespace natl {
 		void enableSessionNullptrHandlingImpl() noexcept {
 			callOnce(addSessionNullptrHandlingOnceFlag, enableSessionNullptrHandlingOnce);
 		}
-	}
-}
+	} //namespace impl
+} //namespace natl

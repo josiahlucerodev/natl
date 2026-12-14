@@ -7,12 +7,11 @@
 //@end_non_modules
 
 //own
-#include "random.h"
 #include "../container/flatHashSet.h"
-#include "../units/standard.h"
 #include "../sync/smartThread.h"
 #include "../system/timer.h"
-
+#include "../units/standard.h"
+#include "random.h"
 namespace natl {
 	enum struct ReportType {
 		none,
@@ -21,7 +20,6 @@ namespace natl {
 		testsFailed,
 		assertsFailed,
 	};
-
 	namespace impl {
 		void timeoutThread(ThreadStopAlert stopAlert, Seconds<Size> timeout) noexcept {
 			Timer timer;
@@ -41,77 +39,91 @@ namespace natl {
 				printlnf("test time: ", timer.getSecondsInt(), " or ", timer.getMillisecondsInt());
 			}
 		}
-
 		void testCommandHelp(const TestCommand command) noexcept {
 			switch (command) {
-			break; case TestCommand::help:
-				println("\t--help or <command> -h");
-				println("\tprint info about commands or command specified");
-				println("\twill cause --run-all to be defaulted to false");
-			break; case TestCommand::noArgs:
-				println("\t--n or --no-args");
-				println("\tprevent program args from being outputted");
-			break; case TestCommand::listTests:
-				println("\t-l or --list-tests");
-				println("\tlists all tests");
-				println("\twill cause --run-all to be defaulted to false");
-			break; case TestCommand::listSuites:
-				println("\t-ls or --list-suites");
-				println("\tlists all test suites");
-				println("\twill cause --run-all to be defaulted to false");
-			break; case TestCommand::breakOnFailure:
-				println("\t-b or --break-on-failure");
-				println("\tbreaks during any test failure");
-			break; case TestCommand::runAll:
-				println("\t-a or --run-all");
-				println("\trun all tests");
-			break; case TestCommand::shuffleTests:
-				println("\t-st or --shuffle-tests");
-				println("\trun tests in random order based on seed");
-			break; case TestCommand::shuffleSuites:
-				println("\t-ss or --shuffle-suites");
-				println("\trun suites in random order based on seed");
-			break; case TestCommand::repeat:
-				println("\t-r <count> or --repeat <count>");
-				println("\trun tests <count> number of times");
-			break; case TestCommand::test:
-				println("\t-t <test_name> or --test <test_name>");
-				println("\trun only the named test give by <test_name>");
-				println("\ttest is ran with <test_name> formatted as <suite_name>::<test_name>");
-				println("\ttest suite is ran with <test_name> formatted as <suite_name>");
-			break; case TestCommand::timeout:
-				println("\t-o <time_out> or --timeout <time_seconds>");
-				println("\tonly run testing for <time_seconds> amount of seconds before stoping test as failure");
-			break; case TestCommand::seed:
-				println("\t-s <number> or --seed <number>");
-				println("\trun tests with seed which is provided to tests and used for shuffling");
-				println("\tby default the seed is {natl::defaultRandomSeed} for \"deterministic\" testing");
-			break; case TestCommand::resourcePath:
-				println("\t-rp <path> or --resource-path <path>");
-				println("\truns tests with given resource-path");
-			break; case TestCommand::reportTests:
-				println("\t-rt or --report-tests");
-				println("\treport all tests at end of each testing run");
-			break; case TestCommand::reportAsserts:
-				println("\t-ra or --report-asserts");
-				println("\treport all tests and asserts at end of each testing run");
-			break; case TestCommand::reportTestsFailed:
-				println("\t-rtf or --report-tests-failed");
-				println("\treport failed tests at end of each testing run");
-			break; case TestCommand::reportAssertsFailed:
-				println("\t-raf or --report-asserts-failed");
-				println("\treport failed tests and asserts at end of each testing run");
-			break; default:
-				println("\t<unknown commands>");
+				break;
+				case TestCommand::help:
+					println("\t--help or <command> -h");
+					println("\tprint info about commands or command specified");
+					println("\twill cause --run-all to be defaulted to false");
+					break;
+				case TestCommand::noArgs:
+					println("\t--n or --no-args");
+					println("\tprevent program args from being outputted");
+					break;
+				case TestCommand::listTests:
+					println("\t-l or --list-tests");
+					println("\tlists all tests");
+					println("\twill cause --run-all to be defaulted to false");
+					break;
+				case TestCommand::listSuites:
+					println("\t-ls or --list-suites");
+					println("\tlists all test suites");
+					println("\twill cause --run-all to be defaulted to false");
+					break;
+				case TestCommand::breakOnFailure:
+					println("\t-b or --break-on-failure");
+					println("\tbreaks during any test failure");
+					break;
+				case TestCommand::runAll:
+					println("\t-a or --run-all");
+					println("\trun all tests");
+					break;
+				case TestCommand::shuffleTests:
+					println("\t-st or --shuffle-tests");
+					println("\trun tests in random order based on seed");
+					break;
+				case TestCommand::shuffleSuites:
+					println("\t-ss or --shuffle-suites");
+					println("\trun suites in random order based on seed");
+					break;
+				case TestCommand::repeat:
+					println("\t-r <count> or --repeat <count>");
+					println("\trun tests <count> number of times");
+					break;
+				case TestCommand::test:
+					println("\t-t <test_name> or --test <test_name>");
+					println("\trun only the named test give by <test_name>");
+					println("\ttest is ran with <test_name> formatted as <suite_name>::<test_name>");
+					println("\ttest suite is ran with <test_name> formatted as <suite_name>");
+					break;
+				case TestCommand::timeout:
+					println("\t-o <time_out> or --timeout <time_seconds>");
+					println("\tonly run testing for <time_seconds> amount of seconds before stoping test as failure");
+					break;
+				case TestCommand::seed:
+					println("\t-s <number> or --seed <number>");
+					println("\trun tests with seed which is provided to tests and used for shuffling");
+					println("\tby default the seed is {natl::defaultRandomSeed} for \"deterministic\" testing");
+					break;
+				case TestCommand::resourcePath:
+					println("\t-rp <path> or --resource-path <path>");
+					println("\truns tests with given resource-path");
+					break;
+				case TestCommand::reportTests:
+					println("\t-rt or --report-tests");
+					println("\treport all tests at end of each testing run");
+					break;
+				case TestCommand::reportAsserts:
+					println("\t-ra or --report-asserts");
+					println("\treport all tests and asserts at end of each testing run");
+					break;
+				case TestCommand::reportTestsFailed:
+					println("\t-rtf or --report-tests-failed");
+					println("\treport failed tests at end of each testing run");
+					break;
+				case TestCommand::reportAssertsFailed:
+					println("\t-raf or --report-asserts-failed");
+					println("\treport failed tests and asserts at end of each testing run");
+					break;
+				default: println("\t<unknown commands>");
 			}
-		};
-
+		}
 		struct FilteredSuiteTests {
 		public:
 			ConstAsciiStringView name;
 			natl::DynArray<natl::ConstAsciiStringView> tests;
 		};
-
 		natl::DynArray<FilteredSuiteTests> allTests() noexcept {
 			natl::DynArray<FilteredSuiteTests> filteredSuiteTests;
 			for (auto tests : impl::globalTestEnvironment.unitTests) {
@@ -127,7 +139,6 @@ namespace natl {
 			}
 			return filteredSuiteTests;
 		}
-
 		natl::DynArray<FilteredSuiteTests> filterTests(ArrayView<ConstAsciiStringView> testsArg) noexcept {
 			natl::FlatHashMap<natl::ConstAsciiStringView, natl::FlatHashSet<natl::ConstAsciiStringView>> testsMap;
 			for (const ConstAsciiStringView testArg : testsArg) {
@@ -162,7 +173,7 @@ namespace natl {
 					if (not globalTestEnvironment.unitTestSuites.find(suiteName).hasValue()) {
 						printlnf("CLI Error: test suite {", suiteName, "} does not exist. Defined in ", testArg);
 						exit(ExitCode::failure);
-					} 
+					}
 
 					auto suiteTests = globalTestEnvironment.unitTests.find(suiteName);
 					if (not suiteTests.hasValue()) {
@@ -209,30 +220,25 @@ namespace natl {
 			}
 			return filteredSuiteTests;
 		}
-	}
-
+	} //namespace impl
 	void reportTest(const TestSuiteTestingData& testingData, ReportType reportType) noexcept {
-		natl::printlnf("natl_tests: test suite ", testingData.suiteName, " ", testingData.failed ? "failed" : "passed", ": ",
-			testingData.testCount, " tests attempted, ", 
-			testingData.testRunCount, " tests ran, ",
-			"(", testingData.testCount - testingData.testFailCount, "/", testingData.testCount, ") tests passed, ",
-			"(", testingData.assertCount - testingData.assertFailCount, "/", testingData.assertCount, ") asserts passed"
-		);
+		natl::printlnf("natl_tests: test suite ", testingData.suiteName, " ", testingData.failed ? "failed" : "passed", ": ", testingData.testCount,
+			" tests attempted, ", testingData.testRunCount, " tests ran, ", "(", testingData.testCount - testingData.testFailCount, "/",
+			testingData.testCount, ") tests passed, ", "(", testingData.assertCount - testingData.assertFailCount, "/", testingData.assertCount,
+			") asserts passed");
 
 		auto timeNS = testingData.time.asFloat<natl::f64>();
 		auto timeS = timeNS.convertTo<natl::abbrt::s>();
 		auto timeMs = timeNS.convertTo<natl::abbrt::ms>();
 		auto timeMus = timeNS.convertTo<natl::abbrt::mus>();
-		natl::printlnf("natl_tests: test time (", 
-			natl::formatArgText<"p: 2">(timeS.value()), timeS.units(), " or ",
-			natl::formatArgText<"p: 2">(timeMs.value()), timeMs.units(), " or ",
-			natl::formatArgText<"p: 2">(timeMus.value()), timeMus.units(), " or ",
-			natl::formatArgText<"p: 2">(timeNS.value()), timeNS.units(), ")");
+		natl::printlnf("natl_tests: test time (", natl::formatArgText<"p: 2">(timeS.value()), timeS.units(), " or ",
+			natl::formatArgText<"p: 2">(timeMs.value()), timeMs.units(), " or ", natl::formatArgText<"p: 2">(timeMus.value()), timeMus.units(),
+			" or ", natl::formatArgText<"p: 2">(timeNS.value()), timeNS.units(), ")");
 
 		if (reportType == ReportType::none) {
 			return;
 		}
-		
+
 		using test_assert_dyn_array_type = natl::SmallDynArray<ObserverPtr<const TestAssertData>, 16>;
 		natl::SmallFlatHashMap<natl::ConstAsciiStringView, test_assert_dyn_array_type, 16> testAssertDatasMap;
 		if (reportType == ReportType::asserts || reportType == ReportType::assertsFailed) {
@@ -241,7 +247,7 @@ namespace natl {
 				if (testAssertDatasOption.hasValue()) {
 					testAssertDatasOption->value().pushBack(makeObserver(&assertData));
 				} else {
-					testAssertDatasMap.insert(assertData.testName, { makeObserver(&assertData) });
+					testAssertDatasMap.insert(assertData.testName, {makeObserver(&assertData)});
 				}
 			}
 		}
@@ -251,9 +257,9 @@ namespace natl {
 				continue;
 			}
 
-			natl::printlnf("\t", testingData.suiteName, "::", failData.testName, " ", failData.failed ? "failed" : "passed",
-				" (", failData.assertRunCount - failData.assertFailCount, "/", failData.assertRunCount, ") asserts passed");
-			
+			natl::printlnf("\t", testingData.suiteName, "::", failData.testName, " ", failData.failed ? "failed" : "passed", " (",
+				failData.assertRunCount - failData.assertFailCount, "/", failData.assertRunCount, ") asserts passed");
+
 			if (reportType == ReportType::asserts || reportType == ReportType::assertsFailed) {
 				auto testAssertDatasOption = testAssertDatasMap.find(failData.testName);
 				if (testAssertDatasOption.hasValue()) {
@@ -261,22 +267,21 @@ namespace natl {
 					sort(assertTestDatas.begin(), assertTestDatas.end(),
 						[](ObserverPtr<const TestAssertData> lhs, ObserverPtr<const TestAssertData> rhs) noexcept {
 							return lhs->location.line() < rhs->location.line();
-						}
-					);
+						});
 
 					for (const ObserverPtr<const TestAssertData> testAssertData : assertTestDatas) {
 						if (reportType == ReportType::assertsFailed && !testAssertData->failed) {
 							continue;
 						}
 
-						natl::printlnf("\t\t", impl::formatLocation(testAssertData->location, false),
-							" (", testAssertData->assertRunCount - testAssertData->assertFailCount, "/", testAssertData->assertRunCount, ") asserts passed");
+						natl::printlnf("\t\t", impl::formatLocation(testAssertData->location, false), " (",
+							testAssertData->assertRunCount - testAssertData->assertFailCount, "/", testAssertData->assertRunCount,
+							") asserts passed");
 					}
 				}
 			}
 		}
 	}
-
 	Bool runTestSuite(impl::FilteredSuiteTests suiteTests, TestSuiteTestingData& testingData) noexcept {
 		auto suiteInfoOption = impl::globalTestEnvironment.unitTestSuites.find(suiteTests.name);
 		if (not suiteInfoOption.hasValue()) {
@@ -295,7 +300,7 @@ namespace natl {
 
 		constexpr natl::ConstAsciiStringView sessionName = "natl::RunTest";
 		natl::ObserverPtr<natl::ExecutionSession> session = natl::pushExecutionSession(sessionName);
-		
+
 		auto failure = [&]() -> Bool {
 			natl::popExecutionSession(sessionName);
 			return false;
@@ -360,10 +365,9 @@ namespace natl {
 
 		natl::popExecutionSession(sessionName);
 		testingData.time = timer.getNanosecondsInt().asInt<natl::Size>();
-		
+
 		return true;
 	}
-
 	natl::Bool runTests(natl::DynArray<impl::FilteredSuiteTests> suiteTests, Option<Size> timeout, ReportType reportType) noexcept {
 		SmartThread timeoutTread;
 		if (timeout) {
@@ -405,7 +409,6 @@ namespace natl {
 		timeoutEnd();
 		return !failed;
 	}
-
 	ExitCode test_main(const MainArgsView args) noexcept {
 		natl::impl::globalTestEnvironment.breakOnFailure = false;
 		natl::impl::globalTestEnvironment.testSeed = defaultRandomSeed;
@@ -445,60 +448,84 @@ namespace natl {
 			};
 
 			if (arg == "-h" || arg == "--help") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::help); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::help);
+				}
 				help = true;
 				defaultRunAll = false;
 			} else if (arg == "-n" || arg == "--no-args") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::noArgs); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::noArgs);
+				}
 				noArgs = true;
 			} else if (arg == "-l" || arg == "--list-tests") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::listTests); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::listTests);
+				}
 				listTests = true;
 				defaultRunAll = false;
 			} else if (arg == "-ls" || arg == "--list-suites") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::listSuites); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::listSuites);
+				}
 				listSuites = true;
 				defaultRunAll = false;
 			} else if (arg == "-b" || arg == "--break-on-failure") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::breakOnFailure); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::breakOnFailure);
+				}
 				natl::impl::globalTestEnvironment.breakOnFailure = true;
 			} else if (arg == "-a" || arg == "--run-all") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::runAll); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::runAll);
+				}
 				runAll = true;
 			} else if (arg == "-st" || arg == "--shuffle-tests") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::shuffleTests); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::shuffleTests);
+				}
 				shuffleTests = true;
 			} else if (arg == "-ss" || arg == "--shuffle-suites") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::shuffleSuites); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::shuffleSuites);
+				}
 				shuffleSuites = true;
 			} else if (arg == "-rt" || arg == "--report-tests") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::reportTests); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::reportTests);
+				}
 				reportTests = true;
 				reportType = ReportType::tests;
 			} else if (arg == "-ra" || arg == "--report-asserts") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::reportAsserts); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::reportAsserts);
+				}
 				reportAsserts = true;
 				reportType = ReportType::asserts;
 			} else if (arg == "-rtf" || arg == "--report-tests-failed") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::reportTestsFailed); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::reportTestsFailed);
+				}
 				reportTestsFailed = true;
 				reportType = ReportType::testsFailed;
 			} else if (arg == "-raf" || arg == "--report-asserts-failed") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::reportAssertsFailed); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::reportAssertsFailed);
+				}
 				reportType = ReportType::assertsFailed;
 			} else if (arg == "-r" || arg == "--repeat") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::repeat); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::repeat);
+				}
 				if (!hasNextArg()) {
 					println("CLI Error: expect repeat to have assocated repeat count");
 					impl::testCommandHelp(impl::TestCommand::repeat);
 					return ExitCode::failure;
 				}
 				ConstAsciiStringView repeatCountArg = getNextArg();
-				Expect<Size, NumericConvertError> repeatCountExpect
-					= stringDecimalToInt<Size>(repeatCountArg);
+				Expect<Size, NumericConvertError> repeatCountExpect = stringDecimalToInt<Size>(repeatCountArg);
 				if (repeatCountExpect.hasError()) {
-					printlnf("CLI Error: repeat count parse error: ",
-						convertErrorToString(repeatCountExpect.error().flag));
+					printlnf("CLI Error: repeat count parse error: ", convertErrorToString(repeatCountExpect.error().flag));
 					impl::testCommandHelp(impl::TestCommand::repeat);
 					return ExitCode::failure;
 				}
@@ -510,7 +537,9 @@ namespace natl {
 				}
 			} else if (arg == "-t" || arg == "--test") {
 				defaultRunAll = false;
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::test); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::test);
+				}
 				if (!hasNextArg()) {
 					println("CLI Error: expect -t to have assocated test or test suite name");
 					impl::testCommandHelp(impl::TestCommand::test);
@@ -527,18 +556,18 @@ namespace natl {
 					}
 				}
 			} else if (arg == "-o" || arg == "--timeout") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::timeout); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::timeout);
+				}
 				if (!hasNextArg()) {
 					println("CLI Error: expect timout to have assocated time in seconds");
 					impl::testCommandHelp(impl::TestCommand::timeout);
 					return ExitCode::failure;
 				}
 				ConstAsciiStringView repeatCountArg = getNextArg();
-				Expect<Size, NumericConvertError> timeoutExpect
-					= stringDecimalToInt<Size>(repeatCountArg);
+				Expect<Size, NumericConvertError> timeoutExpect = stringDecimalToInt<Size>(repeatCountArg);
 				if (timeoutExpect.hasError()) {
-					printlnf("CLI Error: timeout parse error: ",
-						convertErrorToString(timeoutExpect.error().flag));
+					printlnf("CLI Error: timeout parse error: ", convertErrorToString(timeoutExpect.error().flag));
 					impl::testCommandHelp(impl::TestCommand::timeout);
 					return ExitCode::failure;
 				}
@@ -549,24 +578,26 @@ namespace natl {
 					return ExitCode::failure;
 				}
 			} else if (arg == "-s" || arg == "--seed") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::seed); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::seed);
+				}
 				if (!hasNextArg()) {
 					println("CLI Error: expect seed to have assocated integer value as seed");
 					impl::testCommandHelp(impl::TestCommand::seed);
 					return ExitCode::failure;
 				}
 				ConstAsciiStringView seedArg = getNextArg();
-				Expect<Size, NumericConvertError> seedExpect
-					= stringDecimalToInt<Size>(seedArg);
+				Expect<Size, NumericConvertError> seedExpect = stringDecimalToInt<Size>(seedArg);
 				if (seedExpect.hasError()) {
-					printlnf("CLI Error: seed parse error: ",
-						convertErrorToString(seedExpect.error().flag));
+					printlnf("CLI Error: seed parse error: ", convertErrorToString(seedExpect.error().flag));
 					impl::testCommandHelp(impl::TestCommand::seed);
 					return ExitCode::failure;
 				}
 				natl::impl::globalTestEnvironment.testSeed = seedExpect.value();
 			} else if (arg == "-rp" || arg == "--resource-path") {
-				if (commandHelp()) { return outputCommandHelp(impl::TestCommand::resourcePath); }
+				if (commandHelp()) {
+					return outputCommandHelp(impl::TestCommand::resourcePath);
+				}
 				if (!hasNextArg()) {
 					println("CLI Error: expect --resource-path to have assocated string path");
 					impl::testCommandHelp(impl::TestCommand::resourcePath);
@@ -607,8 +638,7 @@ namespace natl {
 			return flag ? 1 : 0;
 		};
 
-		if (countFlag(reportTests) + countFlag(reportAsserts) 
-			+ countFlag(reportTestsFailed) + countFlag(reportAssertsFailed) > 1) {
+		if (countFlag(reportTests) + countFlag(reportAsserts) + countFlag(reportTestsFailed) + countFlag(reportAssertsFailed) > 1) {
 			println("CLI Error: only one report flag can be defined");
 			return ExitCode::failure;
 		}
@@ -680,4 +710,4 @@ namespace natl {
 		natl::printlnf("natl_tests: testing ", passed ? "success" : "failure");
 		return passed ? ExitCode::success : ExitCode::failure;
 	}
-}
+} //namespace natl

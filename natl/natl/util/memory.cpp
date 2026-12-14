@@ -10,7 +10,7 @@
 #define NOMINMAX
 #include <Windows.h>
 #pragma comment(lib, "mincore")
-#endif // NATL_WINDOWS_PLATFORM 
+#endif // NATL_WINDOWS_PLATFORM
 
 #if defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
 #include <unistd.h>
@@ -21,41 +21,36 @@
 //@end_non_modules
 
 //own
-#include "bits.h"
-#include "assert.h"
-#include "allocator.h"
 #include "../container/flatHashMap.h"
 #include "../container/persistentHashMap.h"
-#include "../util/pair.h"
-#include "../system/timer.h"
 #include "../sync/mutex.h"
-
+#include "../system/timer.h"
+#include "../util/pair.h"
+#include "allocator.h"
+#include "assert.h"
+#include "bits.h"
 //own
 namespace natl {
 #ifdef NATL_WINDOWS_PLATFORM
 	Bool osIsValidPageSize(Size pSize) noexcept {
-		return pSize == 4096;
+		return pSize == 4'096;
 	}
-
 	struct RemappableMemoryInfo {
 		Size mSize;
 		Byte* mSection;
 	};
-
 	struct RemapMemoryProtectInfo {
 		Size mSize;
 		volatile LONG mProtectActive = 0;
 		HANDLE mProtectCompleteEvent;
 		Timer mPersistTimer;
-
 		void free() noexcept {
 			CloseHandle(mProtectCompleteEvent);
 			mProtectCompleteEvent = nullptr;
 		}
 	};
-	constexpr natl::Milliseconds<natl::Size> protectInfoPersistTime = natl::Milliseconds<natl::Size>(1000);
+	constexpr natl::Milliseconds<natl::Size> protectInfoPersistTime = natl::Milliseconds<natl::Size>(1'000);
 	constexpr natl::Milliseconds<natl::Size> protectInfoWaitTime = natl::Milliseconds<natl::Size>(200);
-
 	struct OsMemoryGlobal {
 		FlatHashMap<Byte*, RemappableMemoryInfo> mRemappableMemoryInfoMap;
 		FlatHashMap<Byte*, Size> mRemappableSectionRefCountMap;
@@ -65,7 +60,6 @@ namespace natl {
 
 		Mutex mRemapProtectMutex;
 		PersistentHashMap<Byte*, RemapMemoryProtectInfo> mRemapProtects;
-
 		~OsMemoryGlobal() {
 			LockGuard lock(mRemappableMutex);
 			for (auto iter = mRemapProtects.begin(); iter != mRemapProtects.end(); ++iter) {
@@ -75,9 +69,7 @@ namespace natl {
 			mRemapProtects.clear();
 		}
 	};
-
 	LONG CALLBACK remapVehHandler(EXCEPTION_POINTERS* ep) noexcept;
-
 	OsMemoryGlobal& getOsMemoryGlobal() noexcept {
 		static OsMemoryGlobal memoryGlobal;
 		static Bool initialized = [] {
@@ -87,9 +79,8 @@ namespace natl {
 		}();
 		return memoryGlobal;
 	}
-	
 	ByteAllocResult osMemoryAllocate(Size alignment, Size size, AllocateFlags flags, Size pSize) noexcept {
-		ByteAllocResult  result;
+		ByteAllocResult result;
 		result.mPtr = nullptr;
 		result.mSize = 0;
 
@@ -104,51 +95,27 @@ namespace natl {
 		alignment = max<Size>(pow2(bitscanForward(alignment)), si.dwAllocationGranularity);
 
 		if ((flags & AllocateFlags::remappable) != AllocateFlags::none) {
-			PVOID section = CreateFileMapping(
-				INVALID_HANDLE_VALUE,
-				nullptr,
-				PAGE_READWRITE,
-				0,
-				DWORD(size), nullptr
-			);
+			PVOID section = CreateFileMapping(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, DWORD(size), nullptr);
 
 			if (section == nullptr) {
 				return result;
 			}
 
-			MEM_ADDRESS_REQUIREMENTS addrReq = { 0 };
+			MEM_ADDRESS_REQUIREMENTS addrReq = {0};
 			addrReq.Alignment = alignment;
 
-			MEM_EXTENDED_PARAMETER param = { 0 };
+			MEM_EXTENDED_PARAMETER param = {0};
 			param.Type = MemExtendedParameterAddressRequirements;
 			param.Pointer = &addrReq;
 
-			PVOID placeHolder = VirtualAlloc2(
-				nullptr,
-				nullptr,
-				size,
-				MEM_RESERVE | MEM_RESERVE_PLACEHOLDER,
-				PAGE_NOACCESS,
-				&param,
-				1
-			);
+			PVOID placeHolder = VirtualAlloc2(nullptr, nullptr, size, MEM_RESERVE | MEM_RESERVE_PLACEHOLDER, PAGE_NOACCESS, &param, 1);
 
 			if (placeHolder == nullptr) {
 				CloseHandle(section);
 				return result;
 			}
 
-			PVOID view = MapViewOfFile3(
-				section,
-				GetCurrentProcess(),
-				placeHolder,
-				0,
-				size,
-				MEM_REPLACE_PLACEHOLDER,
-				PAGE_READWRITE,
-				NULL,
-				0
-			);
+			PVOID view = MapViewOfFile3(section, GetCurrentProcess(), placeHolder, 0, size, MEM_REPLACE_PLACEHOLDER, PAGE_READWRITE, NULL, 0);
 
 			if (view == nullptr || view != placeHolder) {
 				VirtualFree(placeHolder, 0, MEM_RELEASE);
@@ -171,22 +138,14 @@ namespace natl {
 
 			return result;
 		} else {
-			MEM_ADDRESS_REQUIREMENTS addrReq = { 0 };
+			MEM_ADDRESS_REQUIREMENTS addrReq = {0};
 			addrReq.Alignment = alignment;
 
-			MEM_EXTENDED_PARAMETER param = { 0 };
+			MEM_EXTENDED_PARAMETER param = {0};
 			param.Type = MemExtendedParameterAddressRequirements;
 			param.Pointer = &addrReq;
 
-			void* ptr = VirtualAlloc2(
-				GetCurrentProcess(),
-				nullptr,
-				size,
-				MEM_RESERVE | MEM_COMMIT,
-				PAGE_READWRITE,
-				&param,
-				1
-			);
+			void* ptr = VirtualAlloc2(GetCurrentProcess(), nullptr, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE, &param, 1);
 
 			if (ptr == nullptr) {
 				return result;
@@ -197,7 +156,6 @@ namespace natl {
 			return result;
 		}
 	}
-
 	Bool osMemoryDeallocate(Byte* ptr) noexcept {
 		{
 			LockGuard lock(getOsMemoryGlobal().mRemappableMutex);
@@ -235,13 +193,12 @@ namespace natl {
 
 		return VirtualFree(ptr, 0, MEM_RELEASE);
 	}
-
 	LONG CALLBACK remapVehHandler(EXCEPTION_POINTERS* ep) noexcept {
 		if (ep->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION) {
 			return EXCEPTION_CONTINUE_SEARCH;
 		}
 
-		void* faultAddress = (void*)ep->ExceptionRecord->ExceptionInformation[1];
+		void* faultAddress = (void*) ep->ExceptionRecord->ExceptionInformation[1];
 
 		LockGuard lock(getOsMemoryGlobal().mRemapProtectMutex);
 		RemapMemoryProtectInfo* protectInfo = nullptr;
@@ -263,15 +220,14 @@ namespace natl {
 
 		return EXCEPTION_CONTINUE_EXECUTION;
 	}
-
 	Bool osMemoryRemapProtect(Byte* donorPtr, Size size) noexcept {
 		DWORD donorOldProtect;
 		if (!VirtualProtect(donorPtr, size, PAGE_READONLY, &donorOldProtect)) {
 			return false;
 		}
-		
+
 		LockGuard lock(getOsMemoryGlobal().mRemapProtectMutex);
-		
+
 		RemapMemoryProtectInfo protectInfo;
 		protectInfo.mSize = size;
 		protectInfo.mProtectActive = 1;
@@ -284,7 +240,6 @@ namespace natl {
 
 		return true;
 	}
-
 	Bool osMemoryRemapUnprotect(Byte* donorPtr, Size size) noexcept {
 		RemapMemoryProtectInfo* donorProtectInfo = nullptr;
 		{
@@ -303,7 +258,6 @@ namespace natl {
 				protectInfo.free();
 				freeProtects.pushBack(iter);
 			}
-
 
 			for (auto iter : freeProtects) {
 				getOsMemoryGlobal().mRemapProtects.erase(iter);
@@ -327,7 +281,6 @@ namespace natl {
 		DWORD donorOldProtect;
 		return VirtualProtect(donorPtr, size, PAGE_READWRITE, &donorOldProtect);
 	}
-
 	Bool osMemoryRemap(Byte* targetPtr, Byte* donorPtr, Size size) noexcept {
 		LockGuard lock(getOsMemoryGlobal().mRemappableMutex);
 
@@ -366,18 +319,9 @@ namespace natl {
 		if (!UnmapViewOfFileEx(donorPtr, MEM_PRESERVE_PLACEHOLDER)) {
 			cassert();
 		}
-		
-		PVOID newDonorView = MapViewOfFile3(
-			targetMemoryInfo.mSection,
-			GetCurrentProcess(),
-			donorPtr,
-			0,
-			size,
-			MEM_REPLACE_PLACEHOLDER,
-			PAGE_READWRITE,
-			NULL,
-			0
-		);
+
+		PVOID newDonorView =
+			MapViewOfFile3(targetMemoryInfo.mSection, GetCurrentProcess(), donorPtr, 0, size, MEM_REPLACE_PLACEHOLDER, PAGE_READWRITE, NULL, 0);
 
 		if (newDonorView != donorPtr) {
 			cassert();
@@ -396,7 +340,6 @@ namespace natl {
 
 		return true;
 	}
-
 #elif defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
 	Byte* stdAlignedAllocate(Size size, Size alignment) noexcept {
 		return reinterpret_cast<Byte*>(std::aligned_alloc(size, alignment));
@@ -407,4 +350,4 @@ namespace natl {
 #else // NATL_UNIX_PLATFORM || NATL_WEB_PLATFORM
 	static_assert(false, "natl: memory not implemented for platform");
 #endif
-}
+} //namespace natl

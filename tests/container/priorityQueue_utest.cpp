@@ -11,23 +11,19 @@
 #include <natl/util/test.h>
 
 using value_type = natl::Size;
-
 template<typename PriorityQueueType, natl::Bool Ascending>
 struct PriorityQueueTestSuite : public natl::TestSuite<PriorityQueueTestSuite<PriorityQueueType, Ascending>> {
 	using priority_queue_type = PriorityQueueType;
-	constexpr static inline natl::Bool ascending = Ascending;
+	constexpr inline static natl::Bool ascending = Ascending;
 };
-
-template<typename test_suite_type = PriorityQueueTestSuite<natl::PriorityQueue<value_type>, false>>
-struct PriorityQueueTestSuiteTests {
+template<typename test_suite_type = PriorityQueueTestSuite<natl::PriorityQueue<value_type>, false>> struct PriorityQueueTestSuiteTests {
 	using priority_queue_type = typename test_suite_type::priority_queue_type;
-
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		natl::Size count = 0;
 		if (natl::isConstantEvaluated()) {
 			count = 10;
 		} else {
-			count = 10000;
+			count = 10'000;
 		}
 
 		natl::DynArray<value_type> values;
@@ -68,20 +64,14 @@ struct PriorityQueueTestSuiteTests {
 	}
 	NATL_REGISTER_TEST(tests);
 };
-
-
 struct StdPriorityQueueTestSuite : public PriorityQueueTestSuite<natl::PriorityQueue<value_type>, true> {};
 NATL_REGISTER_TESTS(StdPriorityQueueTestSuite, PriorityQueueTestSuiteTests);
-
 struct MinHeapTestSuite : public PriorityQueueTestSuite<natl::MinHeap<value_type>, true> {};
 NATL_REGISTER_TESTS(MinHeapTestSuite, PriorityQueueTestSuiteTests);
-
 struct SmallMinHeapTestSuite : public PriorityQueueTestSuite<natl::SmallMinHeap<value_type, 100>, true> {};
 NATL_REGISTER_TESTS(SmallMinHeapTestSuite, PriorityQueueTestSuiteTests);
-
 struct MaxHeapTestSuite : public PriorityQueueTestSuite<natl::MaxHeap<value_type>, false> {};
 NATL_REGISTER_TESTS(MaxHeapTestSuite, PriorityQueueTestSuiteTests);
-
 struct SmallMaxHeapTestSuite : public PriorityQueueTestSuite<natl::SmallMaxHeap<value_type, 100>, false> {};
 NATL_REGISTER_TESTS(SmallMaxHeapTestSuite, PriorityQueueTestSuiteTests);
 

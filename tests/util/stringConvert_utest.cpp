@@ -6,16 +6,12 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
-#include <natl/util/stringConvert.h>
 #include <natl/math/basicFloatOperations.h>
-
+#include <natl/util/stringConvert.h>
+#include <natl/util/test.h>
 struct StringConvertTestSuite : public natl::TestSuite<StringConvertTestSuite> {};
-
-template<typename test_suite_type = StringConvertTestSuite>
-struct StringConvertTestSuiteTests {
-	template<typename IntTests>
-	constexpr static void testWithAllInts(test_suite_type& ts) noexcept {
+template<typename test_suite_type = StringConvertTestSuite> struct StringConvertTestSuiteTests {
+	template<typename IntTests> constexpr static void testWithAllInts(test_suite_type& ts) noexcept {
 		IntTests::template test<natl::i8>(ts, "natl::i8");
 		IntTests::template test<natl::i16>(ts, "natl::i16");
 		IntTests::template test<natl::i32>(ts, "natl::i32");
@@ -25,10 +21,8 @@ struct StringConvertTestSuiteTests {
 		IntTests::template test<natl::ui32>(ts, "natl::ui32");
 		IntTests::template test<natl::ui64>(ts, "natl::ui64");
 	}
-
 	struct IntToStringDecimalTest {
-		template<typename Integer>
-		constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
+		template<typename Integer> constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
 			ts.trace(intName);
 			ts.assertEqual("0", natl::intToStringDecimal<Integer>(0));
 			ts.assertEqual("10", natl::intToStringDecimal<Integer>(10));
@@ -40,15 +34,10 @@ struct StringConvertTestSuiteTests {
 			}
 		}
 	};
-
-	constexpr static void intToStringDecimalTest(test_suite_type& ts) noexcept {
-		testWithAllInts<IntToStringDecimalTest>(ts);
-	}
+	constexpr static void intToStringDecimalTest(test_suite_type& ts) noexcept { testWithAllInts<IntToStringDecimalTest>(ts); }
 	NATL_REGISTER_TEST_CONSTEXPR(intToStringDecimalTest);
-
 	struct IntToStringBinaryTest {
-		template<typename Integer>
-		constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
+		template<typename Integer> constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
 			ts.trace(intName);
 			ts.assertEqual("0", natl::intToStringBinary<Integer>(0));
 			ts.assertEqual("10", natl::intToStringBinary<Integer>(2));
@@ -59,15 +48,10 @@ struct StringConvertTestSuiteTests {
 			ts.assertEqual("1000000", natl::intToStringBinary<Integer>(64));
 		}
 	};
-
-	constexpr static void intToStringBinaryTest(test_suite_type& ts) noexcept {
-		testWithAllInts<IntToStringBinaryTest>(ts);
-	}
+	constexpr static void intToStringBinaryTest(test_suite_type& ts) noexcept { testWithAllInts<IntToStringBinaryTest>(ts); }
 	NATL_REGISTER_TEST_CONSTEXPR(intToStringBinaryTest);
-
 	struct IntToStringHexadecimalTest {
-		template<typename Integer>
-		constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
+		template<typename Integer> constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
 			ts.trace(intName);
 			ts.assertEqual("0x0", natl::intToStringHexadecimal<Integer>(0));
 			ts.assertEqual("0x2", natl::intToStringHexadecimal<Integer>(2));
@@ -78,12 +62,8 @@ struct StringConvertTestSuiteTests {
 			ts.assertEqual("0x40", natl::intToStringHexadecimal<Integer>(64));
 		}
 	};
-
-	constexpr static void intToStringHexadecimalTest(test_suite_type& ts) noexcept {
-		testWithAllInts<IntToStringHexadecimalTest>(ts);
-	}
+	constexpr static void intToStringHexadecimalTest(test_suite_type& ts) noexcept { testWithAllInts<IntToStringHexadecimalTest>(ts); }
 	NATL_REGISTER_TEST_CONSTEXPR(intToStringHexadecimalTest);
-
 	constexpr static void floatToStringDecimalTest(test_suite_type& ts) noexcept {
 		using namespace natl::literals;
 
@@ -96,10 +76,8 @@ struct StringConvertTestSuiteTests {
 		ts.assertEqual("1.5", natl::floatToStringDecimal<natl::f64>(1.5_f64, 1_size));
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(floatToStringDecimalTest);
-
 	struct StringDecimalToIntTest {
-		template<typename Integer>
-		constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
+		template<typename Integer> constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
 			ts.trace(intName);
 			ts.assertEqual(Integer(0), natl::stringDecimalToInt<Integer>("0").value());
 			ts.assertEqual(Integer(2), natl::stringDecimalToInt<Integer>("2").value());
@@ -120,14 +98,10 @@ struct StringConvertTestSuiteTests {
 			}
 		}
 	};
-	constexpr static void stringDecimalToIntTest(test_suite_type& ts) noexcept {
-		testWithAllInts<StringDecimalToIntTest>(ts);
-	}
+	constexpr static void stringDecimalToIntTest(test_suite_type& ts) noexcept { testWithAllInts<StringDecimalToIntTest>(ts); }
 	NATL_REGISTER_TEST_CONSTEXPR(stringDecimalToIntTest);
-
 	struct StringBinaryToIntTest {
-		template<typename Integer>
-		constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
+		template<typename Integer> constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
 			ts.trace(intName);
 			ts.assertEqual(Integer(0), natl::stringBinaryToInt<Integer>("0b0").value());
 			ts.assertEqual(Integer(2), natl::stringBinaryToInt<Integer>("0b10").value());
@@ -150,15 +124,10 @@ struct StringConvertTestSuiteTests {
 			}
 		}
 	};
-
-	constexpr static void stringBinaryToIntTest(test_suite_type& ts) noexcept {
-		testWithAllInts<StringBinaryToIntTest>(ts);
-	}
+	constexpr static void stringBinaryToIntTest(test_suite_type& ts) noexcept { testWithAllInts<StringBinaryToIntTest>(ts); }
 	NATL_REGISTER_TEST_CONSTEXPR(stringBinaryToIntTest);
-
 	struct StringHexadecimalToIntTest {
-		template<typename Integer>
-		constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
+		template<typename Integer> constexpr static void test(test_suite_type& ts, const natl::ConstAsciiStringView& intName) noexcept {
 			ts.trace(intName);
 			ts.assertEqual(Integer(0), natl::stringHexadecimalToInt<Integer>("0x0").value());
 			ts.assertEqual(Integer(2), natl::stringHexadecimalToInt<Integer>("0x2").value());
@@ -179,12 +148,8 @@ struct StringConvertTestSuiteTests {
 			}
 		}
 	};
-
-	constexpr static void stringHexadecimalToIntTest(test_suite_type& ts) noexcept {
-		testWithAllInts<StringHexadecimalToIntTest>(ts);
-	}
+	constexpr static void stringHexadecimalToIntTest(test_suite_type& ts) noexcept { testWithAllInts<StringHexadecimalToIntTest>(ts); }
 	NATL_REGISTER_TEST_CONSTEXPR(stringHexadecimalToIntTest);
-
 	constexpr static void stringDecimalToFloatTest(test_suite_type& ts) noexcept {
 		using namespace natl::literals;
 
@@ -200,7 +165,6 @@ struct StringConvertTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(stringDecimalToFloatTest);
 };
-
 NATL_REGISTER_STD_TESTS(StringConvertTestSuite);
 
 NATL_TESTS_MAIN();

@@ -1,10 +1,8 @@
 ﻿#VERSION
 cmake_minimum_required (VERSION 3.28)
 
-#PROJECT 
+#PROJECT
 project(natl)
-
-option(ENABLE_CODE_COVERAGE "Enable coverage reporting" OFF)
 
 #DEPENDENCIES
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR) #IS ROOT
@@ -19,6 +17,11 @@ endif()
 
 #IS ROOT
 CHECK_IF_IS_ROOT(NATL_IS_ROOT)
+
+#FORMAT
+if(NATL_IS_ROOT)
+	set(NATL_ENABLE_FORMAT ON)
+endif()
 
 #PROJECT LIBRARY
 add_subdirectory(natl)

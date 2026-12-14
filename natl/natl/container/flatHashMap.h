@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 //@begin_non_modules
 //std
@@ -7,21 +7,19 @@
 //@end_non_modules
 
 //own
-#include "../util/hash.h"
-#include "../util/iterators.h"
+#include "../processing/format.h"
 #include "../util/allocator.h"
+#include "../util/compare.h"
 #include "../util/dataMovement.h"
 #include "../util/funcArgs.h"
-#include "../util/compare.h"
-#include "../processing/format.h"
+#include "../util/hash.h"
+#include "../util/iterators.h"
 #include "../util/option.h"
 #include "dynArray.h"
 #include "smallDynArray.h"
-
 //@export
 namespace natl {
-	template<typename KeyType, typename ValueType>
-	struct KeyValueRef {
+	template<typename KeyType, typename ValueType> struct KeyValueRef {
 	public:
 		using key_type = KeyType;
 		using mapped_type = ValueType;
@@ -31,29 +29,24 @@ namespace natl {
 		mutable mapped_type* valuePtr;
 
 	public:
-		//constructor 
+		//constructor
 		constexpr KeyValueRef() noexcept = default;
-		constexpr KeyValueRef(key_type* keyPtrIn, mapped_type* valuePtrIn) 
-			: keyPtr(keyPtrIn), valuePtr(valuePtrIn) {}
-
-		//destructor 
+		constexpr KeyValueRef(key_type* keyPtrIn, mapped_type* valuePtrIn) : keyPtr(keyPtrIn), valuePtr(valuePtrIn) {}
+		//destructor
 		constexpr ~KeyValueRef() noexcept = default;
-
 		//convert
 		constexpr operator KeyValueRef<const KeyType, const ValueType>() noexcept
-			requires(!IsConstC<KeyType> && !IsConstC<ValueType>) {
+			requires(!IsConstC<KeyType> && !IsConstC<ValueType>)
+		{
 			return KeyValueRef<const KeyType, const ValueType>(keyPtr, valuePtr);
 		}
-
 		//accessors
 		constexpr key_type& key() const noexcept { return *keyPtr; }
 		constexpr key_type* keyAsPtr() const noexcept { return keyPtr; }
 		constexpr mapped_type& value() const noexcept { return *valuePtr; }
 		constexpr mapped_type* valueAsPtr() const noexcept { return valuePtr; }
 	};
-
-	template<typename IterType>
-	struct MapInsertResult {
+	template<typename IterType> struct MapInsertResult {
 	public:
 		using iterator = IterType;
 
@@ -64,32 +57,27 @@ namespace natl {
 	public:
 		//constructor
 		constexpr MapInsertResult() noexcept = default;
-		constexpr MapInsertResult(Bool successfulIn, iterator locationIn) noexcept 
-			: successful(successfulIn), location(locationIn) {};
-
-		//deconstructor 
+		constexpr MapInsertResult(Bool successfulIn, iterator locationIn) noexcept : successful(successfulIn), location(locationIn) {}
+		//deconstructor
 		constexpr ~MapInsertResult() noexcept = default;
-
 		//accessors
 		constexpr Bool insertFailed() const noexcept { return !successful; }
 		constexpr Bool insertSuccessful() const noexcept { return successful; }
 		explicit constexpr operator Bool() const noexcept { return successful; }
 		constexpr iterator iter() noexcept { return location; }
 	};
-
 	namespace impl {
-		template<typename KeyType, typename ValueType>
-		struct FlatMapHashKeyValueUnit {
+		template<typename KeyType, typename ValueType> struct FlatMapHashKeyValueUnit {
 		public:
 			using key_type = KeyType;
 			using mapped_type = ValueType;
 
 			using key_value_ref = KeyValueRef<key_type, mapped_type>;
 			using key_value_const_ref = KeyValueRef<const key_type, const mapped_type>;
+
 		public:
 			natl::Bool isActive;
-
-			union KeyDetachedLifetime{
+			union KeyDetachedLifetime {
 				Dummy dummy;
 				key_type key;
 				constexpr KeyDetachedLifetime() noexcept {}
@@ -122,19 +110,16 @@ namespace natl {
 					other.isActive = false;
 				}
 			}
-
-			//destructor 
+			//destructor
 			constexpr ~FlatMapHashKeyValueUnit() noexcept {
 				if (isActive) {
 					natl::deconstruct(&key_detachedLifetime.key);
 					natl::deconstruct(&value_detachedLifetime.value);
 				}
 			}
-
 			//util
 			constexpr FlatMapHashKeyValueUnit& self() noexcept { return *this; }
 			constexpr const FlatMapHashKeyValueUnit& self() const noexcept { return *this; }
-
 			//assignment
 			constexpr FlatMapHashKeyValueUnit& operator=(const FlatMapHashKeyValueUnit& other) noexcept {
 				if (isActive) {
@@ -154,7 +139,6 @@ namespace natl {
 				isActive = other.isActive;
 				return self();
 			}
-
 			constexpr FlatMapHashKeyValueUnit& operator=(FlatMapHashKeyValueUnit&& other) noexcept {
 				if (isActive) {
 					if (other.isActive) {
@@ -173,11 +157,9 @@ namespace natl {
 				isActive = other.isActive;
 				return self();
 			}
-
-			//accessors 
+			//accessors
 			constexpr Bool hasValue() const noexcept { return isActive; }
 			constexpr Bool doesNotHaveValue() const noexcept { return !hasValue(); }
-
 			constexpr key_type& key() noexcept { return key_detachedLifetime.key; }
 			constexpr const key_type& key() const noexcept { return key_detachedLifetime.key; }
 			constexpr key_type* keyAsPtr() noexcept { return &key_detachedLifetime.key; }
@@ -186,14 +168,10 @@ namespace natl {
 			constexpr const mapped_type& value() const noexcept { return value_detachedLifetime.value; }
 			constexpr mapped_type* valueAsPtr() noexcept { return &value_detachedLifetime.value; }
 			constexpr const mapped_type* valueAsPtr() const noexcept { return &value_detachedLifetime.value; }
-
-			constexpr key_value_ref ref() noexcept {
-				return key_value_ref{ &key_detachedLifetime.key, &value_detachedLifetime.value };
-			}
+			constexpr key_value_ref ref() noexcept { return key_value_ref {&key_detachedLifetime.key, &value_detachedLifetime.value}; }
 			constexpr key_value_const_ref ref() const noexcept {
-				return key_value_const_ref{ &key_detachedLifetime.key, &value_detachedLifetime.value };
+				return key_value_const_ref {&key_detachedLifetime.key, &value_detachedLifetime.value};
 			}
-
 			constexpr void deconstruct() noexcept {
 				if (isActive) {
 					natl::deconstruct(&key_detachedLifetime.key);
@@ -201,68 +179,45 @@ namespace natl {
 				}
 				isActive = false;
 			}
-
-			template<typename OtherKeyType>
-			constexpr void constructKey(OtherKeyType&& otherKey) noexcept {
+			template<typename OtherKeyType> constexpr void constructKey(OtherKeyType&& otherKey) noexcept {
 				natl::construct(&key_detachedLifetime.key, forward<OtherKeyType>(otherKey));
 			}
-			template<typename OtherValueType>
-			constexpr void constructValue(OtherValueType&& otherValue) noexcept {
+			template<typename OtherValueType> constexpr void constructValue(OtherValueType&& otherValue) noexcept {
 				natl::construct(&value_detachedLifetime.value, forward<OtherValueType>(otherValue));
 			}
-			constexpr void setActive() noexcept {
-				isActive = true;
-			}
-			constexpr void setInactive() noexcept {
-				isActive = false;
-			}
-
+			constexpr void setActive() noexcept { isActive = true; }
+			constexpr void setInactive() noexcept { isActive = false; }
 			template<typename OtherKeyType, typename OtherValueType>
 			constexpr void constructKeyValue(OtherKeyType&& otherKey, OtherValueType&& otherValue) noexcept {
 				constructKey<OtherKeyType>(forward<OtherKeyType>(otherKey));
 				constructValue<OtherValueType>(forward<OtherValueType>(otherValue));
 				setActive();
 			}
-
 		};
-	}
-
+	} //namespace impl
 	template<typename KeyType, typename ValueType>
-	struct IsTriviallyCompareableV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>>
-		: BoolConstant<IsTriviallyCompareableC<KeyType>> {
-	};
-
+	struct IsTriviallyCompareableV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>> : BoolConstant<IsTriviallyCompareableC<KeyType>> {};
 	template<typename KeyType, typename ValueType>
 	struct IsTriviallyRelocatableV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>>
-		: BoolConstant<IsTriviallyRelocatableC<KeyType>&& IsTriviallyRelocatableC<ValueType>> {
-	};
+		: BoolConstant<IsTriviallyRelocatableC<KeyType> && IsTriviallyRelocatableC<ValueType>> {};
 	template<typename KeyType, typename ValueType>
 	struct IsTriviallyConstructibleV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>>
-		: BoolConstant<IsTriviallyConstructibleC<KeyType>&& IsTriviallyConstructibleC<ValueType>> {
-	};
+		: BoolConstant<IsTriviallyConstructibleC<KeyType> && IsTriviallyConstructibleC<ValueType>> {};
 	template<typename KeyType, typename ValueType>
 	struct IsTriviallyDestructibleV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>>
-		: BoolConstant<IsTriviallyDestructibleC<KeyType>&& IsTriviallyDestructibleC<ValueType>> {
-	};
-
+		: BoolConstant<IsTriviallyDestructibleC<KeyType> && IsTriviallyDestructibleC<ValueType>> {};
 	template<typename KeyType, typename ValueType>
 	struct IsTriviallyConstRefConstructibleV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>>
-		: BoolConstant<IsTriviallyConstRefConstructibleC<KeyType>&& IsTriviallyConstRefConstructibleC<ValueType>> {
-	};
+		: BoolConstant<IsTriviallyConstRefConstructibleC<KeyType> && IsTriviallyConstRefConstructibleC<ValueType>> {};
 	template<typename KeyType, typename ValueType>
 	struct IsTriviallyMoveConstructibleV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>>
-		: BoolConstant<IsTriviallyMoveConstructibleC<KeyType>&& IsTriviallyMoveConstructibleC<ValueType>> {
-	};
-
+		: BoolConstant<IsTriviallyMoveConstructibleC<KeyType> && IsTriviallyMoveConstructibleC<ValueType>> {};
 	template<typename KeyType, typename ValueType>
 	struct IsTriviallyConstRefAssignableV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>>
-		: BoolConstant<IsTriviallyConstRefAssignableC<KeyType>&& IsTriviallyConstRefAssignableC<ValueType>> {
-	};
+		: BoolConstant<IsTriviallyConstRefAssignableC<KeyType> && IsTriviallyConstRefAssignableC<ValueType>> {};
 	template<typename KeyType, typename ValueType>
 	struct IsTriviallyMoveAssignableV<impl::FlatMapHashKeyValueUnit<KeyType, ValueType>>
-		: BoolConstant<IsTriviallyMoveAssignableC<KeyType>&& IsTriviallyMoveAssignableC<ValueType>> {
-	};
-
+		: BoolConstant<IsTriviallyMoveAssignableC<KeyType> && IsTriviallyMoveAssignableC<ValueType>> {};
 	namespace impl {
 		template<typename unit_type, typename Alloc>
 			requires(IsAllocatorC<Alloc>)
@@ -284,30 +239,47 @@ namespace natl {
 			using iterator = BaseFlatHashMapIterator;
 
 			//friends
-			template<template<typename> typename, typename, typename, typename, typename>
-			friend struct BaseFlatHashMap;
+			template<template<typename> typename, typename, typename, typename, typename> friend struct BaseFlatHashMap;
+
 		private:
 			pointer dataPtr;
 			pointer beginPtr;
 			pointer endPtr;
+
 		public:
-			constexpr BaseFlatHashMapIterator() : dataPtr(nullptr), beginPtr(nullptr), endPtr(nullptr) {};
+			constexpr BaseFlatHashMapIterator() : dataPtr(nullptr), beginPtr(nullptr), endPtr(nullptr) {}
 			constexpr BaseFlatHashMapIterator(pointer dataPtrIn, pointer beginPtrIn, pointer endPtrIn) noexcept
-				: dataPtr(dataPtrIn), beginPtr(beginPtrIn), endPtr(endPtrIn) {
-			}
+				: dataPtr(dataPtrIn), beginPtr(beginPtrIn), endPtr(endPtrIn) {}
+
 		private:
 			constexpr iterator& self() noexcept { return *this; }
 			constexpr const iterator& self() const noexcept { return *this; }
-		public:
-			constexpr reference operator*() noexcept requires(IsNotConst<unit_type>) { return *dataPtr; }
-			constexpr const_reference operator*() const noexcept { return *dataPtr; }
-			constexpr pointer operator->() noexcept requires(IsNotConst<unit_type>) { return dataPtr; }
-			constexpr const_pointer operator->() const noexcept { return dataPtr; }
-			constexpr reference deref() noexcept requires(IsNotConst<unit_type>) { return *dataPtr; }
-			constexpr const_reference deref() const noexcept { return *dataPtr; }
-			constexpr reference keyValue() noexcept requires(IsNotConst<unit_type>) { return *dataPtr; }
-			constexpr const_reference keyValue() const noexcept { return *dataPtr; }
 
+		public:
+			constexpr reference operator*() noexcept
+				requires(IsNotConst<unit_type>)
+			{
+				return *dataPtr;
+			}
+			constexpr const_reference operator*() const noexcept { return *dataPtr; }
+			constexpr pointer operator->() noexcept
+				requires(IsNotConst<unit_type>)
+			{
+				return dataPtr;
+			}
+			constexpr const_pointer operator->() const noexcept { return dataPtr; }
+			constexpr reference deref() noexcept
+				requires(IsNotConst<unit_type>)
+			{
+				return *dataPtr;
+			}
+			constexpr const_reference deref() const noexcept { return *dataPtr; }
+			constexpr reference keyValue() noexcept
+				requires(IsNotConst<unit_type>)
+			{
+				return *dataPtr;
+			}
+			constexpr const_reference keyValue() const noexcept { return *dataPtr; }
 			constexpr iterator& operator++() noexcept {
 				while (true) {
 					dataPtr++;
@@ -338,21 +310,16 @@ namespace natl {
 				--self();
 				return tempIt;
 			}
-
-			constexpr Bool operator== (const iterator rhs) const noexcept { return dataPtr == rhs.dataPtr; }
-			constexpr Bool operator!= (const iterator rhs) const noexcept { return dataPtr != rhs.dataPtr; }
+			constexpr Bool operator==(const iterator rhs) const noexcept { return dataPtr == rhs.dataPtr; }
+			constexpr Bool operator!=(const iterator rhs) const noexcept { return dataPtr != rhs.dataPtr; }
 			constexpr Bool operator<(const iterator rhs) const noexcept { return dataPtr < rhs.dataPtr; }
 			constexpr Bool operator>(const iterator rhs) const noexcept { return dataPtr > rhs.dataPtr; }
 			constexpr Bool operator<=(const iterator rhs) const noexcept { return dataPtr <= rhs.dataPtr; }
 			constexpr Bool operator>=(const iterator rhs) const noexcept { return dataPtr >= rhs.dataPtr; }
 		};
-
-		template<
-			template<typename> typename DynArrayType,
-			typename KeyType, typename ValueType,
-			typename Hash = Hash<KeyType>,
-			typename Compare = CompareEqual<KeyType>
-		> struct BaseFlatHashMap {
+		template<template<typename> typename DynArrayType, typename KeyType, typename ValueType, typename Hash = Hash<KeyType>,
+			typename Compare = CompareEqual<KeyType>>
+		struct BaseFlatHashMap {
 		public:
 			using size_type = Size;
 			using key_type = KeyType;
@@ -387,28 +354,23 @@ namespace natl {
 
 			using insert_result = MapInsertResult<iterator>;
 
-			static constexpr f64 loadFactor = 0.75;
+			constexpr static f64 loadFactor = 0.75;
+
 		private:
 			size_type mapSize;
 			storage_array storageArray;
+
 		public:
 			//constructor
 			constexpr BaseFlatHashMap() noexcept : mapSize(0), storageArray() {}
-			constexpr BaseFlatHashMap(const BaseFlatHashMap& other) noexcept
-				: mapSize(other.mapSize), storageArray(other.storageArray) {
-			}
-			constexpr BaseFlatHashMap(BaseFlatHashMap&& other) noexcept
-				: mapSize(other.mapSize), storageArray(natl::move(other.storageArray)) {
-			}
-
-			//deconstructor 
+			constexpr BaseFlatHashMap(const BaseFlatHashMap& other) noexcept : mapSize(other.mapSize), storageArray(other.storageArray) {}
+			constexpr BaseFlatHashMap(BaseFlatHashMap&& other) noexcept : mapSize(other.mapSize), storageArray(natl::move(other.storageArray)) {}
+			//deconstructor
 			constexpr ~BaseFlatHashMap() noexcept {}
-
-			//util 
+			//util
 			constexpr BaseFlatHashMap& self() noexcept { return *this; }
 			constexpr const BaseFlatHashMap& self() const noexcept { return *this; }
-
-			//assignment 
+			//assignment
 			constexpr BaseFlatHashMap& operator=(const BaseFlatHashMap& other) noexcept {
 				mapSize = other.mapSize;
 				storageArray = other.storageArray;
@@ -419,7 +381,6 @@ namespace natl {
 				storageArray = natl::move(other.storageArray);
 				return self();
 			}
-
 			//capacity
 			constexpr size_type size() const noexcept { return mapSize; }
 			constexpr size_type count() const noexcept { return mapSize; }
@@ -427,13 +388,14 @@ namespace natl {
 			constexpr Bool isEmpty() const noexcept { return !Bool(size()); }
 			constexpr Bool isNotEmpty() const noexcept { return Bool(size()); }
 			explicit constexpr operator Bool() const noexcept { return isNotEmpty(); }
-
 			//iterators
+
 		private:
 			constexpr pointer beginPtr() noexcept { return storageArray.data(); }
 			constexpr const_pointer beginPtr() const noexcept { return storageArray.data(); }
 			constexpr pointer endPtr() noexcept { return storageArray.data() + storageArray.size(); }
 			constexpr const_pointer endPtr() const noexcept { return storageArray.data() + storageArray.size(); }
+
 		public:
 			constexpr iterator begin() noexcept {
 				pointer dataPtr = beginPtr();
@@ -461,14 +423,10 @@ namespace natl {
 					return ++firstIter;
 				}
 			}
-			constexpr const_iterator cbegin() const noexcept {
-				return begin();
-			}
-
+			constexpr const_iterator cbegin() const noexcept { return begin(); }
 			constexpr iterator end() noexcept { return iterator(endPtr(), beginPtr(), endPtr()); }
 			constexpr const_iterator end() const noexcept { return const_iterator(endPtr(), beginPtr(), endPtr()); }
 			constexpr const_iterator cend() const noexcept { return const_iterator(endPtr(), beginPtr(), endPtr()); }
-
 			constexpr reverse_iterator rbegin() noexcept {
 				pointer dataPtr = endPtr();
 				reverse_iterator firstIter = reverse_iterator(dataPtr, beginPtr(), endPtr());
@@ -495,14 +453,10 @@ namespace natl {
 					return ++firstIter;
 				}
 			}
-			constexpr const_reverse_iterator crbegin() const noexcept {
-				return rbegin();
-			}
-
+			constexpr const_reverse_iterator crbegin() const noexcept { return rbegin(); }
 			constexpr reverse_iterator rend() noexcept { return reverse_iterator(beginPtr(), beginPtr(), endPtr()); }
 			constexpr const_reverse_iterator rend() const noexcept { return const_reverse_iterator(beginPtr(), beginPtr(), endPtr()); }
 			constexpr const_reverse_iterator crend() const noexcept { return const_reverse_iterator(beginPtr(), beginPtr(), endPtr()); }
-
 			//modifiers
 			constexpr void clear() noexcept {
 				storageArray.clear();
@@ -511,7 +465,6 @@ namespace natl {
 			constexpr void reserve(const size_type& newCapacity) noexcept {
 				resizeAndRehash(static_cast<size_type>(static_cast<f64>(newCapacity) / loadFactor));
 			}
-
 			constexpr insert_result insert(const key_type& key, const mapped_type& value) noexcept {
 				resizeAndRehash();
 
@@ -530,8 +483,7 @@ namespace natl {
 				++mapSize;
 
 				return insert_result(true, iterator(dataLocation, beginPtr(), endPtr()));
-			};
-
+			}
 			constexpr insert_result insert(key_type&& key, mapped_type&& value) noexcept {
 				resizeAndRehash();
 
@@ -550,8 +502,7 @@ namespace natl {
 				++mapSize;
 
 				return insert_result(true, iterator(dataLocation, beginPtr(), endPtr()));
-			};
-
+			}
 			constexpr iterator insertWithReplacement(const key_type& key, const mapped_type& value) noexcept {
 				insert_result insertResult = insert(key, value);
 				if (insertResult.insertFailed()) {
@@ -559,7 +510,6 @@ namespace natl {
 				}
 				return insertResult.iter();
 			}
-
 			constexpr iterator insertWithReplacement(key_type&& key, mapped_type&& value) noexcept {
 				insert_result insertResult = insert(forward<key_type>(key), forward<mapped_type>(value));
 				if (insertResult.insertFailed()) {
@@ -567,7 +517,6 @@ namespace natl {
 				}
 				return insertResult.iter();
 			}
-
 			constexpr Bool erase(const key_type& key) noexcept {
 				iterator location = findIter(key);
 				return erase(location);
@@ -590,10 +539,11 @@ namespace natl {
 					return false;
 				}
 			}
-
 			//lookups
 			constexpr iterator findIter(const key_type& key) noexcept {
-				if (size() == 0) { return end(); }
+				if (size() == 0) {
+					return end();
+				}
 				size_type index = Hash::hash(key) % capacity();
 				size_type originalIndex = index;
 
@@ -609,9 +559,10 @@ namespace natl {
 				}
 				return end();
 			}
-
 			constexpr const_iterator findIter(const key_type& key) const noexcept {
-				if (size() == 0) { return end(); }
+				if (size() == 0) {
+					return end();
+				}
 				size_type index = Hash::hash(key) % capacity();
 				size_type originalIndex = index;
 
@@ -627,9 +578,10 @@ namespace natl {
 				}
 				return end();
 			}
-
 			constexpr option_key_value_ref find(const key_type& key) noexcept {
-				if (size() == 0) { return option_key_value_ref(natl::OptionEmpty()); }
+				if (size() == 0) {
+					return option_key_value_ref(natl::OptionEmpty());
+				}
 				size_type index = Hash::hash(key) % capacity();
 				size_type originalIndex = index;
 
@@ -645,9 +597,10 @@ namespace natl {
 				}
 				return option_key_value_ref(natl::OptionEmpty());
 			}
-
 			constexpr option_key_value_const_ref find(const key_type& key) const noexcept {
-				if (size() == 0) { return option_key_value_const_ref(natl::OptionEmpty()); }
+				if (size() == 0) {
+					return option_key_value_const_ref(natl::OptionEmpty());
+				}
 				size_type index = Hash::hash(key) % capacity();
 				size_type originalIndex = index;
 
@@ -663,18 +616,11 @@ namespace natl {
 				}
 				return option_key_value_const_ref();
 			}
-
-			constexpr Bool contains(const key_type& key) const noexcept {
-				return find(key).hasValue();
-			}
-
+			constexpr Bool contains(const key_type& key) const noexcept { return find(key).hasValue(); }
 			//restricted
-			constexpr storage_array& restrictedGetStorageArray() noexcept {
-				return storageArray;
-			}
-			constexpr const storage_array& restrictedGetStorageArray() const noexcept {
-				return storageArray;
-			}
+			constexpr storage_array& restrictedGetStorageArray() noexcept { return storageArray; }
+			constexpr const storage_array& restrictedGetStorageArray() const noexcept { return storageArray; }
+
 		private:
 			constexpr void resizeAndRehash() noexcept {
 				if (size() >= static_cast<size_type>(static_cast<f64>(capacity()) * loadFactor)) {
@@ -687,7 +633,9 @@ namespace natl {
 				}
 			}
 			constexpr void resizeAndRehash(const size_type newCapacity) noexcept {
-				if (newCapacity <= capacity()) { return; }
+				if (newCapacity <= capacity()) {
+					return;
+				}
 
 				storage_array newTable(newCapacity);
 				for (auto& entry : storageArray) {
@@ -702,37 +650,23 @@ namespace natl {
 				storageArray = natl::move(newTable);
 			}
 		};
-	}
-
-	template<typename Key, typename DataType,
-		typename Hash = Hash<Key>,
-		typename Compare = CompareEqual<Key>,
-		typename Alloc = DefaultAllocator>
+	} //namespace impl
+	template<typename Key, typename DataType, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>, typename Alloc = DefaultAllocator>
 	using FlatHashMap = impl::BaseFlatHashMap<DynArrayUnboundTypeT<Alloc>::template type, Key, DataType, Hash, Compare>;
 
-	template<typename Key, typename DataType,
-		typename Alloc = DefaultAllocator,
-		typename Hash = Hash<Key>,
-		typename Compare = CompareEqual<Key>>
+	template<typename Key, typename DataType, typename Alloc = DefaultAllocator, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>>
 	using FlatHashMapAlloc = impl::BaseFlatHashMap<DynArrayUnboundTypeT<Alloc>::template type, Key, DataType, Hash, Compare>;
 
-	template<typename Key, typename DataType, Size bufferSize,
-		typename Hash = Hash<Key>,
-		typename Compare = CompareEqual<Key>,
+	template<typename Key, typename DataType, Size bufferSize, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>,
 		typename Alloc = DefaultAllocator>
 	using SmallFlatHashMap = impl::BaseFlatHashMap<SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, Key, DataType, Hash, Compare>;
 
-	template<typename Key, typename DataType, Size bufferSize,
-		typename Alloc = DefaultAllocator,
-		typename Hash = Hash<Key>,
+	template<typename Key, typename DataType, Size bufferSize, typename Alloc = DefaultAllocator, typename Hash = Hash<Key>,
 		typename Compare = CompareEqual<Key>>
 	using SmallFlatHashMapAlloc = impl::BaseFlatHashMap<SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, Key, DataType, Hash, Compare>;
-
 	namespace impl {
-		template<typename MapType, typename KeyFormatter, typename ValueFormatter>
-		struct MapBaseFormatImpl {
-			template<typename OutputIter>
-			constexpr static OutputIter format(OutputIter outputIter, const MapType& map) noexcept {
+		template<typename MapType, typename KeyFormatter, typename ValueFormatter> struct MapBaseFormatImpl {
+			template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const MapType& map) noexcept {
 				Size index = 0;
 				const Size mapSize = map.size();
 
@@ -756,7 +690,6 @@ namespace natl {
 				outputIter = '}';
 				return outputIter;
 			}
-
 			template<typename OutputIter, typename... KeyFormatArgsTypes, Size... KeyIndices>
 			constexpr static void formatWithKeyArgs(OutputIter& outputIter, const MapType& map,
 				impl::FormatKeyArg<KeyFormatArgsTypes...>&& formatKeyArgs, IndexSequence<KeyIndices...>) noexcept {
@@ -770,8 +703,8 @@ namespace natl {
 					if constexpr (sizeof...(KeyFormatArgsTypes) == 0) {
 						outputIter = KeyFormatter::format(outputIter, entry.key());
 					} else {
-						outputIter = KeyFormatter::format(outputIter, entry.key(),
-							forward<KeyFormatArgsTypes>(formatKeyArgs.argStorage.template get<KeyIndices>())...);
+						outputIter = KeyFormatter::format(
+							outputIter, entry.key(), forward<KeyFormatArgsTypes>(formatKeyArgs.argStorage.template get<KeyIndices>())...);
 					}
 
 					outputIter = ' ';
@@ -789,24 +722,16 @@ namespace natl {
 				}
 				outputIter = '}';
 			}
-
 			template<typename OutputIter, typename... KeyFormatArgsTypes>
-			constexpr static OutputIter format(OutputIter outputIter, const MapType& map,
-				impl::FormatKeyArg<KeyFormatArgsTypes...>&& formatKeyArgs) noexcept {
+			constexpr static OutputIter format(
+				OutputIter outputIter, const MapType& map, impl::FormatKeyArg<KeyFormatArgsTypes...>&& formatKeyArgs) noexcept {
 				using format_key_arg_type = impl::FormatKeyArg<KeyFormatArgsTypes...>;
-				formatWithKeyArgs(outputIter, map,
-					forward<format_key_arg_type>(formatKeyArgs),
-					MakeIndexSequence<sizeof...(KeyFormatArgsTypes)>{}
-				);
+				formatWithKeyArgs(outputIter, map, forward<format_key_arg_type>(formatKeyArgs), MakeIndexSequence<sizeof...(KeyFormatArgsTypes)> {});
 				return outputIter;
 			}
-
-			template<typename OutputIter, typename... KeyFormatArgsTypes, typename... ValueFromatArgTypes,
-				Size... KeyIndices, Size... ValueIndices>
-			constexpr static void formatWithKeyArgsAndValueArgs(OutputIter& outputIter,
-				const MapType& map,
-				impl::FormatKeyArg<KeyFormatArgsTypes...>&& formatKeyArgs,
-				impl::FormatValueArg<ValueFromatArgTypes...>&& formatValueArgs,
+			template<typename OutputIter, typename... KeyFormatArgsTypes, typename... ValueFromatArgTypes, Size... KeyIndices, Size... ValueIndices>
+			constexpr static void formatWithKeyArgsAndValueArgs(OutputIter& outputIter, const MapType& map,
+				impl::FormatKeyArg<KeyFormatArgsTypes...>&& formatKeyArgs, impl::FormatValueArg<ValueFromatArgTypes...>&& formatValueArgs,
 				IndexSequence<KeyIndices...>, IndexSequence<ValueIndices...>) noexcept {
 				Size index = 0;
 				const Size mapSize = map.size();
@@ -818,8 +743,8 @@ namespace natl {
 					if constexpr (sizeof...(KeyFormatArgsTypes) == 0) {
 						outputIter = KeyFormatter::format(outputIter, entry.key());
 					} else {
-						outputIter = KeyFormatter::format(outputIter, entry.key(),
-							forward<KeyFormatArgsTypes>(formatKeyArgs.argStorage.template get<KeyIndices>())...);
+						outputIter = KeyFormatter::format(
+							outputIter, entry.key(), forward<KeyFormatArgsTypes>(formatKeyArgs.argStorage.template get<KeyIndices>())...);
 					}
 
 					outputIter = ' ';
@@ -829,8 +754,8 @@ namespace natl {
 					if constexpr (sizeof...(KeyFormatArgsTypes) == 0) {
 						outputIter = ValueFormatter::format(outputIter, entry.value());
 					} else {
-						outputIter = ValueFormatter::format(outputIter, entry.value(),
-							forward<ValueFromatArgTypes>(formatValueArgs.argStorage.template get<ValueIndices>())...);
+						outputIter = ValueFormatter::format(
+							outputIter, entry.value(), forward<ValueFromatArgTypes>(formatValueArgs.argStorage.template get<ValueIndices>())...);
 					}
 					outputIter = '}';
 
@@ -843,39 +768,25 @@ namespace natl {
 				}
 				outputIter = '}';
 			}
-
 			template<typename OutputIter, typename... KeyFormatArgsTypes, typename... ValueFromatArgTypes>
-			constexpr static OutputIter format(OutputIter outputIter, const MapType& map,
-				impl::FormatKeyArg<KeyFormatArgsTypes...>&& formatKeyArgs,
+			constexpr static OutputIter format(OutputIter outputIter, const MapType& map, impl::FormatKeyArg<KeyFormatArgsTypes...>&& formatKeyArgs,
 				impl::FormatValueArg<ValueFromatArgTypes...>&& formatValueArgs) noexcept {
 				using format_key_arg_type = impl::FormatKeyArg<KeyFormatArgsTypes...>;
 				using format_value_arg_type = impl::FormatValueArg<ValueFromatArgTypes...>;
-				formatWithKeyArgsAndValueArgs(outputIter, map,
-					forward<format_key_arg_type>(formatKeyArgs),
-					forward<format_value_arg_type>(formatValueArgs),
-					MakeIndexSequence<sizeof...(KeyFormatArgsTypes)>{},
-					MakeIndexSequence<sizeof...(ValueFromatArgTypes)>{}
-				);
+				formatWithKeyArgsAndValueArgs(outputIter, map, forward<format_key_arg_type>(formatKeyArgs),
+					forward<format_value_arg_type>(formatValueArgs), MakeIndexSequence<sizeof...(KeyFormatArgsTypes)> {},
+					MakeIndexSequence<sizeof...(ValueFromatArgTypes)> {});
 				return outputIter;
 			}
 		};
-	}
-
-	template<
-		template<typename> typename DynArrayType,
-		typename Key, typename Value,
-		typename Hash, typename Compare,
-		typename CharType>
+	} //namespace impl
+	template<template<typename> typename DynArrayType, typename Key, typename Value, typename Hash, typename Compare, typename CharType>
 	struct Formatter<impl::BaseFlatHashMap<DynArrayType, Key, Value, Hash, Compare>, CharType>
-		: impl::MapBaseFormatImpl<
-			impl::BaseFlatHashMap<DynArrayType, Key, Value, Hash, Compare>,
-				MakeFormatter<Key, CharType>,
-				MakeFormatter<Value, CharType>> {
+		: impl::MapBaseFormatImpl<impl::BaseFlatHashMap<DynArrayType, Key, Value, Hash, Compare>, MakeFormatter<Key, CharType>,
+			  MakeFormatter<Value, CharType>> {
 		using mapped_type = impl::BaseFlatHashMap<DynArrayType, Key, Value, Hash, Compare>;
 		using hash_map_type = mapped_type;
-
-		template<typename... TemplateFlags>
-		struct WithTemplateFlagsFunctionImplT {
+		template<typename... TemplateFlags> struct WithTemplateFlagsFunctionImplT {
 			using template_flags = TypePack<TemplateFlags...>;
 
 			using unreduced_key_template_flags = TypePackFilter<IsKeyFormatTemplateFlagV, template_flags>;
@@ -889,17 +800,14 @@ namespace natl {
 
 			using type = impl::MapBaseFormatImpl<hash_map_type, key_formatter, value_formatter>;
 		};
-
 		template<typename... TemplateFlags>
 			requires(IsKeyOrValueFormatTemplateFlagC<TemplateFlags> && ...)
 		struct WithTemplateFlags : WithTemplateFlagsFunctionImplT<TemplateFlags...>::type {};
 	};
-}
-
+} //namespace natl
 //@export
 namespace natl {
-	template <std::size_t Index, typename KeyType, typename ValueType>
-	constexpr decltype(auto) get(const natl::KeyValueRef<KeyType, ValueType>& obj) {
+	template<std::size_t Index, typename KeyType, typename ValueType> constexpr decltype(auto) get(const natl::KeyValueRef<KeyType, ValueType>& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
 		} else if constexpr (Index == 1) {
@@ -908,8 +816,7 @@ namespace natl {
 			static_assert(Index < 2, "natl: index out of bounds");
 		}
 	}
-	template <std::size_t Index, typename KeyType, typename ValueType>
-	constexpr decltype(auto) get(natl::KeyValueRef<KeyType, ValueType>& obj) {
+	template<std::size_t Index, typename KeyType, typename ValueType> constexpr decltype(auto) get(natl::KeyValueRef<KeyType, ValueType>& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
 		} else if constexpr (Index == 1) {
@@ -918,8 +825,7 @@ namespace natl {
 			static_assert(Index < 2, "natl: index out of bounds");
 		}
 	}
-	template <std::size_t Index, typename KeyType, typename ValueType>
-	constexpr decltype(auto) get(natl::KeyValueRef<KeyType, ValueType>&& obj) {
+	template<std::size_t Index, typename KeyType, typename ValueType> constexpr decltype(auto) get(natl::KeyValueRef<KeyType, ValueType>&& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
 		} else if constexpr (Index == 1) {
@@ -928,11 +834,10 @@ namespace natl {
 			static_assert(Index < 2, "natl: index out of bounds");
 		}
 	}
-}
-
+} //namespace natl
 //@export
 namespace natl::impl {
-	template <std::size_t Index, typename KeyType, typename ValueType>
+	template<std::size_t Index, typename KeyType, typename ValueType>
 	constexpr decltype(auto) get(const natl::impl::FlatMapHashKeyValueUnit<KeyType, ValueType>& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
@@ -942,7 +847,7 @@ namespace natl::impl {
 			static_assert(Index < 2, "natl: index out of bounds");
 		}
 	}
-	template <std::size_t Index, typename KeyType, typename ValueType>
+	template<std::size_t Index, typename KeyType, typename ValueType>
 	constexpr decltype(auto) get(natl::impl::FlatMapHashKeyValueUnit<KeyType, ValueType>& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
@@ -952,7 +857,7 @@ namespace natl::impl {
 			static_assert(Index < 2, "natl: index out of bounds");
 		}
 	}
-	template <std::size_t Index, typename KeyType, typename ValueType>
+	template<std::size_t Index, typename KeyType, typename ValueType>
 	constexpr decltype(auto) get(natl::impl::FlatMapHashKeyValueUnit<KeyType, ValueType>&& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
@@ -962,27 +867,20 @@ namespace natl::impl {
 			static_assert(Index < 2, "natl:  index out of bounds");
 		}
 	}
-}
-
+} //namespace natl::impl
 //@export
 namespace std {
-	template<typename KeyType, typename ValueType>
-	struct tuple_size<natl::KeyValueRef<KeyType, ValueType>> {
-		constexpr static inline natl::StdSize value = 2;
+	template<typename KeyType, typename ValueType> struct tuple_size<natl::KeyValueRef<KeyType, ValueType>> {
+		constexpr inline static natl::StdSize value = 2;
 	};
-
-	template<natl::Size Index, typename KeyType, typename ValueType>
-	struct tuple_element<Index, natl::KeyValueRef<KeyType, ValueType>> {
+	template<natl::Size Index, typename KeyType, typename ValueType> struct tuple_element<Index, natl::KeyValueRef<KeyType, ValueType>> {
 		using type = natl::Conditional<Index == 0, KeyType, ValueType>;
 	};
-
-	
-	template<typename KeyType, typename ValueType>
-	struct tuple_size<natl::impl::FlatMapHashKeyValueUnit<KeyType, ValueType>> {
-		constexpr static inline natl::StdSize value = 2;
+	template<typename KeyType, typename ValueType> struct tuple_size<natl::impl::FlatMapHashKeyValueUnit<KeyType, ValueType>> {
+		constexpr inline static natl::StdSize value = 2;
 	};
 	template<natl::Size Index, typename KeyType, typename ValueType>
 	struct tuple_element<Index, natl::impl::FlatMapHashKeyValueUnit<KeyType, ValueType>> {
 		using type = natl::Conditional<Index == 0, KeyType, ValueType>;
 	};
-}
+} //namespace std

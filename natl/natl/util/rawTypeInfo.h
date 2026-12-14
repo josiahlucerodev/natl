@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 //@begin_non_modules
 //own
@@ -9,28 +9,22 @@
 #include "basicTypes.h"
 #include "hash.h"
 #include "stringOperations.h"
-
 //@export
 namespace natl {
 	struct TypeNameStr {
 		const Ascii* strPtr;
 		Size strLength;
-
 		constexpr const Ascii* data() const noexcept { return strPtr; }
 		constexpr const Ascii* c_str() const noexcept { return strPtr; }
-
-		//capacity 
+		//capacity
 		constexpr Size size() const noexcept { return strLength; }
 		constexpr Size length() const noexcept { return strLength; }
-		constexpr Size max_size() const noexcept { return ~Size(1); };
+		constexpr Size max_size() const noexcept { return ~Size(1); }
 		constexpr Bool empty() const noexcept { return !strPtr || strLength == 0; }
 		constexpr Bool isEmpty() const noexcept { return empty(); }
 		constexpr Bool isNotEmpty() const noexcept { return !empty(); }
 	};
-
-	template<typename Type>
-	consteval auto getTypeNameStrOfType() noexcept {
-
+	template<typename Type> consteval auto getTypeNameStrOfType() noexcept {
 #if defined(NATL_COMPILER_EMSCRIPTEN)
 		//prefix: "auto natl::getTypeNameStrOfType() [Type = "
 		//suffix: "]"
@@ -62,13 +56,10 @@ namespace natl {
 	constexpr natl::Size getHashCodeOfTypeName(const Ascii* str, const Size size) noexcept {
 		return fnv1aHash(str, size);
 	}
-
 	constexpr natl::Size getHashCodeFromTypeNameStr(const TypeNameStr str) noexcept {
 		return getHashCodeOfTypeName(str.data(), str.size());
 	}
-
-	template<typename Type>
-	consteval natl::Size getHashCodeOfType() noexcept {
+	template<typename Type> consteval natl::Size getHashCodeOfType() noexcept {
 		return getHashCodeFromTypeNameStr(getTypeNameStrOfType<Type>());
 	}
-}
+} //namespace natl

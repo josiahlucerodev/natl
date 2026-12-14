@@ -7,23 +7,19 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/container/batchPool.h>
-#include <natl/container/string.h>
 #include <natl/container/dynArray.h>
-
+#include <natl/container/string.h>
+#include <natl/util/test.h>
 template<typename BatchPoolType, natl::Bool Dealloc>
 struct BaseBatchPoolTestSuite : public natl::TestSuite<BaseBatchPoolTestSuite<BatchPoolType, Dealloc>> {
 	using batch_pool_type = BatchPoolType;
-	constexpr static inline natl::Size dealloc = Dealloc;
+	constexpr inline static natl::Size dealloc = Dealloc;
 };
-
-template<typename test_suite_type = BaseBatchPoolTestSuite<natl::MonotonicBatchPool<natl::String, 10>, false>>
-struct BaseBatchPoolTestSuiteTests {
+template<typename test_suite_type = BaseBatchPoolTestSuite<natl::MonotonicBatchPool<natl::String, 10>, false>> struct BaseBatchPoolTestSuiteTests {
 	using batch_pool_type = test_suite_type::batch_pool_type;
-
 	constexpr static void tests(test_suite_type& ts) noexcept {
-		const natl::Size count = ts.compileOrRun(10, 1000);
+		const natl::Size count = ts.compileOrRun(10, 1'000);
 
 		batch_pool_type batchPool;
 		batchPool.reserve(100);
@@ -51,13 +47,10 @@ struct BaseBatchPoolTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(tests);
 };
-
 struct MonotonicBatchPoolTestSuite : public BaseBatchPoolTestSuite<natl::MonotonicBatchPool<natl::String, 10>, false> {};
 NATL_REGISTER_TESTS(MonotonicBatchPoolTestSuite, BaseBatchPoolTestSuiteTests);
-
 struct RecycleMonotonicBatchPoolTestSuite : public BaseBatchPoolTestSuite<natl::RecycleMonotonicBatchPool<natl::String, 10>, true> {};
 NATL_REGISTER_TESTS(RecycleMonotonicBatchPoolTestSuite, BaseBatchPoolTestSuiteTests);
-
 struct BatchPoolTestSuite : public BaseBatchPoolTestSuite<natl::BatchPool<natl::String, 10>, true> {};
 NATL_REGISTER_TESTS(BatchPoolTestSuite, BaseBatchPoolTestSuiteTests);
 

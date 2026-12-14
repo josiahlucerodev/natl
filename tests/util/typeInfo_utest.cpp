@@ -8,11 +8,8 @@
 //natl
 #include <natl/util/test.h>
 #include <natl/util/typeInfo.h>
-
 struct TypeInfoTestSuite : public natl::TestSuite<TypeInfoTestSuite> {};
-
-template<typename test_suite_type = TypeInfoTestSuite>
-struct TypeInfoTestSuiteTests {
+template<typename test_suite_type = TypeInfoTestSuite> struct TypeInfoTestSuiteTests {
 	constexpr static void builtInTypesNameTest(test_suite_type& ts) noexcept {
 #ifdef NATL_COMPILER_GCC
 		ts.assertEqual("bool", natl::getNameOfType<natl::Bool>());
@@ -58,7 +55,6 @@ struct TypeInfoTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(builtInTypesNameTest);
 };
-
 NATL_REGISTER_STD_TESTS(TypeInfoTestSuite);
 
 NATL_TESTS_MAIN();

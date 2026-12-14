@@ -6,22 +6,18 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/util/option.h>
-
+#include <natl/util/test.h>
 struct OptionTestSuite : public natl::TestSuite<OptionTestSuite> {};
-
-template<typename test_suite_type = OptionTestSuite>
-struct OptionTestSuiteTests {
+template<typename test_suite_type = OptionTestSuite> struct OptionTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		using namespace natl::literals;
 		natl::Option<natl::Size> number1;
 		ts.assertFalse(number1.hasValue());
-		
+
 		number1 = 1_size;
 		ts.assertTrue(number1.hasValue());
 		ts.assertEqual(1_size, number1.value());
-
 
 		natl::Option<natl::Size> number2 = 5_size;
 		ts.assertTrue(number2.hasValue());
@@ -35,7 +31,6 @@ struct OptionTestSuiteTests {
 		natl::Option<natl::String> number3 = "5";
 		ts.assertTrue(number3.hasValue());
 		ts.assertEqual("5", number3.value());
-
 
 		natl::OptionPtr<natl::Size> number4Ptr;
 		ts.assertFalse(number4Ptr.hasValue());
@@ -54,7 +49,6 @@ struct OptionTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(tests);
 };
-
 NATL_REGISTER_STD_TESTS(OptionTestSuite);
 
 NATL_TESTS_MAIN();

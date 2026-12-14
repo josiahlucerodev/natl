@@ -7,14 +7,11 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
-#include <natl/util/iteration.h>
 #include <natl/container/string.h>
-
+#include <natl/util/iteration.h>
+#include <natl/util/test.h>
 struct IterationTestSuite : public natl::TestSuite<IterationTestSuite> {};
-
-template<typename test_suite_type = IterationTestSuite>
-struct IterationTestSuiteTests {
+template<typename test_suite_type = IterationTestSuite> struct IterationTestSuiteTests {
 	constexpr static void backInsertIteratorTest(test_suite_type& ts) noexcept {
 		natl::String output;
 
@@ -48,11 +45,10 @@ struct IterationTestSuiteTests {
 		ts.assertEqual(output, "hello world!");
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(backInsertIteratorTest);
-
 	constexpr static void repeatTest(test_suite_type& ts) noexcept {
 		natl::Size eIndex = 0;
 		natl::Size lIndex;
-		for (natl::Size index : natl::Repeat(10)) { 
+		for (natl::Size index : natl::Repeat(10)) {
 			ts.assertEqual(eIndex, index);
 			eIndex++;
 			lIndex = index;
@@ -85,7 +81,6 @@ struct IterationTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(repeatTest);
 };
-
 NATL_REGISTER_STD_TESTS(IterationTestSuite);
 
 NATL_TESTS_MAIN();

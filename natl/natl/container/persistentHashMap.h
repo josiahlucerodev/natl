@@ -1,9 +1,8 @@
-#pragma once 
+#pragma once
 
 //own
-#include "flatHashMap.h"
 #include "batchPool.h"
-
+#include "flatHashMap.h"
 //@export
 namespace natl {
 	namespace impl {
@@ -16,7 +15,6 @@ namespace natl {
 
 			using key_value_ref = KeyValueRef<key_type, mapped_type>;
 			using key_value_const_ref = KeyValueRef<const key_type, const mapped_type>;
-
 			struct IteratorTraits {
 				using value_type = key_value_ref;
 				using reference = key_value_ref;
@@ -26,7 +24,6 @@ namespace natl {
 				using difference_type = PtrDiff;
 				using size_type = Size;
 			};
-
 			using iterator_traits = IteratorTraits;
 			using iterator_category = BidirectionalIteratorTag;
 
@@ -46,70 +43,54 @@ namespace natl {
 			storage_iterator baseIterator;
 
 		public:
-			//constructor 
+			//constructor
 			constexpr BasePersistentHashMapIterator() noexcept = default;
-			constexpr BasePersistentHashMapIterator(storage_iterator baseIteratorIn) noexcept
-				: baseIterator(baseIteratorIn) {}
-
-			//destructor 
+			constexpr BasePersistentHashMapIterator(storage_iterator baseIteratorIn) noexcept : baseIterator(baseIteratorIn) {}
+			//destructor
 			constexpr ~BasePersistentHashMapIterator() noexcept = default;
-
 			//util
 			constexpr iterator& self() noexcept { return *this; }
 			constexpr const iterator& self() const noexcept { return *this; }
-
 			//iter ops
 			constexpr storage_iterator getBase() const noexcept { return baseIterator; }
-
-			constexpr key_value_ref operator*() noexcept requires(IsNotConst<KeyType>) {
+			constexpr key_value_ref operator*() noexcept
+				requires(IsNotConst<KeyType>)
+			{
 				return key_value_ref(baseIterator->keyAsPtr(), baseIterator->value());
 			}
-			constexpr key_value_const_ref operator*() const noexcept {
-				return key_value_const_ref(baseIterator->keyAsPtr(), baseIterator->value());
-			}
-			constexpr key_value_ref deref() noexcept requires(IsNotConst<KeyType>) {
+			constexpr key_value_const_ref operator*() const noexcept { return key_value_const_ref(baseIterator->keyAsPtr(), baseIterator->value()); }
+			constexpr key_value_ref deref() noexcept
+				requires(IsNotConst<KeyType>)
+			{
 				return key_value_ref(baseIterator->keyAsPtr(), baseIterator->value());
 			}
-			constexpr key_value_const_ref deref() const noexcept {
-				return key_value_const_ref(baseIterator->keyAsPtr(), baseIterator->value());
-			}
-			constexpr key_value_ref keyValue() noexcept requires(IsNotConst<KeyType>) {
+			constexpr key_value_const_ref deref() const noexcept { return key_value_const_ref(baseIterator->keyAsPtr(), baseIterator->value()); }
+			constexpr key_value_ref keyValue() noexcept
+				requires(IsNotConst<KeyType>)
+			{
 				return key_value_ref(baseIterator->keyAsPtr(), baseIterator->value());
 			}
-			constexpr key_value_const_ref keyValue() const noexcept {
-				return key_value_const_ref(baseIterator->keyAsPtr(), baseIterator->value());
-			}
-
-			constexpr iterator& operator++() noexcept { 
+			constexpr key_value_const_ref keyValue() const noexcept { return key_value_const_ref(baseIterator->keyAsPtr(), baseIterator->value()); }
+			constexpr iterator& operator++() noexcept {
 				++baseIterator;
 				return self();
 			}
-			constexpr iterator operator++(int) noexcept { 
-				return iterator(baseIterator++);
-			}
-			constexpr iterator& operator--() noexcept { 
-				--baseIterator; 
+			constexpr iterator operator++(int) noexcept { return iterator(baseIterator++); }
+			constexpr iterator& operator--() noexcept {
+				--baseIterator;
 				return self();
 			}
-			constexpr iterator operator--(int) noexcept { 
-				return iterator(baseIterator--); 
-			}
-
-			constexpr Bool operator== (const iterator rhs) const noexcept { return baseIterator == rhs.baseIterator; }
-			constexpr Bool operator!= (const iterator rhs) const noexcept { return baseIterator != rhs.baseIterator; }
+			constexpr iterator operator--(int) noexcept { return iterator(baseIterator--); }
+			constexpr Bool operator==(const iterator rhs) const noexcept { return baseIterator == rhs.baseIterator; }
+			constexpr Bool operator!=(const iterator rhs) const noexcept { return baseIterator != rhs.baseIterator; }
 			constexpr Bool operator<(const iterator rhs) const noexcept { return baseIterator < rhs.baseIterator; }
 			constexpr Bool operator>(const iterator rhs) const noexcept { return baseIterator > rhs.baseIterator; }
 			constexpr Bool operator<=(const iterator rhs) const noexcept { return baseIterator <= rhs.baseIterator; }
 			constexpr Bool operator>=(const iterator rhs) const noexcept { return baseIterator >= rhs.baseIterator; }
 		};
-
-		template<
-			template<typename> typename PoolType
-			, template<typename> typename DynArrayType
-			, typename KeyType, typename ValueType
-			, typename Hash = Hash<KeyType>
-			, typename Compare = CompareEqual<KeyType>
-		> struct BasePersistentHashMap {
+		template<template<typename> typename PoolType, template<typename> typename DynArrayType, typename KeyType, typename ValueType,
+			typename Hash = Hash<KeyType>, typename Compare = CompareEqual<KeyType>>
+		struct BasePersistentHashMap {
 		public:
 			using storage_pool = PoolType<ValueType>;
 			using storage_map = impl::BaseFlatHashMap<DynArrayType, KeyType, ValueType*, Hash, Compare>;
@@ -127,7 +108,6 @@ namespace natl {
 			using key_value_const_ref = KeyValueRef<const key_type, const mapped_type>;
 			using option_key_value_ref = Option<key_value_ref>;
 			using option_key_value_const_ref = Option<key_value_const_ref>;
-
 			struct IteratorTraits {
 				using value_type = key_value_ref;
 				using reference = key_value_ref;
@@ -137,7 +117,6 @@ namespace natl {
 				using difference_type = PtrDiff;
 				using size_type = Size;
 			};
-
 			using iterator_traits = IteratorTraits;
 			using iterator_category = BidirectionalIteratorTag;
 
@@ -150,13 +129,16 @@ namespace natl {
 			using size_type = iterator_traits::size_type;
 
 			using iterator = BasePersistentHashMapIterator<key_type, mapped_type, typename storage_map::iterator, allocator_type>;
-			using const_iterator = BasePersistentHashMapIterator<const key_type, const mapped_type, typename storage_map::const_iterator, allocator_type>;
+			using const_iterator =
+				BasePersistentHashMapIterator<const key_type, const mapped_type, typename storage_map::const_iterator, allocator_type>;
 			using reverse_iterator = BasePersistentHashMapIterator<key_type, mapped_type, typename storage_map::reverse_iterator, allocator_type>;
-			using const_reverse_iterator = BasePersistentHashMapIterator<const key_type, const mapped_type, typename storage_map::const_reverse_iterator, allocator_type>;
+			using const_reverse_iterator =
+				BasePersistentHashMapIterator<const key_type, const mapped_type, typename storage_map::const_reverse_iterator, allocator_type>;
 
 			using insert_result = MapInsertResult<iterator>;
 
-			static constexpr f64 loadFactor = storage_map::loadFactor;
+			constexpr static f64 loadFactor = storage_map::loadFactor;
+
 		private:
 			storage_map storageMap;
 			storage_pool pool;
@@ -164,30 +146,20 @@ namespace natl {
 		public:
 			//constructor
 			constexpr BasePersistentHashMap() noexcept : storageMap(), pool() {}
-			constexpr BasePersistentHashMap(const BasePersistentHashMap& other) noexcept 
-				: storageMap(), pool() {
-				assign(other);
-			}
-			constexpr BasePersistentHashMap(BasePersistentHashMap&& other) noexcept
-				: storageMap(move(other.storageMap)), pool(move(other.pool)) {}
-
-			//deconstructor 
+			constexpr BasePersistentHashMap(const BasePersistentHashMap& other) noexcept : storageMap(), pool() { assign(other); }
+			constexpr BasePersistentHashMap(BasePersistentHashMap&& other) noexcept : storageMap(move(other.storageMap)), pool(move(other.pool)) {}
+			//deconstructor
 			constexpr ~BasePersistentHashMap() noexcept {}
-
-			//util 
+			//util
 			constexpr BasePersistentHashMap& self() noexcept { return *this; }
 			constexpr const BasePersistentHashMap& self() const noexcept { return *this; }
-			
-			//assignment 
-			constexpr BasePersistentHashMap& operator=(const BasePersistentHashMap& other) noexcept {
-				return assign(other);
-			}
+			//assignment
+			constexpr BasePersistentHashMap& operator=(const BasePersistentHashMap& other) noexcept { return assign(other); }
 			constexpr BasePersistentHashMap& operator=(BasePersistentHashMap&& other) noexcept {
 				storageMap = move(other.storageMap);
 				pool = move(other.pool);
 				return self();
 			}
-
 			constexpr BasePersistentHashMap& assign(const BasePersistentHashMap& other) noexcept {
 				storageMap = other.storageMap;
 				pool.reserve(other.size());
@@ -203,15 +175,13 @@ namespace natl {
 
 				return self();
 			}
-
 			//capacity
 			constexpr size_type size() const noexcept { return storageMap.size(); }
 			constexpr size_type count() const noexcept { storageMap.size(); }
-			constexpr size_type capacity() const noexcept { return  storageMap.capacity(); }
+			constexpr size_type capacity() const noexcept { return storageMap.capacity(); }
 			constexpr Bool isEmpty() const noexcept { return !Bool(size()); }
 			constexpr Bool isNotEmpty() const noexcept { return Bool(size()); }
 			explicit constexpr operator Bool() const noexcept { return isNotEmpty(); }
-
 			//iterators
 			constexpr iterator begin() noexcept { return iterator(storageMap.begin()); }
 			constexpr const_iterator begin() const noexcept { return const_iterator(storageMap.begin()); }
@@ -219,14 +189,12 @@ namespace natl {
 			constexpr iterator end() noexcept { return iterator(storageMap.end()); }
 			constexpr const_iterator end() const noexcept { return const_iterator(storageMap.end()); }
 			constexpr const_iterator cend() const noexcept { return const_iterator(storageMap.cend()); }
-
 			constexpr reverse_iterator rbegin() noexcept { return reverse_iterator(storageMap.rbegin()); }
 			constexpr const_reverse_iterator rbegin() const noexcept { return const_reverse_iterator(storageMap.rbegin()); }
 			constexpr const_reverse_iterator crbegin() const noexcept { return const_reverse_iterator(storageMap.crbegin()); }
 			constexpr reverse_iterator rend() noexcept { return reverse_iterator(storageMap.rend()); }
 			constexpr const_reverse_iterator rend() const noexcept { return const_reverse_iterator(storageMap.rend()); }
 			constexpr const_reverse_iterator crend() const noexcept { return const_reverse_iterator(storageMap.crend()); }
-
 			//modifiers
 			constexpr void clear() noexcept {
 				storageMap.clear();
@@ -236,7 +204,6 @@ namespace natl {
 				storageMap.reserve(newCapacity);
 				pool.reserve(newCapacity);
 			}
-
 			constexpr insert_result insert(const key_type& key, const mapped_type& value) noexcept {
 				auto insertResult = storageMap.insert(key, nullptr);
 				if (insertResult.insertSuccessful()) {
@@ -281,7 +248,6 @@ namespace natl {
 				}
 				return iterator(insertResult.iter());
 			}
-
 			constexpr Bool erase(const key_type& key) noexcept {
 				auto location = storageMap.findIter(key);
 				return erase(location);
@@ -308,18 +274,13 @@ namespace natl {
 				storageMap.erase(location.getBase());
 				return true;
 			}
-
-			//lookup 
-			constexpr iterator findIter(const key_type& key) noexcept {
-				return iterator(storageMap.findIter(key));
-			}
-			constexpr const_iterator findIter(const key_type& key) const noexcept {
-				return const_iterator(storageMap.findIter(key));
-			}
+			//lookup
+			constexpr iterator findIter(const key_type& key) noexcept { return iterator(storageMap.findIter(key)); }
+			constexpr const_iterator findIter(const key_type& key) const noexcept { return const_iterator(storageMap.findIter(key)); }
 			constexpr option_key_value_ref find(const key_type& key) noexcept {
 				auto keyValueOption = storageMap.find(key);
 				if (!keyValueOption.hasValue()) {
-					return OptionEmpty{};
+					return OptionEmpty {};
 				}
 				auto& keyValue = keyValueOption.value();
 				return key_value_ref(keyValue.keyAsPtr(), keyValue.value());
@@ -327,56 +288,40 @@ namespace natl {
 			constexpr option_key_value_const_ref find(const key_type& key) const noexcept {
 				const auto keyValueOption = storageMap.find(key);
 				if (!keyValueOption.hasValue()) {
-					return OptionEmpty{};
+					return OptionEmpty {};
 				}
 				const auto& keyValue = keyValueOption.value();
 				return key_value_const_ref(keyValue.keyAsPtr(), keyValue.value());
 			}
-			constexpr Bool contains(const key_type& key) const noexcept {
-				return storageMap.find(key).hasValue();
-			}
+			constexpr Bool contains(const key_type& key) const noexcept { return storageMap.find(key).hasValue(); }
 		};
-	}
+	} //namespace impl
+	template<typename Key, typename DataType, Size BatchSize = 100, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>,
+		typename Alloc = DefaultAllocator>
+	using PersistentHashMap = impl::BasePersistentHashMap<BatchPoolUnboundTypeT<BatchSize, Alloc>::template type,
+		DynArrayUnboundTypeT<Alloc>::template type, Key, DataType, Hash, Compare>;
 
-	template<typename Key, typename DataType, Size BatchSize = 100
-		, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>, typename Alloc = DefaultAllocator>
-	using PersistentHashMap = impl::BasePersistentHashMap<
-		BatchPoolUnboundTypeT<BatchSize, Alloc>::template type
-		, DynArrayUnboundTypeT<Alloc>::template type, Key, DataType, Hash, Compare>;
+	template<typename Key, typename DataType, typename Alloc = DefaultAllocator, Size BatchSize = 100, typename Hash = Hash<Key>,
+		typename Compare = CompareEqual<Key>>
+	using PersistentHashMapAlloc = impl::BasePersistentHashMap<BatchPoolUnboundTypeT<BatchSize, Alloc>::template type,
+		DynArrayUnboundTypeT<Alloc>::template type, Key, DataType, Hash, Compare>;
 
-	template<typename Key, typename DataType, typename Alloc = DefaultAllocator, 
-		Size BatchSize = 100, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>>
-		using PersistentHashMapAlloc = impl::BasePersistentHashMap<
-		BatchPoolUnboundTypeT<BatchSize, Alloc>::template type
-			, DynArrayUnboundTypeT<Alloc>::template type, Key, DataType, Hash, Compare>;
+	template<typename Key, typename DataType, Size bufferSize, Size BatchSize = 100, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>,
+		typename Alloc = DefaultAllocator>
+	using SmallPersistentHashMap = impl::BasePersistentHashMap<BatchPoolUnboundTypeT<BatchSize, Alloc>::template type,
+		SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, Key, DataType, Hash, Compare>;
 
-	template<typename Key, typename DataType, Size bufferSize, Size BatchSize = 100
-		, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>, typename Alloc = DefaultAllocator>
-	using SmallPersistentHashMap = impl::BasePersistentHashMap<
-		BatchPoolUnboundTypeT<BatchSize, Alloc>::template type
-			, SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, Key, DataType, Hash, Compare>;
-
-	template<typename Key, typename DataType, Size bufferSize, typename Alloc = DefaultAllocator
-		, Size BatchSize = 100, typename Hash = Hash<Key>, typename Compare = CompareEqual<Key>>
-	using SmallPersistentHashMapAlloc = impl::BasePersistentHashMap<
-		BatchPoolUnboundTypeT<BatchSize, Alloc>::template type
-		, SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, Key, DataType, Hash, Compare>;
-
-	template<
-		template<typename> typename PoolType
-		, template<typename> typename DynArrayType
-		, typename KeyType, typename ValueType
-		, typename Hash, typename Compare
-		, typename CharType
-	> struct Formatter<impl::BasePersistentHashMap<PoolType, DynArrayType, KeyType, ValueType, Hash, Compare>, CharType>
-		: impl::MapBaseFormatImpl<
-			impl::BasePersistentHashMap<PoolType, DynArrayType, KeyType, ValueType, Hash, Compare>,
-			MakeFormatter<KeyType, CharType>,
-			MakeFormatter<ValueType, CharType>> {
+	template<typename Key, typename DataType, Size bufferSize, typename Alloc = DefaultAllocator, Size BatchSize = 100, typename Hash = Hash<Key>,
+		typename Compare = CompareEqual<Key>>
+	using SmallPersistentHashMapAlloc = impl::BasePersistentHashMap<BatchPoolUnboundTypeT<BatchSize, Alloc>::template type,
+		SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, Key, DataType, Hash, Compare>;
+	template<template<typename> typename PoolType, template<typename> typename DynArrayType, typename KeyType, typename ValueType, typename Hash,
+		typename Compare, typename CharType>
+	struct Formatter<impl::BasePersistentHashMap<PoolType, DynArrayType, KeyType, ValueType, Hash, Compare>, CharType>
+		: impl::MapBaseFormatImpl<impl::BasePersistentHashMap<PoolType, DynArrayType, KeyType, ValueType, Hash, Compare>,
+			  MakeFormatter<KeyType, CharType>, MakeFormatter<ValueType, CharType>> {
 		using hash_map_type = impl::BasePersistentHashMap<PoolType, DynArrayType, KeyType, ValueType, Hash, Compare>;
-
-		template<typename... TemplateFlags>
-		struct WithTemplateFlagsFunctionImplT {
+		template<typename... TemplateFlags> struct WithTemplateFlagsFunctionImplT {
 			using template_flags = TypePack<TemplateFlags...>;
 
 			using unreduced_key_template_flags = TypePackFilter<IsKeyFormatTemplateFlagV, template_flags>;
@@ -390,9 +335,8 @@ namespace natl {
 
 			using type = impl::MapBaseFormatImpl<hash_map_type, key_formatter, value_formatter>;
 		};
-
 		template<typename... TemplateFlags>
 			requires(IsKeyOrValueFormatTemplateFlagC<TemplateFlags> && ...)
 		struct WithTemplateFlags : WithTemplateFlagsFunctionImplT<TemplateFlags...>::type {};
 	};
-}
+} //namespace natl

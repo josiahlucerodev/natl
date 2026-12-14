@@ -9,7 +9,7 @@
 #ifdef NATL_WINDOWS_PLATFORM
 #define NOMINMAX
 #include <Windows.h>
-#endif // NATL_WINDOWS_PLATFORM 
+#endif // NATL_WINDOWS_PLATFORM
 
 //std
 #include <memory>
@@ -17,7 +17,6 @@
 
 //own
 #include "executionSession.h"
-
 namespace natl {
 #if defined(NATL_WINDOWS_PLATFORM)
 	Byte* stdAlignedAllocate(Size size, Size alignment) noexcept {
@@ -30,25 +29,22 @@ namespace natl {
 	static_assert(false, "natl alignedAllocate not implemented for platform");
 #endif
 
-	thread_local TopTrackedAllocator standardAllocatorTrackerTop{};
+	thread_local TopTrackedAllocator standardAllocatorTrackerTop {};
 	Bool isStandardAllocatorTrackingEnabled() noexcept {
 		return standardAllocatorTrackerTop.getTrackedAllocator() != nullptr;
-	};
+	}
 	Bool enableStadardAllocatorTracking() noexcept {
 		if (isStandardAllocatorTrackingEnabled()) {
 			return true;
 		}
-		
+
 		ObserverPtr<GlobalTracker> allocationGlobalTracker(getAllocationGlobalTracker().get());
-		natl::TrackAllocatorResult result = trackAllocator(allocationGlobalTracker,
-			[](void* ptr, const Size size) -> void {
-				UntrackedStandardAllocator<Byte>::deallocate(reinterpret_cast<Byte*>(ptr), size);
-			}
-		, &standardAllocatorTrackerTop);
+		natl::TrackAllocatorResult result = trackAllocator(
+			allocationGlobalTracker,
+			[](void* ptr, const Size size) -> void { UntrackedStandardAllocator<Byte>::deallocate(reinterpret_cast<Byte*>(ptr), size); },
+			&standardAllocatorTrackerTop);
 		return not result.hasError();
 	}
-
-	
 	namespace impl {
 		void standardAllocatorTrack(void* ptr, const Size size) noexcept {
 			if (isStandardAllocatorTrackingEnabled()) {
@@ -60,5 +56,5 @@ namespace natl {
 				untrackAllocation(makeObserver(standardAllocatorTrackerTop.getTrackedAllocator().get()), ptr, size);
 			}
 		}
-	}
-}
+	} //namespace impl
+} //namespace natl

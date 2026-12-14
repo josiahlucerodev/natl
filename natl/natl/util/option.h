@@ -1,16 +1,15 @@
-#pragma once 
+#pragma once
 
 //own
 #include "basicTypes.h"
-#include "hash.h"
 #include "dataMovement.h"
-
+#include "hash.h"
 //@export
 namespace natl {
-	template<typename DataType>
-	struct Option {
+	template<typename DataType> struct Option {
 	public:
 		using value_type = DataType;
+
 	private:
 		Bool isValid;
 		union {
@@ -19,13 +18,9 @@ namespace natl {
 		};
 
 	public:
-		template<typename OtherDataType>
-		friend struct Option;
-
+		template<typename OtherDataType> friend struct Option;
 		//constructor
-		constexpr Option() noexcept : isValid(false) {
-			constructAsDummy();
-		}
+		constexpr Option() noexcept : isValid(false) { constructAsDummy(); }
 		constexpr Option(const Option& other) noexcept : isValid(false) {
 			if (other.isValid == true) {
 				unsafeConstruct(other.data);
@@ -40,7 +35,6 @@ namespace natl {
 				constructAsDummy();
 			}
 		}
-
 		template<typename OtherDataType>
 			requires(IsConstructibleC<DataType, OtherDataType>)
 		constexpr Option(const Option<OtherDataType>& other) noexcept : isValid(false) {
@@ -59,14 +53,8 @@ namespace natl {
 				constructAsDummy();
 			}
 		}
-
-		constexpr Option(const DataType& valueIn) noexcept : isValid(false) {
-			unsafeConstruct(valueIn);
-		}
-		constexpr Option(DataType&& valueIn) noexcept : isValid(false) {
-			unsafeConstruct(natl::forward<DataType>(valueIn));
-		}
-
+		constexpr Option(const DataType& valueIn) noexcept : isValid(false) { unsafeConstruct(valueIn); }
+		constexpr Option(DataType&& valueIn) noexcept : isValid(false) { unsafeConstruct(natl::forward<DataType>(valueIn)); }
 		template<typename OtherDataType>
 			requires(IsNotSameC<Decay<OtherDataType>, OptionEmpty> && IsConstructibleC<DataType, OtherDataType>)
 		constexpr Option(const OtherDataType& valueIn) noexcept : isValid(false) {
@@ -77,10 +65,7 @@ namespace natl {
 		constexpr Option(OtherDataType&& valueIn) noexcept : isValid(false) {
 			unsafeConstruct(natl::forward<OtherDataType>(valueIn));
 		}
-
-		constexpr Option(OptionEmpty) noexcept : isValid(false) { 
-			constructAsDummy();
-		}
+		constexpr Option(OptionEmpty) noexcept : isValid(false) { constructAsDummy(); }
 
 	private:
 		constexpr void constructAsDummy() noexcept {
@@ -88,19 +73,17 @@ namespace natl {
 				natl::construct<Dummy>(&dummy);
 			}
 		}
+
 	public:
 		//destructor
-		constexpr ~Option() noexcept {
-			deconstruct();
-		}
-
+		constexpr ~Option() noexcept { deconstruct(); }
 		//util
 		constexpr Option& self() noexcept { return *this; }
 		constexpr const Option& self() const noexcept { return *this; }
-
-		//assignment 
-		constexpr Option& operator=(const Option& other) noexcept 
-			requires(IsAssignableC<DataType, DataType>) {
+		//assignment
+		constexpr Option& operator=(const Option& other) noexcept
+			requires(IsAssignableC<DataType, DataType>)
+		{
 			if (other.isValid == true) {
 				if (isValid == true) {
 					data = other.data;
@@ -115,8 +98,9 @@ namespace natl {
 			}
 			return self();
 		}
-		constexpr Option& operator=(Option&& other) noexcept 
-			requires(IsAssignableC<DataType, DataType>) {
+		constexpr Option& operator=(Option&& other) noexcept
+			requires(IsAssignableC<DataType, DataType>)
+		{
 			if (other.isValid == true) {
 				if (isValid == true) {
 					data = natl::forward<DataType>(other.data);
@@ -130,7 +114,6 @@ namespace natl {
 			}
 			return self();
 		}
-
 		template<typename OtherDataType>
 			requires(IsAssignableC<DataType, OtherDataType>)
 		constexpr Option& operator=(const Option<OtherDataType>& other) noexcept {
@@ -165,9 +148,9 @@ namespace natl {
 			}
 			return self();
 		}
-
-		constexpr Option& operator=(const DataType& valueIn) noexcept 
-			requires(IsAssignableC<DataType, const DataType&>) {
+		constexpr Option& operator=(const DataType& valueIn) noexcept
+			requires(IsAssignableC<DataType, const DataType&>)
+		{
 			if (isValid == true) {
 				if constexpr (IsAssignableC<DataType, DataType>) {
 					data = valueIn;
@@ -181,8 +164,9 @@ namespace natl {
 			}
 			return self();
 		}
-		constexpr Option& operator=(DataType&& valueIn) noexcept 
-			requires(IsAssignableC<DataType, DataType&&>) {
+		constexpr Option& operator=(DataType&& valueIn) noexcept
+			requires(IsAssignableC<DataType, DataType &&>)
+		{
 			if (isValid == true) {
 				data = natl::forward<DataType>(valueIn);
 			} else {
@@ -191,7 +175,6 @@ namespace natl {
 			}
 			return self();
 		}
-
 		template<typename OtherDataType>
 			requires(IsNotSame<Decay<OtherDataType>, OptionEmpty> && IsAssignableC<DataType, OtherDataType>)
 		constexpr Option& operator=(const OtherDataType& valueIn) noexcept {
@@ -214,15 +197,14 @@ namespace natl {
 			}
 			return self();
 		}
-
 		constexpr Option& operator=(OptionEmpty) noexcept {
 			if (isValid == true) {
 				deconstruct();
 			}
 			return self();
 		}
-
 		//access
+
 	private:
 		constexpr void checkIfValid() const noexcept {
 #ifdef NATL_IN_DEBUG
@@ -231,28 +213,25 @@ namespace natl {
 			}
 #endif
 		}
+
 	public:
-		constexpr DataType& value() & noexcept { 
+		constexpr DataType& value() & noexcept {
 			checkIfValid();
-			return data; 
+			return data;
 		}
-		constexpr const DataType& value() const& noexcept { 
+		constexpr const DataType& value() const& noexcept {
 			checkIfValid();
-			return data; 
-		};
-		constexpr DataType& valueAsRef() & noexcept {
-			return value();
+			return data;
 		}
-		constexpr const DataType& valueAsRef() const& noexcept {
-			return value();
-		};
-		constexpr DataType* valueAsPtr() noexcept { 
+		constexpr DataType& valueAsRef() & noexcept { return value(); }
+		constexpr const DataType& valueAsRef() const& noexcept { return value(); }
+		constexpr DataType* valueAsPtr() noexcept {
 			checkIfValid();
-			return &data; 
+			return &data;
 		}
-		constexpr const DataType* valueAsPtr() const noexcept { 
+		constexpr const DataType* valueAsPtr() const noexcept {
 			checkIfValid();
-			return &data; 
+			return &data;
 		}
 		constexpr const DataType* operator->() const noexcept { return &data; }
 		constexpr DataType* operator->() noexcept { return &data; }
@@ -260,16 +239,12 @@ namespace natl {
 		constexpr DataType& operator*() & noexcept { return data; }
 		constexpr const DataType&& operator*() const&& noexcept { return data; }
 		constexpr DataType&& operator*() && noexcept { return data; }
-
 		//observers
 		constexpr Bool hasValue() const noexcept { return isValid; }
 		constexpr Bool doesNotHaveValue() const noexcept { return !isValid; }
 		constexpr explicit operator Bool() const noexcept { return isValid; }
-
-		//modifiers 
-		constexpr void reset() noexcept {
-			self() = OptionEmpty{};
-		}
+		//modifiers
+		constexpr void reset() noexcept { self() = OptionEmpty {}; }
 		template<typename... ConstructArgTypes>
 			requires(IsConstructibleC<DataType, ConstructArgTypes...>)
 		constexpr DataType* unsafeConstruct(ConstructArgTypes&&... constructArgs) noexcept {
@@ -278,8 +253,11 @@ namespace natl {
 		}
 		template<typename... ConstructArgTypes>
 			requires(IsConstructibleC<DataType, ConstructArgTypes...>)
-		constexpr DataType* construct(ConstructArgTypes&&... constructArgs) noexcept 
-			requires(requires() { { DataType(natl::forward<ConstructArgTypes>(constructArgs)...) }; }) {
+		constexpr DataType* construct(ConstructArgTypes&&... constructArgs) noexcept
+			requires(requires() {
+				{ DataType(natl::forward<ConstructArgTypes>(constructArgs)...) };
+			})
+		{
 			if (hasValue()) {
 				data = DataType(natl::forward<ConstructArgTypes>(constructArgs)...);
 				return &data;
@@ -304,20 +282,20 @@ namespace natl {
 				unsafeDeconstruct();
 			}
 		}
-
 		//special
-		constexpr Size staticHash(const Option& option) requires(IsHashableC<DataType>) {
+		constexpr Size staticHash(const Option& option)
+			requires(IsHashableC<DataType>)
+		{
 			if (option.hasValue()) {
 				return Hash<DataType>::hash(value());
 			} else {
 				return 0;
 			}
 		}
-
-		//compare 
+		//compare
 		constexpr Bool operator==(NullptrType) const noexcept { return doesNotHaveValue(); }
 		constexpr Bool operator==(OptionEmpty) const noexcept { return doesNotHaveValue(); }
 		constexpr Bool operator!=(NullptrType) const noexcept { return hasValue(); }
 		constexpr Bool operator!=(OptionEmpty) const noexcept { return hasValue(); }
 	};
-}
+} //namespace natl

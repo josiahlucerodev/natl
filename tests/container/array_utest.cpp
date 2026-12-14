@@ -6,15 +6,12 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/container/array.h>
-
+#include <natl/util/test.h>
 struct ArrayTestSuite : public natl::TestSuite<ArrayTestSuite> {};
-
-template<typename test_suite_type = ArrayTestSuite>
-struct ArrayTestSuiteTests {
+template<typename test_suite_type = ArrayTestSuite> struct ArrayTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
-		natl::Array<natl::Size, 5> array = { 0, 1, 2, 3, 4 };
+		natl::Array<natl::Size, 5> array = {0, 1, 2, 3, 4};
 		ts.assertEqual(0, array.at(0));
 		ts.assertEqual(1, array.at(1));
 		ts.assertEqual(2, array.at(2));
@@ -38,7 +35,7 @@ struct ArrayTestSuiteTests {
 		mdArray.at(1, 1) = 6;
 		mdArray.at(1, 2) = 7;
 		mdArray.at(1, 3) = 8;
-		
+
 		mdArray.at(2, 0) = 9;
 		mdArray.at(2, 1) = 10;
 		mdArray.at(2, 2) = 11;
@@ -71,7 +68,6 @@ struct ArrayTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(tests);
 };
-
 NATL_REGISTER_STD_TESTS(ArrayTestSuite);
 
 NATL_TESTS_MAIN();

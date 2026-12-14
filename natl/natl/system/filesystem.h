@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 //@begin_non_modules
 //own
@@ -6,20 +6,19 @@
 //@end_non_modules
 
 //own
-#include "../util/allocator.h"
-#include "../util/typeTraits.h"
-#include "../util/characterTest.h"
-#include "../util/iteration.h"
+#include "../container/arrayView.h"
 #include "../container/container.h"
 #include "../container/dynArray.h"
 #include "../container/string.h"
 #include "../container/stringView.h"
-#include "../container/arrayView.h"
-#include "../util/strongType.h"
-#include "../util/option.h"
+#include "../util/allocator.h"
+#include "../util/characterTest.h"
 #include "../util/expect.h"
-
-//@export 
+#include "../util/iteration.h"
+#include "../util/option.h"
+#include "../util/strongType.h"
+#include "../util/typeTraits.h"
+//@export
 namespace natl {
 	consteval Ascii getPlatformPreferredPathSeparator() noexcept {
 		if constexpr (getPlatformType() == ProgramPlatformType::unixPlatform) {
@@ -30,16 +29,12 @@ namespace natl {
 			return '\0';
 		}
 	}
-
 	constexpr Bool isPlatformPathSeparator(const Ascii character) noexcept {
 		return character == '\\' || character == '/';
 	}
-
 	namespace impl {
-		template<typename CharType> 
-		struct BasePathView {
+		template<typename CharType> struct BasePathView {
 		public:
-
 			using path_view_type = BasePathView<Ascii>;
 			using const_path_view_type = BasePathView<const Ascii>;
 			using string_view_type = BaseStringView<Ascii>;
@@ -63,78 +58,105 @@ namespace natl {
 			using const_iterator = string_view_type::const_iterator;
 			using reverse_iterator = string_view_type::reverse_iterator;
 			using const_reverse_iterator = string_view_type::const_reverse_iterator;
+
 		private:
 			string_view_storage_type pathStringView;
+
 		public:
-			//constructor 
+			//constructor
 			constexpr BasePathView() noexcept = default;
 			constexpr BasePathView(const path_view_type& other) noexcept : pathStringView(other) {}
-			constexpr BasePathView(const const_path_view_type& other) noexcept requires(IsConst<CharType>) : pathStringView(other) {}
+			constexpr BasePathView(const const_path_view_type& other) noexcept
+				requires(IsConst<CharType>)
+				: pathStringView(other) {}
 			constexpr BasePathView(Ascii* stringPtr, const size_type length) noexcept : pathStringView(stringPtr, length) {}
-			constexpr BasePathView(const Ascii* stringPtr, const size_type length) noexcept requires(IsConst<CharType>) : pathStringView(stringPtr, length) {}
+			constexpr BasePathView(const Ascii* stringPtr, const size_type length) noexcept
+				requires(IsConst<CharType>)
+				: pathStringView(stringPtr, length) {}
 			explicit constexpr BasePathView(Ascii* str) noexcept : pathStringView(str) {}
-			explicit constexpr BasePathView(const Ascii* str) noexcept requires(IsConst<CharType>) : pathStringView(str) {}
+			explicit constexpr BasePathView(const Ascii* str) noexcept
+				requires(IsConst<CharType>)
+				: pathStringView(str) {}
 			explicit constexpr BasePathView(const string_view_type& str) noexcept : pathStringView(str) {}
-			explicit constexpr BasePathView(const const_string_view_type& str) noexcept requires(IsConst<CharType>) : pathStringView(str) {}
-
-			//destructor 
+			explicit constexpr BasePathView(const const_string_view_type& str) noexcept
+				requires(IsConst<CharType>)
+				: pathStringView(str) {}
+			//destructor
 			constexpr ~BasePathView() noexcept = default;
-
 			//util
 			constexpr BasePathView& self() noexcept { return *this; }
 			constexpr const BasePathView& self() const noexcept { return *this; }
-
-			//convert 
-			constexpr string_view_type toStringView() noexcept requires(IsNotConst<CharType>) { return pathStringView; }
+			//convert
+			constexpr string_view_type toStringView() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				return pathStringView;
+			}
 			constexpr const_string_view_type toStringView() const noexcept { return pathStringView; }
-			constexpr array_view_type toArrayView() noexcept requires(IsNotConst<CharType>) { return array_view_type(pathStringView.data(), size()); }
+			constexpr array_view_type toArrayView() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				return array_view_type(pathStringView.data(), size());
+			}
 			constexpr const_array_view_type toArrayView() const noexcept { return const_array_view_type(pathStringView.data(), size()); }
 			template<typename StringLike>
 				requires(IsConstructibleC<StringLike, const CharType*, Size>)
-			constexpr StringLike convertTo() { 
-				return StringLike(pathStringView.data(), pathStringView.size()); 
+			constexpr StringLike convertTo() {
+				return StringLike(pathStringView.data(), pathStringView.size());
 			}
-
 			constexpr operator string_view_type() noexcept { return toStringView(); }
 			constexpr operator const_string_view_type() const noexcept { return toStringView(); }
 			constexpr operator array_view_type() noexcept { return toArrayView(); }
 			constexpr operator const_array_view_type() const noexcept { return toArrayView(); }
-
-			//element access 
-			constexpr pointer data() noexcept requires(IsNotConst<CharType>) {
+			//element access
+			constexpr pointer data() noexcept
+				requires(IsNotConst<CharType>)
+			{
 				return pathStringView.data();
 			}
-			constexpr const_pointer data() const noexcept {
-				return pathStringView.data();
-			}
-			constexpr pointer c_str() const noexcept requires(IsNotConst<CharType>) {
+			constexpr const_pointer data() const noexcept { return pathStringView.data(); }
+			constexpr pointer c_str() const noexcept
+				requires(IsNotConst<CharType>)
+			{
 				return pathStringView.c_str();
 			}
-			constexpr const_pointer c_str() const noexcept {
-				return pathStringView.c_str();
-			}
-			constexpr reference operator[](const Size index) noexcept requires(IsNotConst<CharType>) {
+			constexpr const_pointer c_str() const noexcept { return pathStringView.c_str(); }
+			constexpr reference operator[](const Size index) noexcept
+				requires(IsNotConst<CharType>)
+			{
 				return pathStringView[index];
 			}
-			constexpr const_reference operator[](const Size index) const noexcept {
-				return pathStringView[index];
-			}
-
+			constexpr const_reference operator[](const Size index) const noexcept { return pathStringView[index]; }
 			//iterators
-			constexpr iterator begin() noexcept requires(IsNotConst<CharType>) { return pathStringView.begin(); }
+			constexpr iterator begin() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				return pathStringView.begin();
+			}
 			constexpr const_iterator begin() const noexcept { return pathStringView.begin(); }
 			constexpr const_iterator cbegin() const noexcept { return pathStringView.cbegin(); }
-			constexpr iterator end() noexcept requires(IsNotConst<CharType>) { return pathStringView.end(); }
+			constexpr iterator end() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				return pathStringView.end();
+			}
 			constexpr const_iterator end() const noexcept { return pathStringView.end(); }
 			constexpr const_iterator cend() const noexcept { return pathStringView.cend(); }
-			constexpr reverse_iterator rbegin() noexcept requires(IsNotConst<CharType>) { return pathStringView.rbegin(); }
+			constexpr reverse_iterator rbegin() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				return pathStringView.rbegin();
+			}
 			constexpr const_reverse_iterator rbegin() const noexcept { return pathStringView.rbegin(); }
 			constexpr const_reverse_iterator crbegin() const noexcept { return pathStringView.crbegin(); }
-			constexpr reverse_iterator rend() noexcept requires(IsNotConst<CharType>) { return pathStringView.rend(); }
+			constexpr reverse_iterator rend() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				return pathStringView.rend();
+			}
 			constexpr const_reverse_iterator rend() const noexcept { return pathStringView.rend(); }
 			constexpr const_reverse_iterator crend() const noexcept { return pathStringView.crend(); }
-
-			//capacity 
+			//capacity
 			constexpr size_type size() const noexcept { return pathStringView.size(); }
 			constexpr size_type length() const noexcept { return pathStringView.length(); }
 			constexpr size_type max_size() const noexcept { return pathStringView.max_size(); }
@@ -144,7 +166,6 @@ namespace natl {
 
 			friend struct BasePathView<Ascii>;
 			friend struct BasePathView<const Ascii>;
-
 			//compare
 			constexpr Bool operator==(const path_view_type& rhs) const noexcept {
 				const BasePathView& lhs = self();
@@ -174,7 +195,6 @@ namespace natl {
 				const BasePathView& lhs = self();
 				return lhs.pathStringView <=> rhs.pathStringView;
 			}
-
 			constexpr Bool operator==(const const_path_view_type& rhs) const noexcept {
 				const BasePathView& lhs = self();
 				return lhs.pathStringView == rhs.pathStringView;
@@ -203,25 +223,24 @@ namespace natl {
 				const BasePathView& lhs = self();
 				return lhs.pathStringView <=> rhs.pathStringView;
 			}
-
 			//hash
-			constexpr size_type hash() const noexcept {
-				return pathStringView.hash();
-			}
+			constexpr size_type hash() const noexcept { return pathStringView.hash(); }
 			constexpr static size_type staticHash(const BasePathView& pathView) noexcept {
 				return string_view_type::staticHash(pathView.pathStringView);
 			}
-
 			//decomposition
+
 		private:
-			constexpr Bool internalHasRootName() const noexcept {
-				return isAlphabetic(pathStringView[0]) && pathStringView[1] == ':';
-			}
+			constexpr Bool internalHasRootName() const noexcept { return isAlphabetic(pathStringView[0]) && pathStringView[1] == ':'; }
 
 		public:
-			constexpr path_view_type rootName() noexcept requires(IsNotConst<CharType>) {
+			constexpr path_view_type rootName() noexcept
+				requires(IsNotConst<CharType>)
+			{
 				if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
-					if (pathStringView.size() < 2) { return {}; }
+					if (pathStringView.size() < 2) {
+						return {};
+					}
 					if (internalHasRootName()) {
 						return path_view_type(pathStringView.substr(0, 2));
 					}
@@ -230,35 +249,47 @@ namespace natl {
 					return {};
 				}
 			}
-
-			constexpr path_view_type rootDirectory() noexcept requires(IsNotConst<CharType>) {
+			constexpr path_view_type rootDirectory() noexcept
+				requires(IsNotConst<CharType>)
+			{
 				if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
-					if (pathStringView.size() < 1) { return {}; }
+					if (pathStringView.size() < 1) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[0])) {
 						return path_view_type(pathStringView.substr(0, 1));
 					}
-					if (pathStringView.size() < 3) { return {}; }
+					if (pathStringView.size() < 3) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[2])) {
 						return path_view_type(pathStringView.substr(2, 1));
 					}
 					return {};
 				} else {
-					if (pathStringView.size() < 1) { return {}; }
+					if (pathStringView.size() < 1) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[1])) {
 						return path_view_type(pathStringView.substr(0, 1));
 					}
 					return {};
 				}
 			}
-
-			constexpr path_view_type rootPath() noexcept requires(IsNotConst<CharType>) {
+			constexpr path_view_type rootPath() noexcept
+				requires(IsNotConst<CharType>)
+			{
 				if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
-					if (pathStringView.size() < 1) { return {}; }
+					if (pathStringView.size() < 1) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[0])) {
 						return path_view_type(pathStringView.substr(0, 1));
 					}
 
-					if (pathStringView.size() < 3) { return {}; }
+					if (pathStringView.size() < 3) {
+						return {};
+					}
 					if (internalHasRootName() && isPlatformPathSeparator(pathStringView[2])) {
 						return path_view_type(pathStringView.substr(0, 3));
 					}
@@ -267,35 +298,48 @@ namespace natl {
 					return rootDirectory();
 				}
 			}
-
-			constexpr path_view_type relativePath() noexcept requires(IsNotConst<CharType>) {
+			constexpr path_view_type relativePath() noexcept
+				requires(IsNotConst<CharType>)
+			{
 				if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
-					if (pathStringView.size() < 2) { return {}; }
+					if (pathStringView.size() < 2) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[0])) {
 						return path_view_type(pathStringView.substr(1));
 					}
-					if (pathStringView.size() < 4) { return {}; }
+					if (pathStringView.size() < 4) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[2])) {
 						return path_view_type(pathStringView.substr(3));
 					}
 					return pathStringView;
 				} else {
-					if (pathStringView.size() < 2) { return {}; }
+					if (pathStringView.size() < 2) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[1])) {
 						return path_view_type(pathStringView.substr(1));
 					}
 					return pathStringView;
 				}
 			}
-
-			constexpr path_view_type parentPath() noexcept requires(IsNotConst<CharType>) {
-				if (isEmpty()) { return{}; }
+			constexpr path_view_type parentPath() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				if (isEmpty()) {
+					return {};
+				}
 				path_view_type filenamePathView = filename();
 				return path_view_type(pathStringView.substr(pathStringView.size() - filenamePathView.size()));
 			}
-
-			constexpr path_view_type filename() noexcept requires(IsNotConst<CharType>) {
-				if (isEmpty()) { return{}; }
+			constexpr path_view_type filename() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				if (isEmpty()) {
+					return {};
+				}
 
 				size_type filenameSize = 0;
 				for (const Ascii& character : makeReverseIteration(pathStringView)) {
@@ -307,9 +351,12 @@ namespace natl {
 
 				return path_view_type(pathStringView.substr(pathStringView.size() - filenameSize));
 			}
-
-			constexpr path_view_type stem() noexcept requires(IsNotConst<CharType>) {
-				if (isEmpty()) { return{}; }
+			constexpr path_view_type stem() noexcept
+				requires(IsNotConst<CharType>)
+			{
+				if (isEmpty()) {
+					return {};
+				}
 
 				size_type extensionSize = 0;
 				for (const Ascii& character : makeReverseIteration(pathStringView)) {
@@ -323,7 +370,9 @@ namespace natl {
 					}
 				}
 
-				if (extensionSize == size()) { return{}; }
+				if (extensionSize == size()) {
+					return {};
+				}
 				reverse_iterator stemIter = rbegin() + extensionSize + 1;
 				if (isPlatformPathSeparator(*stemIter)) {
 					return path_view_type(pathStringView.substr(pathStringView.size() - extensionSize));
@@ -339,8 +388,9 @@ namespace natl {
 
 				return {};
 			}
-
-			constexpr path_view_type extension() noexcept requires(IsNotConst<CharType>) {
+			constexpr path_view_type extension() noexcept
+				requires(IsNotConst<CharType>)
+			{
 				size_type extensionSize = 0;
 				for (const Ascii& character : makeReverseIteration(pathStringView)) {
 					extensionSize++;
@@ -353,10 +403,11 @@ namespace natl {
 				}
 				return {};
 			}
-
 			constexpr const_path_view_type rootName() const noexcept {
 				if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
-					if (pathStringView.size() < 2) { return {}; }
+					if (pathStringView.size() < 2) {
+						return {};
+					}
 					if (internalHasRootName()) {
 						return const_path_view_type(pathStringView.substr(0, 2));
 					}
@@ -365,35 +416,43 @@ namespace natl {
 					return {};
 				}
 			}
-
 			constexpr const_path_view_type rootDirectory() const noexcept {
 				if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
-					if (pathStringView.size() < 1) { return {}; }
+					if (pathStringView.size() < 1) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[0])) {
 						return const_path_view_type(pathStringView.substr(0, 1));
 					}
-					if (pathStringView.size() < 3) { return {}; }
+					if (pathStringView.size() < 3) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[2])) {
 						return const_path_view_type(pathStringView.substr(2, 1));
 					}
 					return {};
 				} else {
-					if (pathStringView.size() < 1) { return {}; }
+					if (pathStringView.size() < 1) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[1])) {
 						return const_path_view_type(pathStringView.substr(0, 1));
 					}
 					return {};
 				}
 			}
-
 			constexpr const_path_view_type rootPath() const noexcept {
 				if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
-					if (pathStringView.size() < 1) { return {}; }
+					if (pathStringView.size() < 1) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[0])) {
 						return const_path_view_type(pathStringView.substr(0, 1));
 					}
 
-					if (pathStringView.size() < 3) { return {}; }
+					if (pathStringView.size() < 3) {
+						return {};
+					}
 					if (internalHasRootName() && isPlatformPathSeparator(pathStringView[2])) {
 						return const_path_view_type(pathStringView.substr(0, 3));
 					}
@@ -402,35 +461,42 @@ namespace natl {
 					return rootDirectory();
 				}
 			}
-
 			constexpr const_path_view_type relativePath() const noexcept {
 				if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
-					if (pathStringView.size() < 2) { return {}; }
+					if (pathStringView.size() < 2) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[0])) {
 						return const_path_view_type(pathStringView.substr(1));
 					}
-					if (pathStringView.size() < 4) { return {}; }
+					if (pathStringView.size() < 4) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[2])) {
 						return const_path_view_type(pathStringView.substr(3));
 					}
 					return pathStringView;
 				} else {
-					if (pathStringView.size() < 2) { return {}; }
+					if (pathStringView.size() < 2) {
+						return {};
+					}
 					if (isPlatformPathSeparator(pathStringView[1])) {
 						return const_path_view_type(pathStringView.substr(1));
 					}
 					return pathStringView;
 				}
 			}
-
 			constexpr const_path_view_type parentPath() const noexcept {
-				if (isEmpty()) { return{}; }
+				if (isEmpty()) {
+					return {};
+				}
 				const_path_view_type filenamePathView = filename();
 				return const_path_view_type(pathStringView.substr(0, pathStringView.size() - filenamePathView.size()));
 			}
-
 			constexpr const_path_view_type filename() const noexcept {
-				if (isEmpty()) { return{}; }
+				if (isEmpty()) {
+					return {};
+				}
 
 				size_type filenameSize = 0;
 				for (const Ascii& character : makeReverseIteration(pathStringView)) {
@@ -442,9 +508,10 @@ namespace natl {
 
 				return const_path_view_type(pathStringView.substr(pathStringView.size() - filenameSize));
 			}
-
 			constexpr const_path_view_type stem() const noexcept {
-				if (isEmpty()) { return{}; }
+				if (isEmpty()) {
+					return {};
+				}
 
 				size_type extensionSize = 0;
 				for (const Ascii& character : makeReverseIteration(pathStringView)) {
@@ -458,7 +525,9 @@ namespace natl {
 					}
 				}
 
-				if (extensionSize == size()) { return{}; }
+				if (extensionSize == size()) {
+					return {};
+				}
 				const_reverse_iterator stemIter = rbegin() + extensionSize + 1;
 				if (isPlatformPathSeparator(*stemIter)) {
 					return const_path_view_type(pathStringView.substr(pathStringView.size() - extensionSize));
@@ -474,7 +543,6 @@ namespace natl {
 
 				return {};
 			}
-
 			constexpr const_path_view_type extension() const noexcept {
 				size_type extensionSize = 0;
 				for (const Ascii& character : makeReverseIteration(pathStringView)) {
@@ -488,9 +556,6 @@ namespace natl {
 				}
 				return {};
 			}
-
-
-
 			//queries
 			constexpr Bool hasRootName() const noexcept { return rootName().isNotEmpty(); }
 			constexpr Bool hasRootPath() const noexcept { return rootPath().isNotEmpty(); }
@@ -500,7 +565,6 @@ namespace natl {
 			constexpr Bool hasFilename() const noexcept { return filename().isNotEmpty(); }
 			constexpr Bool hasStem() const noexcept { return stem().isNotEmpty(); }
 			constexpr Bool hasExtension() const noexcept { return extension().isNotEmpty(); }
-
 			constexpr Bool doesNotHaveRootName() const noexcept { return rootName().isEmpty(); }
 			constexpr Bool doesNotHaveRootPath() const noexcept { return rootPath().isEmpty(); }
 			constexpr Bool doesNotHaveRootDirectory() const noexcept { return rootDirectory().isEmpty(); }
@@ -509,24 +573,19 @@ namespace natl {
 			constexpr Bool doesNotHaveFilename() const noexcept { return filename().isEmpty(); }
 			constexpr Bool doesNotHaveStem() const noexcept { return stem().isEmpty(); }
 			constexpr Bool doesNotHaveExtension() const noexcept { return extension().isEmpty(); }
-
 			constexpr Bool isAbsolute() const noexcept { return hasRootPath(); }
 			constexpr Bool isRelative() const noexcept { return !hasRootPath(); }
 		};
-	}
-
+	} //namespace impl
 	using PathView = impl::BasePathView<Ascii>;
 	using ConstPathView = impl::BasePathView<const Ascii>;
-
-	template<typename CharType>
-	struct IsCopyableStorageDstT<impl::BasePathView<CharType>> : TrueType {};
+	template<typename CharType> struct IsCopyableStorageDstT<impl::BasePathView<CharType>> : TrueType {};
 
 	enum struct PathFormat {
 		nativeFormat,
 		genericFormat,
 		standard = genericFormat,
 	};
-
 	template<Size BufferSize = (128 - sizeof(BaseStringBaseMembersRef)), typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct BasePath {
@@ -572,75 +631,57 @@ namespace natl {
 		constexpr BasePath() noexcept = default;
 		constexpr BasePath(const BasePath& other) noexcept : pathStorage(other.pathStorage) {}
 		constexpr BasePath(BasePath&& other) noexcept : pathStorage(natl::move(other.pathStorage)) {}
-
-		template<Size OtherBufferSize>
-		constexpr BasePath(const BasePath<OtherBufferSize, Alloc>& other) noexcept : pathStorage(other.pathStorage) {}
+		template<Size OtherBufferSize> constexpr BasePath(const BasePath<OtherBufferSize, Alloc>& other) noexcept : pathStorage(other.pathStorage) {}
 		template<Size OtherBufferSize>
 		constexpr BasePath(BasePath<OtherBufferSize, Alloc>&& other) noexcept : pathStorage(natl::move(other.pathStorage)) {}
-
 		constexpr BasePath(string_type&& source, const PathFormat format = autoFormat) noexcept : pathStorage(natl::move(source)) {
 			formatPath(format);
 		}
-		constexpr BasePath(const Ascii* source, const PathFormat format = autoFormat) noexcept : pathStorage(source) {
-			formatPath(format);
-		}
-
+		constexpr BasePath(const Ascii* source, const PathFormat format = autoFormat) noexcept : pathStorage(source) { formatPath(format); }
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const Ascii>)
-		constexpr BasePath(const StringViewLike& source, const PathFormat format = autoFormat) noexcept 
-			: pathStorage(source.data(), source.size()) {
+		constexpr BasePath(const StringViewLike& source, const PathFormat format = autoFormat) noexcept : pathStorage(source.data(), source.size()) {
 			formatPath(format);
 		}
-
-		constexpr BasePath(allocation_move_adapater&& allocationMoveAdapater, const PathFormat format = autoFormat) noexcept 
+		constexpr BasePath(allocation_move_adapater&& allocationMoveAdapater, const PathFormat format = autoFormat) noexcept
 			: pathStorage(natl::move(allocationMoveAdapater)) {
 			formatPath(format);
 		}
-
-
-		//destructor 
+		//destructor
 		constexpr ~BasePath() noexcept = default;
-
-		//util 
+		//util
 		constexpr BasePath& self() noexcept { return *this; }
 		constexpr const BasePath& self() const noexcept { return *this; }
-
-		//convert 
+		//convert
 		constexpr path_view_type toPathView() noexcept { return path_view_type(pathStorage.toStringView()); }
 		constexpr const_path_view_type toPathView() const noexcept { return const_path_view_type(pathStorage.toStringView()); }
 		constexpr string_view_type toStringView() noexcept { return pathStorage.toStringView(); }
 		constexpr const_string_view_type toStringView() const noexcept { return pathStorage.toStringView(); }
 		constexpr array_view_type toArrayView() noexcept { return pathStorage.toArrayView(); }
 		constexpr const_array_view_type toArrayView() const noexcept { return pathStorage.toArrayView(); }
-
 		constexpr operator path_view_type() noexcept { return toPathView(); }
 		constexpr operator const_path_view_type() const noexcept { return toPathView(); }
 		constexpr operator string_view_type() noexcept { return toStringView(); }
 		constexpr operator const_string_view_type() const noexcept { return toStringView(); }
 		constexpr operator array_view_type() noexcept { return toArrayView(); }
 		constexpr operator const_array_view_type() const noexcept { return toArrayView(); }
-
-		//assignment 
-		constexpr BasePath& operator=(const BasePath& other) noexcept { 
-			pathStorage = other.pathStorage; 
+		//assignment
+		constexpr BasePath& operator=(const BasePath& other) noexcept {
+			pathStorage = other.pathStorage;
 			return self();
 		}
 		constexpr BasePath& operator=(BasePath&& other) noexcept {
 			pathStorage = natl::move(other.pathStorage);
 			return self();
 		}
-
-		template<Size OtherBufferSize>
-		constexpr BasePath& operator=(const BasePath<OtherBufferSize, Alloc>& other) noexcept {
+		template<Size OtherBufferSize> constexpr BasePath& operator=(const BasePath<OtherBufferSize, Alloc>& other) noexcept {
 			pathStorage = other.pathStorage;
 			return self();
 		}
-		template<Size OtherBufferSize>
-		constexpr BasePath& operator=(BasePath<OtherBufferSize, Alloc>&& other) noexcept {
+		template<Size OtherBufferSize> constexpr BasePath& operator=(BasePath<OtherBufferSize, Alloc>&& other) noexcept {
 			pathStorage = natl::move(other.pathStorage);
 			return self();
 		}
-
 		constexpr BasePath& operator=(string_type&& source) noexcept {
 			pathStorage = natl::move(source);
 			formatPath();
@@ -658,30 +699,20 @@ namespace natl {
 			formatPath();
 			return self();
 		}
-
-		constexpr BasePath& operator=(allocation_move_adapater&& allocationMoveAdapater) noexcept  {
+		constexpr BasePath& operator=(allocation_move_adapater&& allocationMoveAdapater) noexcept {
 			pathStorage = natl::move(allocationMoveAdapater);
 			formatPath();
 			return self();
 		}
-
-		constexpr BasePath& assign(string_type&& source) noexcept {
-			return self() = natl::move(source);
-		}
-		constexpr BasePath& assign(const Ascii* source) noexcept {
-			return self() = source;
-		}
-
+		constexpr BasePath& assign(string_type&& source) noexcept { return self() = natl::move(source); }
+		constexpr BasePath& assign(const Ascii* source) noexcept { return self() = source; }
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const Ascii>)
 		constexpr BasePath& assign(const StringViewLike& source) noexcept {
 			return self() = source;
 		}
-		constexpr BasePath& assign(allocation_move_adapater&& allocationMoveAdapater) noexcept {
-			return self() = natl::move(allocationMoveAdapater);
-		}
-
-		//path formatting 
+		constexpr BasePath& assign(allocation_move_adapater&& allocationMoveAdapater) noexcept { return self() = natl::move(allocationMoveAdapater); }
+		//path formatting
 		constexpr BasePath& formatPath(const PathFormat format = autoFormat) noexcept {
 			if constexpr (getPlatformType() == ProgramPlatformType::windowsPlatform) {
 				if (format == PathFormat::nativeFormat) {
@@ -701,8 +732,7 @@ namespace natl {
 			}
 			return self();
 		}
-
-		//append 
+		//append
 		constexpr BasePath& operator/=(const const_path_view_type& other) noexcept {
 			const_path_view_type otherRootName = other.rootName();
 			Size otherRootNameSize = otherRootName.size();
@@ -720,8 +750,7 @@ namespace natl {
 			pathStorage += other.toStringView().substr(otherRootNameSize);
 			return self();
 		}
-		template<Size OtherBufferSize>
-		constexpr BasePath& operator/=(const BasePath<OtherBufferSize>& other) noexcept {
+		template<Size OtherBufferSize> constexpr BasePath& operator/=(const BasePath<OtherBufferSize>& other) noexcept {
 			return self() /= other.toPathView();
 		}
 		template<typename StringViewLike>
@@ -729,27 +758,16 @@ namespace natl {
 		constexpr BasePath& operator/=(const StringViewLike& source) noexcept {
 			return self() /= BasePath(source);
 		}
-		constexpr BasePath& operator/=(const Ascii* other) noexcept {
-			return self() /= const_string_view_type(other);
-		}
-
-		constexpr BasePath& append(const const_path_view_type& other) noexcept {
-			return self() /= other;
-		}
-		template<Size OtherBufferSize>
-		constexpr BasePath& append(const BasePath<OtherBufferSize>& other) noexcept {
-			return self() /= other;
-		}
+		constexpr BasePath& operator/=(const Ascii* other) noexcept { return self() /= const_string_view_type(other); }
+		constexpr BasePath& append(const const_path_view_type& other) noexcept { return self() /= other; }
+		template<Size OtherBufferSize> constexpr BasePath& append(const BasePath<OtherBufferSize>& other) noexcept { return self() /= other; }
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const Ascii>)
 		constexpr BasePath& append(const StringViewLike& source) noexcept {
 			return self() /= source;
 		}
-		constexpr BasePath& append(const Ascii* other) noexcept {
-			return self() /= other;
-		}
-
-		//iterators 
+		constexpr BasePath& append(const Ascii* other) noexcept { return self() /= other; }
+		//iterators
 		constexpr iterator begin() noexcept { return pathStorage.begin(); }
 		constexpr const_iterator begin() const noexcept { return pathStorage.begin(); }
 		constexpr const_iterator cbegin() const noexcept { return pathStorage.cbegin(); }
@@ -762,20 +780,17 @@ namespace natl {
 		constexpr reverse_iterator rend() noexcept { return pathStorage.rend(); }
 		constexpr const_reverse_iterator rend() const noexcept { return pathStorage.rend(); }
 		constexpr const_reverse_iterator crend() const noexcept { return pathStorage.crend(); }
-
-		//capacity  
+		//capacity
 		constexpr size_type size() const noexcept { return pathStorage.size(); }
 		constexpr size_type length() const noexcept { return pathStorage.length(); }
 		constexpr size_type max_size() const noexcept { return pathStorage.max_size(); }
 		constexpr Bool empty() const noexcept { return pathStorage.empty(); }
 		constexpr Bool isEmpty() const noexcept { return pathStorage.isEmpty(); }
 		constexpr Bool isNotEmpty() const noexcept { return pathStorage.isNotEmpty(); }
-
 		//format observer
 		constexpr const value_type* c_str() const noexcept { return pathStorage.c_str(); }
 		constexpr const string_type& native() const noexcept { return pathStorage; }
 		constexpr operator string_type() const noexcept { return pathStorage; }
-
 		//decomposition
 		constexpr path_view_type rootName() noexcept { return toPathView().rootName(); }
 		constexpr path_view_type rootDirectory() noexcept { return toPathView().rootDirectory(); }
@@ -784,7 +799,6 @@ namespace natl {
 		constexpr path_view_type filename() noexcept { return toPathView().filename(); }
 		constexpr path_view_type stem() noexcept { return toPathView().stem(); }
 		constexpr path_view_type extension() noexcept { return toPathView().extension(); }
-
 		constexpr const_path_view_type rootName() const noexcept { return toPathView().rootName(); }
 		constexpr const_path_view_type rootDirectory() const noexcept { return toPathView().rootDirectory(); }
 		constexpr const_path_view_type relativePath() const noexcept { return toPathView().relativePath(); }
@@ -792,7 +806,6 @@ namespace natl {
 		constexpr const_path_view_type filename() const noexcept { return toPathView().filename(); }
 		constexpr const_path_view_type stem() const noexcept { return toPathView().stem(); }
 		constexpr const_path_view_type extension() const noexcept { return toPathView().extension(); }
-
 		//queries
 		constexpr Bool hasRootName() const noexcept { return toPathView().hasRootName(); }
 		constexpr Bool hasRootPath() const noexcept { return toPathView().hasRootPath(); }
@@ -802,7 +815,6 @@ namespace natl {
 		constexpr Bool hasFilename() const noexcept { return toPathView().hasFilename(); }
 		constexpr Bool hasStem() const noexcept { return toPathView().hasStem(); }
 		constexpr Bool hasExtension() const noexcept { return toPathView().hasExtension(); }
-
 		constexpr Bool doesNotHaveRootName() const noexcept { return toPathView().doesNotHaveRootName(); }
 		constexpr Bool doesNotHaveRootPath() const noexcept { return toPathView().doesNotHaveRootPath(); }
 		constexpr Bool doesNotHaveRootDirectory() const noexcept { return toPathView().doesNotHaveRootDirectory(); }
@@ -811,39 +823,31 @@ namespace natl {
 		constexpr Bool doesNotHaveFilename() const noexcept { return toPathView().doesNotHaveFilename(); }
 		constexpr Bool doesNotHaveStem() const noexcept { return toPathView().doesNotHaveStem(); }
 		constexpr Bool doesNotHaveExtension() const noexcept { return toPathView().doesNotHaveExtension(); }
-
 		constexpr Bool isAbsolute() const noexcept { return toPathView().isAbsolute(); }
 		constexpr Bool isRelative() const noexcept { return toPathView().isRelative(); }
-
-		//modifiers 
+		//modifiers
 		constexpr void clear() const noexcept { pathStorage.clear(); }
-		constexpr void swap(BasePath& other) noexcept {
-			pathStorage.swap(other.pathStorage);
-		}
-		constexpr BasePath& makePreferred() noexcept {
-			return formatPath(PathFormat::nativeFormat);
-		}
+		constexpr void swap(BasePath& other) noexcept { pathStorage.swap(other.pathStorage); }
+		constexpr BasePath& makePreferred() noexcept { return formatPath(PathFormat::nativeFormat); }
 		constexpr BasePath& removeFilename() noexcept {
 			path_view_type filenamePathView = filename();
-			if(filenamePathView.isNotEmpty()) {
+			if (filenamePathView.isNotEmpty()) {
 				pathStorage.resize(pathSeparator.size() - filenamePathView.size());
 			}
 			return self();
-		};
+		}
 		constexpr BasePath& removeExtension() noexcept {
 			path_view_type extensionPathView = extension();
 			if (extensionPathView.isNotEmpty()) {
 				pathStorage.resize(pathSeparator.size() - extensionPathView.size());
 			}
 			return self();
-		};
-
+		}
 		constexpr BasePath& replaceFilename(const const_path_view_type& replacement) noexcept {
-			removeFilename(); 
+			removeFilename();
 			return self() /= replacement;
 		}
-		template<Size OtherBufferSize>
-		constexpr BasePath& replaceFilename(const BasePath<OtherBufferSize>& replacement) noexcept {
+		template<Size OtherBufferSize> constexpr BasePath& replaceFilename(const BasePath<OtherBufferSize>& replacement) noexcept {
 			removeFilename();
 			return self() /= replacement;
 		}
@@ -853,7 +857,6 @@ namespace natl {
 			removeFilename();
 			return self() /= replacement;
 		}
-
 		constexpr BasePath& replaceExtension(const const_path_view_type& replacement) noexcept {
 			removeExtension();
 			if (replacement.isNotEmpty() && replacement[0] != '.') {
@@ -862,8 +865,7 @@ namespace natl {
 			pathStorage += replacement.toStringView();
 			return self();
 		}
-		template<Size OtherBufferSize>
-		constexpr BasePath& replaceExtension(const BasePath<OtherBufferSize>& replacement) noexcept {
+		template<Size OtherBufferSize> constexpr BasePath& replaceExtension(const BasePath<OtherBufferSize>& replacement) noexcept {
 			return replaceExtension(replacement.toPathView());
 		}
 		template<typename StringViewLike>
@@ -871,44 +873,35 @@ namespace natl {
 		constexpr BasePath& replaceExtension(const StringViewLike& replacement) noexcept {
 			return replaceFilename(BasePath(replacement));
 		}
-
 		//compare
-		template<Size RhsBufferSize>
-		constexpr Bool operator==(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize> constexpr Bool operator==(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() == rhs.toPathView();
 		}
-		template<Size RhsBufferSize>
-		constexpr Bool operator!=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize> constexpr Bool operator!=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() != rhs.toPathView();
 		}
-		template<Size RhsBufferSize>
-		constexpr Bool operator<(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize> constexpr Bool operator<(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() < rhs.toPathView();
 		}
-		template<Size RhsBufferSize>
-		constexpr Bool operator<=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize> constexpr Bool operator<=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() <= rhs.toPathView();
 		}
-		template<Size RhsBufferSize>
-		constexpr Bool operator>(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize> constexpr Bool operator>(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() > rhs.toPathView();
 		}
-		template<Size RhsBufferSize>
-		constexpr Bool operator>=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize> constexpr Bool operator>=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() >= rhs.toPathView();
 		}
-		template<Size RhsBufferSize>
-		constexpr auto operator<=>(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize> constexpr auto operator<=>(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() <=> rhs.toPathView();
 		}
-
 		constexpr Bool operator==(const const_path_view_type& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() == rhs;
@@ -938,7 +931,6 @@ namespace natl {
 			return lhs.toPathView() <=> rhs;
 		}
 	};
-
 	template<Size ByteSize, typename Alloc = DefaultAllocator>
 		requires(ByteSize >= 32 && IsAllocatorC<Alloc>)
 	using PathByteSize = BasePath<ByteSize - sizeof(BaseStringBaseMembersRef), Alloc>;
@@ -947,51 +939,40 @@ namespace natl {
 	using Path128 = PathByteSize<128>;
 	using Path256 = PathByteSize<256>;
 	using Path512 = PathByteSize<512>;
-
 	//@export
 	namespace literals {
-		constexpr Path128 operator ""_natl_path(const char* str, StdSize len) noexcept {
-			return Path128(ConstStringView{ str, static_cast<Size>(len) });
+		constexpr Path128 operator""_natl_path(const char* str, StdSize len) noexcept {
+			return Path128(ConstStringView {str, static_cast<Size>(len)});
 		}
-
-		constexpr Path128 operator ""_natl_path_128(const char* str, StdSize len) noexcept {
-			return Path128(ConstStringView{ str, static_cast<Size>(len) });
+		constexpr Path128 operator""_natl_path_128(const char* str, StdSize len) noexcept {
+			return Path128(ConstStringView {str, static_cast<Size>(len)});
 		}
-		constexpr Path256 operator ""_natl_path_256(const char* str, StdSize len) noexcept {
-			return Path256(ConstStringView{ str, static_cast<Size>(len) });
+		constexpr Path256 operator""_natl_path_256(const char* str, StdSize len) noexcept {
+			return Path256(ConstStringView {str, static_cast<Size>(len)});
 		}
-		constexpr Path512 operator ""_natl_path_512(const char* str, StdSize len) noexcept {
-			return Path512(ConstStringView{ str, static_cast<Size>(len) });
+		constexpr Path512 operator""_natl_path_512(const char* str, StdSize len) noexcept {
+			return Path512(ConstStringView {str, static_cast<Size>(len)});
 		}
-	}
-
+	} //namespace literals
 	template<Size BufferSize, typename Alloc>
-	struct IsTriviallyCompareableV<BasePath<BufferSize, Alloc>>
-		: IsTriviallyCompareableV<typename BasePath<BufferSize, Alloc>::string_type> {};
-
+	struct IsTriviallyCompareableV<BasePath<BufferSize, Alloc>> : IsTriviallyCompareableV<typename BasePath<BufferSize, Alloc>::string_type> {};
 	template<Size BufferSize, typename Alloc>
-	struct IsTriviallyRelocatableV<BasePath<BufferSize, Alloc>>
-		: IsTriviallyRelocatableV<typename BasePath<BufferSize, Alloc>::string_type> {};
+	struct IsTriviallyRelocatableV<BasePath<BufferSize, Alloc>> : IsTriviallyRelocatableV<typename BasePath<BufferSize, Alloc>::string_type> {};
 	template<Size BufferSize, typename Alloc>
-	struct IsTriviallyConstructibleV<BasePath<BufferSize, Alloc>>
-		: IsTriviallyConstructibleV<typename BasePath<BufferSize, Alloc>::string_type> {};
+	struct IsTriviallyConstructibleV<BasePath<BufferSize, Alloc>> : IsTriviallyConstructibleV<typename BasePath<BufferSize, Alloc>::string_type> {};
 	template<Size BufferSize, typename Alloc>
-	struct IsTriviallyDestructibleV<BasePath<BufferSize, Alloc>>
-		: IsTriviallyDestructibleV<typename BasePath<BufferSize, Alloc>::string_type> {};
-
+	struct IsTriviallyDestructibleV<BasePath<BufferSize, Alloc>> : IsTriviallyDestructibleV<typename BasePath<BufferSize, Alloc>::string_type> {};
 	template<Size BufferSize, typename Alloc>
 	struct IsTriviallyConstRefConstructibleV<BasePath<BufferSize, Alloc>>
 		: IsTriviallyConstRefConstructibleV<typename BasePath<BufferSize, Alloc>::string_type> {};
 	template<Size BufferSize, typename Alloc>
 	struct IsTriviallyMoveConstructibleV<BasePath<BufferSize, Alloc>>
 		: IsTriviallyMoveConstructibleV<typename BasePath<BufferSize, Alloc>::string_type> {};
-
 	template<Size BufferSize, typename Alloc>
 	struct IsTriviallyConstRefAssignableV<BasePath<BufferSize, Alloc>>
 		: IsTriviallyConstRefAssignableV<typename BasePath<BufferSize, Alloc>::string_type> {};
 	template<Size BufferSize, typename Alloc>
-	struct IsTriviallyMoveAssignableV<BasePath<BufferSize, Alloc>>
-		: IsTriviallyMoveAssignableV<typename BasePath<BufferSize, Alloc>::string_type> {};
+	struct IsTriviallyMoveAssignableV<BasePath<BufferSize, Alloc>> : IsTriviallyMoveAssignableV<typename BasePath<BufferSize, Alloc>::string_type> {};
 
 	enum struct FileOpenMode {
 		readStart, //file must exist
@@ -1002,19 +983,13 @@ namespace natl {
 		//appendEnd, //always appends to end
 		//appendEndReadWrite //always appends to end
 	};
-
 	constexpr const Ascii* fileOpenModeToString(const FileOpenMode openMode) noexcept {
 		switch (openMode) {
-		case FileOpenMode::readStart:
-			return "read start";
-		case FileOpenMode::writeDestroy:
-			return "write destory";
-		case FileOpenMode::readWriteStart:
-			return "read write start";
-		case FileOpenMode::readWriteDestory:
-			return "read write destory";
-		default:
-			unreachable();
+			case FileOpenMode::readStart       : return "read start";
+			case FileOpenMode::writeDestroy    : return "write destory";
+			case FileOpenMode::readWriteStart  : return "read write start";
+			case FileOpenMode::readWriteDestory: return "read write destory";
+			default                            : unreachable();
 		}
 	}
 
@@ -1029,33 +1004,21 @@ namespace natl {
 		fifo,
 		unknown,
 	};
-
 	constexpr const Ascii* fileTypeToString(const FileType fileType) noexcept {
 		switch (fileType) {
-		case FileType::none:
-			return "none";
-		case FileType::notFound:
-			return "not found";
-		case FileType::regular:
-			return "regular";
-		case FileType::directory:
-			return "directory";
-		case FileType::symbolicLink:
-			return "symbolic link";
-		case FileType::block:
-			return "block";
-		case FileType::character:
-			return "character";
-		case FileType::fifo:
-			return "fifo";
-		case FileType::unknown:
-			return "unknown";
-		default:
-			unreachable();
+			case FileType::none        : return "none";
+			case FileType::notFound    : return "not found";
+			case FileType::regular     : return "regular";
+			case FileType::directory   : return "directory";
+			case FileType::symbolicLink: return "symbolic link";
+			case FileType::block       : return "block";
+			case FileType::character   : return "character";
+			case FileType::fifo        : return "fifo";
+			case FileType::unknown     : return "unknown";
+			default                    : unreachable();
 		}
 	}
-
-	//system 
+	//system
 #ifdef NATL_WINDOWS_PLATFORM
 	using NativeFileHandle = void*;
 #define NATL_NATIVE_INVALID_FILE_HANDEL_VALUE ((NativeFileHandle)(long long*) - 1)
@@ -1065,35 +1028,31 @@ namespace natl {
 	using NativeFileHandle = GenericInt;
 #define NATL_NATIVE_INVALID_FILE_HANDEL_VALUE GenericInt(-1);
 #endif // NATL_UNIX_PLATFORM || NATL_WEB_PLATFORM
-
 	struct FileHandle {
 	public:
 		using native_handle_type = NativeFileHandle;
+
 	private:
 		mutable NativeFileHandle fileHandle;
+
 	public:
-		//constructor 
+		//constructor
 		constexpr FileHandle() noexcept : fileHandle() {}
 		constexpr FileHandle(NativeFileHandle fileHandleIn) noexcept : fileHandle(fileHandleIn) {}
-
-		//destructor 
+		//destructor
 		constexpr ~FileHandle() noexcept = default;
-
-		//observers 
+		//observers
 		constexpr Bool isHandleOpen() const noexcept { return fileHandle != NATL_NATIVE_INVALID_FILE_HANDEL_VALUE; }
 		constexpr Bool isHandleNotOpen() const noexcept { return !isHandleOpen(); }
-
-		//access 
+		//access
 		constexpr NativeFileHandle nativeHandle() const noexcept { return fileHandle; }
-
-		//modifiers 
+		//modifiers
 		constexpr void setHandleNull() noexcept { fileHandle = NATL_NATIVE_INVALID_FILE_HANDEL_VALUE; }
 	};
-
 	namespace impl {
 		struct FileOffsetTag {};
 		struct FileCountTag {};
-	}
+	} //namespace impl
 	using FileOffset = StrongType<Size, impl::FileOffsetTag>;
 	using FileCount = StrongType<Size, impl::FileCountTag>;
 
@@ -1112,14 +1071,13 @@ namespace natl {
 
 	Option<Size> getWorkingDirectorySize() noexcept;
 	Bool getWorkingDirectory(Ascii* dst, const Size dstSize) noexcept;
-
 	template<typename PathLike>
 		requires(IsDynArrayLike<PathLike, Ascii>)
 	PathLike getWorkingDirectoryAs() noexcept {
 		Option<Size> workingDirectorySize = getWorkingDirectorySize();
 
 		if (workingDirectorySize.doesNotHaveValue()) {
-			return PathLike{};
+			return PathLike {};
 		}
 
 		PathLike path;
@@ -1128,82 +1086,63 @@ namespace natl {
 
 		Bool result = getWorkingDirectory(static_cast<Ascii*>(path.data()), workingDirectorySize.value());
 		if (result == false) {
-			return PathLike{};
+			return PathLike {};
 		}
 
 		return path;
 	}
-
 	struct File {
 	public:
 		using native_handle_type = NativeFileHandle;
+
 	private:
 		FileHandle fileHandle;
+
 	public:
-		//constructor 
+		//constructor
 		constexpr File() noexcept = default;
 		constexpr File(const File&) noexcept = delete;
-		constexpr File(File&& other) noexcept : fileHandle(natl::move(other.fileHandle)) {
-			other.fileHandle.setHandleNull();
-		}
-		File(const Ascii* path, const FileOpenMode openMode) noexcept {
-			open(path, openMode);
-		}
-
-		//destructor 
-		constexpr ~File() noexcept { 
+		constexpr File(File&& other) noexcept : fileHandle(natl::move(other.fileHandle)) { other.fileHandle.setHandleNull(); }
+		File(const Ascii* path, const FileOpenMode openMode) noexcept { open(path, openMode); }
+		//destructor
+		constexpr ~File() noexcept {
 			if (!isConstantEvaluated()) {
-				close(); 
+				close();
 			}
-		};
-
-		//util 
+		}
+		//util
 		constexpr File& self() noexcept { return *this; }
 		constexpr const File& self() const noexcept { return *this; }
-
-		//convert 
+		//convert
 		constexpr operator FileHandle() noexcept { return handle(); }
 		constexpr operator const FileHandle() const noexcept { return handle(); }
-
-		//assignment 
+		//assignment
 		constexpr File& operator=(const File&) noexcept = delete;
 		constexpr File& operator=(File&& other) noexcept {
 			fileHandle = natl::move(other.fileHandle);
 			other.fileHandle.setHandleNull();
 			return self();
 		}
-		
-
-		//observers 
+		//observers
 		constexpr Bool isOpen() const noexcept { return fileHandle.isHandleOpen(); }
 		constexpr Bool isNotOpen() const noexcept { return fileHandle.isHandleNotOpen(); }
-
-		Option<Size> fileSize() const noexcept {
-			return getFileSize(fileHandle);
-		}
+		Option<Size> fileSize() const noexcept { return getFileSize(fileHandle); }
 		constexpr FileHandle handle() noexcept { return fileHandle; }
 		constexpr const FileHandle handle() const noexcept { return fileHandle; }
-		
-		//file operations 
+		//file operations
 		Bool open(const Ascii* path, const FileOpenMode openMode) noexcept {
 			fileHandle = openFile(path, openMode);
 			return fileHandle.isHandleOpen();
 		}
-		Bool close() noexcept {
-			return closeFile(fileHandle);
-		}
+		Bool close() noexcept { return closeFile(fileHandle); }
 		Option<Size> read(const FileOffset offset, const FileCount count, Byte* dst) const noexcept {
 			return readFile(fileHandle, offset, count, dst);
 		}
-		Option<Size> read(const FileCount count, Byte* dst) const noexcept {
-			return readFile(fileHandle, FileOffset(0), count, dst);
-		}
+		Option<Size> read(const FileCount count, Byte* dst) const noexcept { return readFile(fileHandle, FileOffset(0), count, dst); }
 		Option<Size> write(const FileOffset offset, const FileCount count, const Byte* src) noexcept {
 			return writeFile(fileHandle, offset, count, src);
 		}
-		Option<Size> write(const FileCount count, const Byte* src) noexcept {
-			return writeFile(fileHandle, FileOffset(0), count, src);
-		}
+		Option<Size> write(const FileCount count, const Byte* src) noexcept { return writeFile(fileHandle, FileOffset(0), count, src); }
 	};
 
 	enum struct LoadAllFileContentError {
@@ -1212,36 +1151,37 @@ namespace natl {
 		fileReadFailed,
 		none,
 	};
-
 	constexpr const Ascii* loadAllFileContentErrorToString(const LoadAllFileContentError error) noexcept {
 		switch (error) {
-		case LoadAllFileContentError::fileNotOpen:
-			return "file not open";
-		case LoadAllFileContentError::getFileSizeFailed:
-			return "get file size failed";
-		case LoadAllFileContentError::fileReadFailed:
-			return "file read failed";
-		case LoadAllFileContentError::none:
-			return "none";
-		default:
-			unreachable();
+			case LoadAllFileContentError::fileNotOpen      : return "file not open";
+			case LoadAllFileContentError::getFileSizeFailed: return "get file size failed";
+			case LoadAllFileContentError::fileReadFailed   : return "file read failed";
+			case LoadAllFileContentError::none             : return "none";
+			default                                        : unreachable();
 		}
 	}
-
 	template<typename DynArrayLike>
 		requires(IsByteDynArrayLike<DynArrayLike>)
 	[[nodiscard]] inline LoadAllFileContentError loadAllFileContent(File& file, DynArrayLike& dstArray) noexcept {
-		if (file.isNotOpen()) { return LoadAllFileContentError::fileNotOpen; }
+		if (file.isNotOpen()) {
+			return LoadAllFileContentError::fileNotOpen;
+		}
 
 		natl::Option<Size> fileSize = getFileSize(file);
-		if (fileSize.doesNotHaveValue()) { return LoadAllFileContentError::getFileSizeFailed; }
-		if (fileSize.value() == 0) { return LoadAllFileContentError::none; }
+		if (fileSize.doesNotHaveValue()) {
+			return LoadAllFileContentError::getFileSizeFailed;
+		}
+		if (fileSize.value() == 0) {
+			return LoadAllFileContentError::none;
+		}
 
 		dstArray.resize(dstArray.size() + fileSize.value());
 		Byte* dst = reinterpret_cast<Byte*>(dstArray.data());
 		Option<Size> fileReadSuccessful = readFile(file, FileOffset(0), FileCount(fileSize.value()), dst);
-		if (!fileReadSuccessful || fileReadSuccessful.value() != fileSize.value()) { return LoadAllFileContentError::fileReadFailed; }
+		if (!fileReadSuccessful || fileReadSuccessful.value() != fileSize.value()) {
+			return LoadAllFileContentError::fileReadFailed;
+		}
 
 		return LoadAllFileContentError::none;
 	}
-}
+} //namespace natl

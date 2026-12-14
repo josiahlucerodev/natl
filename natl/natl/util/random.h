@@ -1,10 +1,9 @@
-#pragma once 
+#pragma once
 
 //own
 #include "basicTypes.h"
-#include "typeTraits.h"
 #include "limits.h"
-
+#include "typeTraits.h"
 //@export
 namespace natl {
 	constexpr inline Size defaultRandomSeed = 0xBAADDEFEC8EDC0DE;
@@ -16,41 +15,27 @@ namespace natl {
 		{ rg.seed() };
 		{ rg.random() } -> natl::SameAs<Size>;
 	};
-
 	template<typename RandomGenerator>
 		requires(IsRandomGenerator<RandomGenerator>)
 	struct UtilRandomGenerator {
 		[[no_unique_address]] RandomGenerator rg;
+
 	public:
 		constexpr UtilRandomGenerator(const RandomGenerator& rgIn) noexcept : rg(rgIn) {}
 		constexpr UtilRandomGenerator(RandomGenerator&& rgIn) noexcept : rg(forward<RandomGenerator>(rgIn)) {}
 		constexpr UtilRandomGenerator(Size seed = defaultRandomSeed) noexcept : rg(seed) {}
 		constexpr ~UtilRandomGenerator() noexcept = default;
-		constexpr void seed(Size seed = defaultRandomSeed) noexcept {
-			rg.seed(seed);
-		}
-		constexpr Size random() noexcept {
-			return rg.random();
-		}
-		constexpr Size random(Size max) noexcept {
-			return rg.random() % max;
-		}
-		constexpr Bool oneIn(Size size) noexcept {
-			return random(size) == 0;
-		}
-		constexpr Size randomUI64() noexcept {
-			return rg.random();
-		};
-		constexpr Size randomUI64(Size max) noexcept {
-			return random(max);
-		};
+		constexpr void seed(Size seed = defaultRandomSeed) noexcept { rg.seed(seed); }
+		constexpr Size random() noexcept { return rg.random(); }
+		constexpr Size random(Size max) noexcept { return rg.random() % max; }
+		constexpr Bool oneIn(Size size) noexcept { return random(size) == 0; }
+		constexpr Size randomUI64() noexcept { return rg.random(); }
+		constexpr Size randomUI64(Size max) noexcept { return random(max); }
 		constexpr Size randomUI64(Size min, Size max) noexcept {
 			f64 unit = static_cast<f64>(rg.random()) / static_cast<f64>(Limits<ui64>::max());
 			return min + static_cast<Size>((max - min + 1) * unit);
-		};
-		constexpr i64 randomI64() noexcept {
-			return static_cast<i64>(randomUI64());
 		}
+		constexpr i64 randomI64() noexcept { return static_cast<i64>(randomUI64()); }
 		constexpr i64 randomI64(i64 min, i64 max) noexcept {
 			f64 unit = static_cast<f64>(rg.random()) / static_cast<f64>(Limits<ui64>::max());
 			return min + static_cast<i64>((max - min + 1) * unit);
@@ -59,14 +44,9 @@ namespace natl {
 			constexpr f64 inv = 1.0 / static_cast<f64>(Limits<ui64>::max());
 			return static_cast<f64>(rg.random()) * inv;
 		}
-		constexpr f64 randomF64(f64 min, f64 max) noexcept {
-			return min + randomF64() * (max - min);
-		}
-		constexpr Bool randomBool() noexcept {
-			return (randomUI64() & 1) != 0;
-		}
+		constexpr f64 randomF64(f64 min, f64 max) noexcept { return min + randomF64() * (max - min); }
+		constexpr Bool randomBool() noexcept { return (randomUI64() & 1) != 0; }
 	};
-
 	struct Xorshift64 {
 	private:
 		ui64 s;
@@ -74,9 +54,7 @@ namespace natl {
 	public:
 		constexpr Xorshift64(Size seed = defaultRandomSeed) noexcept : s(seed) {}
 		constexpr ~Xorshift64() noexcept = default;
-		constexpr void seed(Size seed = defaultRandomSeed) noexcept {
-			s = seed;
-		}
+		constexpr void seed(Size seed = defaultRandomSeed) noexcept { s = seed; }
 		constexpr Size random() noexcept {
 			s ^= s << 13;
 			s ^= s >> 7;
@@ -85,7 +63,6 @@ namespace natl {
 		}
 	};
 	static_assert(IsRandomGenerator<Xorshift64>);
-
 	struct SplitMix64 {
 	private:
 		ui64 s;
@@ -93,9 +70,7 @@ namespace natl {
 	public:
 		constexpr SplitMix64(Size seed = defaultRandomSeed) noexcept : s(seed) {}
 		constexpr ~SplitMix64() noexcept = default;
-		constexpr void seed(Size seed = defaultRandomSeed) noexcept {
-			s = seed;
-		}
+		constexpr void seed(Size seed = defaultRandomSeed) noexcept { s = seed; }
 		constexpr Size random() noexcept {
 			s += 0x9E3779B97F4A7C15;
 			ui64 sp = s;
@@ -105,8 +80,6 @@ namespace natl {
 		}
 	};
 	static_assert(IsRandomGenerator<SplitMix64>);
-
-
 	template<typename SeedRandomGenerator = SplitMix64>
 		requires(IsRandomGenerator<SeedRandomGenerator>)
 	struct Xoshiro256ss {
@@ -114,15 +87,11 @@ namespace natl {
 		ui64 s[4];
 
 	public:
-		constexpr Xoshiro256ss(Size seed = defaultRandomSeed) noexcept {
-			this->seed(seed);
-		}
+		constexpr Xoshiro256ss(Size seed = defaultRandomSeed) noexcept { this->seed(seed); }
 		constexpr ~Xoshiro256ss() noexcept = default;
 
 	private:
-		constexpr ui64 rol(ui64 x, ui64 k) noexcept {
-			return (x << k) | (x >> (64 - k));
-		}
+		constexpr ui64 rol(ui64 x, ui64 k) noexcept { return (x << k) | (x >> (64 - k)); }
 
 	public:
 		constexpr void seed(Size seed = defaultRandomSeed) noexcept {
@@ -152,7 +121,7 @@ namespace natl {
 	StandardRNG getThreadLocalStdRng() noexcept;
 	Size rand() noexcept;
 
-	using RandomFunctionType = Size(&)(void);
+	using RandomFunctionType = Size (&)(void);
 	struct RandomGeneratorFunction {
 	private:
 		RandomFunctionType randomFunc;
@@ -164,11 +133,9 @@ namespace natl {
 		constexpr void seed(Size) noexcept {}
 		constexpr Size random() noexcept { return randomFunc(); }
 	};
-
 	constexpr RandomGeneratorFunction randomGenerator(RandomFunctionType randomFuncIn = rand) noexcept {
 		return RandomGeneratorFunction(randomFuncIn);
-	};
-
+	}
 	template<typename RandomGenerator>
 		requires(IsRandomGenerator<RandomGenerator>)
 	struct RandomGeneratorRef {
@@ -177,33 +144,25 @@ namespace natl {
 
 	public:
 		constexpr RandomGeneratorRef(RandomGenerator& rgIn) noexcept : rg(rgIn) {}
-		constexpr RandomGeneratorRef(Size seed = defaultRandomSeed) noexcept : rg(getStaticRg()) {
-			rg.seed(seed);
-		}
+		constexpr RandomGeneratorRef(Size seed = defaultRandomSeed) noexcept : rg(getStaticRg()) { rg.seed(seed); }
 		constexpr ~RandomGeneratorRef() noexcept = default;
-		constexpr void seed(Size seed = defaultRandomSeed) noexcept {
-			rg.seed(seed);
-		}
-		constexpr Size random() noexcept {
-			return rg.random();
-		}
+		constexpr void seed(Size seed = defaultRandomSeed) noexcept { rg.seed(seed); }
+		constexpr Size random() noexcept { return rg.random(); }
 
 	private:
 		constexpr RandomGenerator& getStaticRg() noexcept {
-			static RandomGenerator rg{};
+			static RandomGenerator rg {};
 			return rg;
 		}
 	};
-
 	template<typename RandomGenerator>
 		requires(IsRandomGenerator<RandomGenerator>)
 	constexpr RandomGeneratorRef<RandomGenerator> randomGeneratorRef(RandomGenerator& rg) noexcept {
 		return RandomGeneratorRef<RandomGenerator>(rg);
-	};
-
+	}
 	template<typename RandomGenerator>
 		requires(IsRandomGenerator<Decay<RandomGenerator>>)
 	constexpr UtilRandomGenerator<Decay<RandomGenerator>> utilGeneratorRef(RandomGenerator& rg) noexcept {
 		return UtilRandomGenerator<Decay<RandomGenerator>>(randomGeneratorRef<RandomGenerator>(rg));
 	}
-}
+} //namespace natl

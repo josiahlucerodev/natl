@@ -1,19 +1,15 @@
 #pragma once
 
 //own
+#include "../util/memory.h"
+#include "../util/uninitialized.h"
+#include "bitArray.h"
 #include "dynArray.h"
 #include "smallDynArray.h"
-#include "bitArray.h"
-#include "../util/uninitialized.h"
-#include "../util/memory.h"
-
 //@export
 namespace natl {
 	constexpr inline Size defaultBatchSize = 32;
-
-	template<template<typename> typename DynArrayType
-		, typename DataType, Size BatchSize = defaultBatchSize
-		, typename Alloc = DefaultAllocator>
+	template<template<typename> typename DynArrayType, typename DataType, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(BatchSize >= 1 && IsAllocatorC<Alloc>)
 	struct MonotonicBatchPoolBase {
 	public:
@@ -36,19 +32,16 @@ namespace natl {
 		size_type activeBatchSize;
 
 	public:
-		//constructor 
-		constexpr MonotonicBatchPoolBase() noexcept 
-			: batchs(), activeBatchIndex(0), activeBatchSize(0) {}
+		//constructor
+		constexpr MonotonicBatchPoolBase() noexcept : batchs(), activeBatchIndex(0), activeBatchSize(0) {}
 		constexpr MonotonicBatchPoolBase(const MonotonicBatchPoolBase& other) = delete;
-
 		constexpr MonotonicBatchPoolBase(MonotonicBatchPoolBase&& other) noexcept
-			: batchs(move(other.batchs)), activeBatchIndex(other.activeBatchIndex)
-			, activeBatchSize(other.activeBatchSize) {
+			: batchs(move(other.batchs)), activeBatchIndex(other.activeBatchIndex), activeBatchSize(other.activeBatchSize) {
 			other.activeBatchIndex = 0;
 			other.activeBatchSize = 0;
 		}
-
 		//destructor
+
 	private:
 		constexpr void deconstruct() noexcept {
 			if (batchs.isEmpty()) {
@@ -65,22 +58,18 @@ namespace natl {
 					deallocateBatch(batchs[i]);
 				}
 			}
-				
+
 			pointer activeBatch = batchs[activeBatchIndex];
 			deconstructAll<value_type>(activeBatch, activeBatchSize);
 			deallocateBatch(activeBatch);
 		}
 
 	public:
-		constexpr ~MonotonicBatchPoolBase() noexcept {
-			deconstruct();
-		}
-
-		//util 
+		constexpr ~MonotonicBatchPoolBase() noexcept { deconstruct(); }
+		//util
 		constexpr MonotonicBatchPoolBase& self() noexcept { return *this; }
 		constexpr const MonotonicBatchPoolBase& self() const noexcept { return *this; }
-
-		//assignment 
+		//assignment
 		constexpr MonotonicBatchPoolBase& operator=(const MonotonicBatchPoolBase& other) = delete;
 		constexpr MonotonicBatchPoolBase& operator=(MonotonicBatchPoolBase&& other) noexcept {
 			deconstruct();
@@ -108,8 +97,7 @@ namespace natl {
 		constexpr Bool isEmpty() const noexcept { return !Bool(size()); }
 		constexpr Bool isNotEmpty() const noexcept { return Bool(size()); }
 		explicit constexpr operator Bool() const noexcept { return isNotEmpty(); }
-
-		//query 
+		//query
 		constexpr Bool isFrom(const_pointer ptr) const noexcept {
 			if (ptr == nullptr) {
 				return false;
@@ -123,8 +111,7 @@ namespace natl {
 
 			return false;
 		}
-
-		//modifiers 
+		//modifiers
 		constexpr void reserve(const size_type newCapacity) noexcept {
 			if (capacity() < newCapacity) {
 				const size_type oldNumberOfBatch = batchs.size();
@@ -135,8 +122,9 @@ namespace natl {
 				}
 			}
 		}
-		constexpr pointer allocateConstructed() noexcept 
-			requires(IsConstructibleC<value_type>) {
+		constexpr pointer allocateConstructed() noexcept
+			requires(IsConstructibleC<value_type>)
+		{
 			activeBatchSize++;
 
 			pointer value;
@@ -146,7 +134,7 @@ namespace natl {
 				value = &newBatch[0];
 				activeBatchIndex = 0;
 				activeBatchSize = 1;
-			} else if(activeBatchSize == BatchSize + 1) {
+			} else if (activeBatchSize == BatchSize + 1) {
 				activeBatchIndex++;
 				if (activeBatchIndex == batchs.size()) {
 					pointer newBatch = allocateBatch();
@@ -172,49 +160,35 @@ namespace natl {
 		}
 
 	private:
-		constexpr pointer allocateBatch() noexcept {
-			return allocator_type::template rebind<value_type>::allocate(BatchSize).mPtr;
-		}
-		constexpr void deallocateBatch(pointer ptr) noexcept {
-			allocator_type::template rebind<value_type>::deallocate(ptr, BatchSize);
-		}
+		constexpr pointer allocateBatch() noexcept { return allocator_type::template rebind<value_type>::allocate(BatchSize).mPtr; }
+		constexpr void deallocateBatch(pointer ptr) noexcept { allocator_type::template rebind<value_type>::deallocate(ptr, BatchSize); }
 	};
-
 	template<typename Type, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
-	using MonotonicBatchPool = MonotonicBatchPoolBase<
-		DynArrayUnboundTypeT<Alloc>::template type,
-		Type, BatchSize, Alloc>;
+	using MonotonicBatchPool = MonotonicBatchPoolBase<DynArrayUnboundTypeT<Alloc>::template type, Type, BatchSize, Alloc>;
 
 	template<typename Type, Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
-	using SmallMonotonicBatchPool = MonotonicBatchPoolBase<
-		SmallDynArrayUnboundTypeT<SmallBatchsNumber, Alloc>:: template type
-		, Type, BatchSize, Alloc>;
-
+	using SmallMonotonicBatchPool =
+		MonotonicBatchPoolBase<SmallDynArrayUnboundTypeT<SmallBatchsNumber, Alloc>::template type, Type, BatchSize, Alloc>;
 	template<Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct MonotonicBatchPoolUnboundTypeT {
 		template<typename DataType> using type = MonotonicBatchPool<DataType, BatchSize, Alloc>;
 	};
-
 	template<Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct SmallMonotonicBatchPoolUnboundTypeT {
 		template<typename DataType> using type = SmallMonotonicBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
 	};
-
 	//RecycleMonotonicBatchPool
-	template<
-		template<typename> typename BatchDynArrayType
-		, template<typename> typename FreeSlotsDynArrayType
-		, typename DataType, Size BatchSize = defaultBatchSize
-		, typename Alloc = DefaultAllocator>
+	template<template<typename> typename BatchDynArrayType, template<typename> typename FreeSlotsDynArrayType, typename DataType,
+		Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsConstructibleC<DataType>)
 	struct RecycleMonotonicBatchPoolBase {
 	public:
 		using batchs_storage_type = BatchDynArrayType<DataType*>;
-		using storage_pool = MonotonicBatchPoolBase < BatchDynArrayType, DataType, BatchSize, Alloc>;
+		using storage_pool = MonotonicBatchPoolBase<BatchDynArrayType, DataType, BatchSize, Alloc>;
 		using free_slots_storage_type = FreeSlotsDynArrayType<DataType*>;
 
 		using allocator_type = Alloc;
@@ -244,7 +218,6 @@ namespace natl {
 		//assignment
 		constexpr RecycleMonotonicBatchPoolBase& operator=(const RecycleMonotonicBatchPoolBase&) noexcept = delete;
 		constexpr RecycleMonotonicBatchPoolBase& operator=(RecycleMonotonicBatchPoolBase&&) noexcept = default;
-
 		//capacity
 		constexpr size_type capacity() const noexcept { return pool.capacity(); }
 		constexpr size_type size() const noexcept { return pool.size() - freeSlots.size(); }
@@ -253,16 +226,10 @@ namespace natl {
 		constexpr Bool isEmpty() const noexcept { return !Bool(size()); }
 		constexpr Bool isNotEmpty() const noexcept { return Bool(size()); }
 		explicit constexpr operator Bool() const noexcept { return isNotEmpty(); }
-
-		//query 
-		constexpr Bool isFrom(const_pointer ptr) const noexcept {
-			return pool.isFrom(ptr);
-		}
-
+		//query
+		constexpr Bool isFrom(const_pointer ptr) const noexcept { return pool.isFrom(ptr); }
 		//modifiers
-		constexpr void reserve(const size_type newCapacity) noexcept {
-			pool.reserve(newCapacity);
-		}
+		constexpr void reserve(const size_type newCapacity) noexcept { pool.reserve(newCapacity); }
 		constexpr pointer allocateConstructed() noexcept {
 			if (freeSlots.isEmpty()) {
 				freeSlots.reserve(BatchSize);
@@ -274,57 +241,45 @@ namespace natl {
 			pointer value = freeSlots.back();
 			freeSlots.popBack();
 			return value;
-		};
+		}
 		constexpr void deallocate(pointer ptr) noexcept {
 			if (ptr != nullptr) {
 				construct<value_type>(ptr);
 				freeSlots.pushBack(ptr);
 			}
-		};
+		}
 		constexpr Bool checkedDeallocate(pointer ptr) noexcept {
 			if (!isFrom(ptr)) {
 				return false;
 			}
 			deallocate(ptr);
-		};
+		}
 		constexpr void clear() noexcept {
 			pool.clear();
 			freeSlots.clear();
 		}
 	};
-
 	template<typename Type, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
-	using RecycleMonotonicBatchPool = RecycleMonotonicBatchPoolBase<
-		DynArrayUnboundTypeT<Alloc>::template type
-		, DynArrayUnboundTypeT<Alloc>::template type
-		, Type, BatchSize, Alloc>;
-
+	using RecycleMonotonicBatchPool =
+		RecycleMonotonicBatchPoolBase<DynArrayUnboundTypeT<Alloc>::template type, DynArrayUnboundTypeT<Alloc>::template type, Type, BatchSize, Alloc>;
 	template<Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct RecycleMonotonicBatchPoolUnboundTypeT {
 		template<typename DataType> using type = RecycleMonotonicBatchPool<DataType, BatchSize, Alloc>;
 	};
-
 	template<typename Type, Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
-	using SmallRecycleMonotonicBatchPool = RecycleMonotonicBatchPoolBase<
-		SmallDynArrayUnboundTypeT<SmallBatchsNumber, Alloc>::template type
-		, DynArrayUnboundTypeT<Alloc>::template type
-		, Type, BatchSize, Alloc>;
-
+	using SmallRecycleMonotonicBatchPool = RecycleMonotonicBatchPoolBase<SmallDynArrayUnboundTypeT<SmallBatchsNumber, Alloc>::template type,
+		DynArrayUnboundTypeT<Alloc>::template type, Type, BatchSize, Alloc>;
 	template<Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct SmallRecycleMonotonicBatchPoolUnboundTypeT {
 		template<typename DataType> using type = SmallRecycleMonotonicBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
 	};
-
 	//BatchPool
-	template<
-		template<typename> typename BatchsDynArrayType
-		, template<typename> typename FreeSlotsDynArrayType
-		, typename DataType, Size BatchSize = defaultBatchSize
-		, typename Alloc = DefaultAllocator>
+	template<template<typename> typename BatchsDynArrayType, template<typename> typename FreeSlotsDynArrayType, typename DataType,
+		Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(BatchSize >= 1 && IsAllocatorC<Alloc>)
 	struct BatchPoolBase {
 	public:
@@ -338,21 +293,17 @@ namespace natl {
 		using const_pointer = typename typed_allocator_type::const_pointer;
 		using difference_type = typename typed_allocator_type::difference_type;
 		using size_type = typename typed_allocator_type::size_type;
-
 		struct BatchElement {
 			Size active;
 			UninitializedValue<value_type> data;
 		};
-
-		//array of bytes that contain 
+		//array of bytes that contain
 		//active_mask
 		//BatchElement[]
 		using Batch = BatchElement*;
 
-		template<typename Type> 
-		using batchs_dyn_array_type = BatchsDynArrayType<Type>;
-		template<typename Type>
-		using free_slots_dyn_array_type = FreeSlotsDynArrayType<Type>;
+		template<typename Type> using batchs_dyn_array_type = BatchsDynArrayType<Type>;
+		template<typename Type> using free_slots_dyn_array_type = FreeSlotsDynArrayType<Type>;
 
 		using batchs_storage_type = batchs_dyn_array_type<Batch>;
 		using free_slots_storage_type = free_slots_dyn_array_type<DataType*>;
@@ -366,12 +317,12 @@ namespace natl {
 		//constructor
 		constexpr BatchPoolBase() noexcept : batchs(), freeSlots(), poolSize() {}
 		constexpr BatchPoolBase(const BatchPoolBase&) noexcept = delete;
-		constexpr BatchPoolBase(BatchPoolBase&& other) noexcept : 
-			batchs(move(other.batchs)), freeSlots(move(other.freeSlots)), poolSize(other.poolSize) {
+		constexpr BatchPoolBase(BatchPoolBase&& other) noexcept
+			: batchs(move(other.batchs)), freeSlots(move(other.freeSlots)), poolSize(other.poolSize) {
 			other.poolSize = 0;
 		}
-
 		//destructor
+
 	private:
 		constexpr void deconstruct() noexcept {
 			for (Batch& batch : batchs) {
@@ -386,10 +337,7 @@ namespace natl {
 		}
 
 	public:
-		constexpr ~BatchPoolBase() noexcept {
-			deconstruct();
-		}
-
+		constexpr ~BatchPoolBase() noexcept { deconstruct(); }
 		//assignment
 		constexpr BatchPoolBase& operator=(const BatchPoolBase&) = delete;
 		constexpr BatchPoolBase& operator=(BatchPoolBase&& other) noexcept {
@@ -400,19 +348,15 @@ namespace natl {
 
 			other.poolSize = 0;
 		}
-			
 		//capacity
 		constexpr size_type capacity() const noexcept { return BatchSize * batchs.size(); }
-		constexpr size_type size() const noexcept {
-			return poolSize;
-		}
+		constexpr size_type size() const noexcept { return poolSize; }
 		constexpr size_type batchSize() const noexcept { return BatchSize; }
 		constexpr static size_type staticBatchSize() noexcept { return BatchSize; }
 		constexpr Bool isEmpty() const noexcept { return !Bool(size()); }
 		constexpr Bool isNotEmpty() const noexcept { return Bool(size()); }
 		explicit constexpr operator Bool() const noexcept { return isNotEmpty(); }
-
-		//query 
+		//query
 		constexpr Bool isFrom(const_pointer ptr) const noexcept {
 			if (ptr == nullptr) {
 				return false;
@@ -427,8 +371,7 @@ namespace natl {
 
 			return false;
 		}
-
-		//modifiers 
+		//modifiers
 		constexpr void reserve(const size_type newCapacity) noexcept {
 			if (capacity() < newCapacity) {
 				const size_type oldNumberOfBatch = batchs.size();
@@ -453,8 +396,10 @@ namespace natl {
 			pointer ptr = freeSlots.back();
 			freeSlots.popBack();
 			return ptr;
-		};
-		constexpr pointer allocateConstructed() noexcept requires(IsConstructibleC<value_type>) {
+		}
+		constexpr pointer allocateConstructed() noexcept
+			requires(IsConstructibleC<value_type>)
+		{
 			if (freeSlots.isEmpty()) {
 				reserve(capacity() + BatchSize);
 			}
@@ -463,7 +408,7 @@ namespace natl {
 			freeSlots.popBack();
 			natl::construct<value_type>(ptr);
 			return ptr;
-		};
+		}
 		constexpr void deallocate(pointer ptr) noexcept {
 			if (ptr == nullptr) {
 				return;
@@ -500,7 +445,6 @@ namespace natl {
 
 			return elements;
 		}
-
 		constexpr inline void deallocateBatch(Batch batch) noexcept {
 			BatchElement* elements = batch;
 			for (Size i = 0; i < BatchSize; i++) {
@@ -513,31 +457,22 @@ namespace natl {
 			allocator_type::template rebind<BatchElement>::deallocate(batch, BatchSize);
 		}
 	};
-
-
 	template<typename Type, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
-	using BatchPool = BatchPoolBase<
-		DynArrayUnboundTypeT<Alloc>::template type
-		, DynArrayUnboundTypeT<Alloc>::template type
-		, Type, BatchSize, Alloc>;
+	using BatchPool = BatchPoolBase<DynArrayUnboundTypeT<Alloc>::template type, DynArrayUnboundTypeT<Alloc>::template type, Type, BatchSize, Alloc>;
 
 	template<typename Type, Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
-	using SmallBatchPool = BatchPoolBase<
-		SmallDynArrayUnboundTypeT<SmallBatchsNumber, Alloc>::template type
-		, DynArrayUnboundTypeT<Alloc>::template type
-		, Type, BatchSize, Alloc>;
-
+	using SmallBatchPool = BatchPoolBase<SmallDynArrayUnboundTypeT<SmallBatchsNumber, Alloc>::template type,
+		DynArrayUnboundTypeT<Alloc>::template type, Type, BatchSize, Alloc>;
 	template<Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct BatchPoolUnboundTypeT {
 		template<typename DataType> using type = BatchPool<DataType, BatchSize, Alloc>;
 	};
-
 	template<Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct SmallBatchPoolUnboundTypeT {
 		template<typename DataType> using type = SmallBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
 	};
-}
+} //namespace natl

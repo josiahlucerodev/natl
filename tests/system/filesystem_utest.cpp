@@ -6,15 +6,12 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
-#include <natl/system/filesystem.h>
 #include <natl/container/smallDynArray.h>
+#include <natl/system/filesystem.h>
 #include <natl/system/printFormatted.h>
-
+#include <natl/util/test.h>
 struct FilesystemTestSuite : public natl::TestSuite<FilesystemTestSuite> {};
-
-template<typename test_suite_type = FilesystemTestSuite>
-struct FilesystemTestSuiteTests {
+template<typename test_suite_type = FilesystemTestSuite> struct FilesystemTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		using namespace natl::literals;
 		natl::String testFile = natl::String(ts.getResourcePath()) + "/test.txt";
@@ -30,7 +27,6 @@ struct FilesystemTestSuiteTests {
 	}
 	NATL_REGISTER_TEST(tests);
 };
-
 NATL_REGISTER_STD_TESTS(FilesystemTestSuite);
 
 NATL_TESTS_MAIN();

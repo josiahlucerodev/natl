@@ -6,13 +6,10 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/container/heapArray.h>
-
+#include <natl/util/test.h>
 struct HeapArrayTestSuite : public natl::TestSuite<HeapArrayTestSuite> {};
-
-template<typename test_suite_type = HeapArrayTestSuite>
-struct HeapArrayTestSuiteTests {
+template<typename test_suite_type = HeapArrayTestSuite> struct HeapArrayTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		natl::HeapArray<natl::i64> intArray(100, 5);
 		ts.assertEqual(100, intArray.size());
@@ -28,7 +25,6 @@ struct HeapArrayTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(tests);
 };
-
 NATL_REGISTER_STD_TESTS(HeapArrayTestSuite);
 
 NATL_TESTS_MAIN();

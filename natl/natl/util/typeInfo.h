@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 //@begin_non_modules
 //own
@@ -6,19 +6,15 @@
 //@end_non_modules
 
 //own
-#include "stringLiteral.h"
+#include "../container/stringView.h"
 #include "rawTypeInfo.h"
-#include "../container/stringView.h"
-#include "../container/stringView.h"
-
+#include "stringLiteral.h"
 //@export
 namespace natl {
-	template<typename Type>
-	consteval auto getNameOfType() noexcept {
+	template<typename Type> consteval auto getNameOfType() noexcept {
 		TypeNameStr name = getTypeNameStrOfType<Type>();
 		return ConstAsciiStringView(name.data(), name.length());
 	}
-
 	template<typename Type>
 		requires(IsStructC<Type>)
 	consteval auto getNameOfStruct() noexcept {
@@ -35,30 +31,25 @@ namespace natl {
 		static_assert("natl: natl::getNameOfStruct() not supported");
 #endif
 	}
-
-
 	constexpr natl::Size getHashCodeFromNameOfType(const ConstAsciiStringView nameOfType) noexcept {
 		return getHashCodeOfTypeName(nameOfType.c_str(), nameOfType.size());
 	}
-
 	struct TypeInfo {
 	private:
 		ConstAsciiStringView nameOfType;
 		natl::Size hashCodeOfType;
+
 	public:
-		//constructor 
+		//constructor
 		constexpr TypeInfo() noexcept = default;
-		constexpr TypeInfo(const ConstAsciiStringView nameOfTypeIn) noexcept : 
-			nameOfType(nameOfTypeIn), hashCodeOfType(getHashCodeFromNameOfType(nameOfTypeIn)) {}
-
-		//destructor 
+		constexpr TypeInfo(const ConstAsciiStringView nameOfTypeIn) noexcept
+			: nameOfType(nameOfTypeIn), hashCodeOfType(getHashCodeFromNameOfType(nameOfTypeIn)) {}
+		//destructor
 		constexpr ~TypeInfo() noexcept = default;
-
 		//access
 		constexpr ConstAsciiStringView name() const noexcept { return nameOfType; }
 		constexpr natl::Size hashCode() const noexcept { return hashCodeOfType; }
-
-		//compare 
+		//compare
 		constexpr Bool operator==(const TypeInfo& rhs) const noexcept {
 			if (hashCodeOfType != rhs.hashCodeOfType) {
 				return false;
@@ -66,29 +57,20 @@ namespace natl {
 				return nameOfType == rhs.nameOfType;
 			}
 		}
-		constexpr Bool operator!=(const TypeInfo& rhs) const noexcept {
-			return nameOfType != rhs.nameOfType;
-		}
+		constexpr Bool operator!=(const TypeInfo& rhs) const noexcept { return nameOfType != rhs.nameOfType; }
 	};
-
-	template<typename Type>
-	consteval TypeInfo getTypeInfo() noexcept {
+	template<typename Type> consteval TypeInfo getTypeInfo() noexcept {
 		return TypeInfo(getNameOfType<Type>());
 	}
-	template<typename Type>
-	const TypeInfo* getTypeInfoPtr() noexcept {
+	template<typename Type> const TypeInfo* getTypeInfoPtr() noexcept {
 		constinit static TypeInfo typeInfo = getTypeInfo<Type>();
 		return &typeInfo;
 	}
-
-	template <typename LhsType, typename RhsType>
-	struct TypeCompareTypenameLessThanV {
+	template<typename LhsType, typename RhsType> struct TypeCompareTypenameLessThanV {
 		constexpr static Bool value = getNameOfType<LhsType>() < getNameOfType<RhsType>();
 	};
 
-	template<typename Type>
-	struct NameOfBuiltInNumericV;
-
+	template<typename Type> struct NameOfBuiltInNumericV;
 	template<> struct NameOfBuiltInNumericV<i8> {
 		constexpr static ConstAsciiStringView value = "i8";
 	};
@@ -101,7 +83,6 @@ namespace natl {
 	template<> struct NameOfBuiltInNumericV<i64> {
 		constexpr static ConstAsciiStringView value = "i64";
 	};
-
 	template<> struct NameOfBuiltInNumericV<ui8> {
 		constexpr static ConstAsciiStringView value = "ui8";
 	};
@@ -114,20 +95,16 @@ namespace natl {
 	template<> struct NameOfBuiltInNumericV<ui64> {
 		constexpr static ConstAsciiStringView value = "ui64";
 	};
-
 	template<> struct NameOfBuiltInNumericV<f32> {
 		constexpr static ConstAsciiStringView value = "f32";
 	};
 	template<> struct NameOfBuiltInNumericV<f64> {
 		constexpr static ConstAsciiStringView value = "f64";
 	};
-
 	template<typename NumericType>
 		requires(IsBuiltInNumericC<NumericType>)
 	constexpr inline ConstAsciiStringView NameOfBuiltInNumeric = NameOfBuiltInNumericV<NumericType>::value;
-
-	template<typename NumericType>
-	constexpr ConstAsciiStringView getNameOfBuiltInNumeric() noexcept {
+	template<typename NumericType> constexpr ConstAsciiStringView getNameOfBuiltInNumeric() noexcept {
 		return NameOfBuiltInNumeric<NumericType>;
 	}
-}
+} //namespace natl

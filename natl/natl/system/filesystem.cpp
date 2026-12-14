@@ -5,24 +5,26 @@
 //own
 #include "../util/compilerDependent.h"
 
-//system 
+//system
 #ifdef NATL_WINDOWS_PLATFORM
 #define NOMINMAX
 #include <Windows.h>
-#endif // NATL_WINDOWS_PLATFORM 
+#endif // NATL_WINDOWS_PLATFORM
 
 #if defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
-#include <unistd.h>
 #include <fcntl.h>
-#include <sys/stat.h>
 #include <limits.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif // NATL_UNIX_PLATFORM || NATL_WEB_PLATFORM
 //@end_non_modules
 
 namespace natl {
 #ifdef NATL_WINDOWS_PLATFORM
 	Option<Size> getFileSize(const FileHandle& file) noexcept {
-		if (file.isHandleNotOpen()) { return OptionEmpty(); }
+		if (file.isHandleNotOpen()) {
+			return OptionEmpty();
+		}
 
 		LARGE_INTEGER newFilePointer;
 		const Bool successfulGetFileSize = GetFileSizeEx(file.nativeHandle(), &newFilePointer);
@@ -33,35 +35,33 @@ namespace natl {
 			return OptionEmpty();
 		}
 	}
-
 	FileHandle openFile(const Ascii* filePath, const FileOpenMode openMode) noexcept {
 		DWORD desiredAccess;
 		DWORD shareMode;
 		DWORD creationDisposition;
 
 		switch (openMode) {
-		case FileOpenMode::readStart:
-			desiredAccess = GENERIC_READ;
-			shareMode = FILE_SHARE_READ;
-			creationDisposition = OPEN_EXISTING;
-			break;
-		case FileOpenMode::writeDestroy:
-			desiredAccess = GENERIC_WRITE;
-			shareMode = 0;
-			creationDisposition = CREATE_ALWAYS;
-			break;
-		case FileOpenMode::readWriteStart:
-			desiredAccess = (GENERIC_READ | GENERIC_WRITE);
-			shareMode = 0;
-			creationDisposition = OPEN_ALWAYS;
-			break;
-		case FileOpenMode::readWriteDestory:
-			desiredAccess = (GENERIC_READ | GENERIC_WRITE);
-			shareMode = 0;
-			creationDisposition = CREATE_ALWAYS;
-			break;
-		default:
-			return{};
+			case FileOpenMode::readStart:
+				desiredAccess = GENERIC_READ;
+				shareMode = FILE_SHARE_READ;
+				creationDisposition = OPEN_EXISTING;
+				break;
+			case FileOpenMode::writeDestroy:
+				desiredAccess = GENERIC_WRITE;
+				shareMode = 0;
+				creationDisposition = CREATE_ALWAYS;
+				break;
+			case FileOpenMode::readWriteStart:
+				desiredAccess = (GENERIC_READ | GENERIC_WRITE);
+				shareMode = 0;
+				creationDisposition = OPEN_ALWAYS;
+				break;
+			case FileOpenMode::readWriteDestory:
+				desiredAccess = (GENERIC_READ | GENERIC_WRITE);
+				shareMode = 0;
+				creationDisposition = CREATE_ALWAYS;
+				break;
+			default: return {};
 		}
 
 		SECURITY_ATTRIBUTES securityAttributes;
@@ -78,16 +78,19 @@ namespace natl {
 		}
 	}
 	Bool closeFile(FileHandle& file) noexcept {
-		if (file.isHandleNotOpen()) { return false; }
+		if (file.isHandleNotOpen()) {
+			return false;
+		}
 		const Bool successfulCloseFile = CloseHandle(file.nativeHandle());
 		file.setHandleNull();
 		return successfulCloseFile;
 	}
-
 	Option<Size> readFile(const FileHandle& file, const FileOffset offset, const FileCount count, Byte* dst) noexcept {
-		if (file.isHandleNotOpen() || dst == nullptr) { return {}; }
+		if (file.isHandleNotOpen() || dst == nullptr) {
+			return {};
+		}
 
-		LARGE_INTEGER  distanceToMove;
+		LARGE_INTEGER distanceToMove;
 		distanceToMove.QuadPart = offset.value();
 		LARGE_INTEGER newFilePointer;
 		const Bool successfulMoveFilePointer = SetFilePointerEx(file.nativeHandle(), distanceToMove, &newFilePointer, FILE_BEGIN);
@@ -105,11 +108,12 @@ namespace natl {
 
 		return static_cast<Size>(numberOfBytesRead);
 	}
-
 	Option<Size> writeFile(const FileHandle& file, const FileOffset offset, const FileCount count, const Byte* src) noexcept {
-		if (file.isHandleNotOpen() || src == nullptr) { return {}; }
+		if (file.isHandleNotOpen() || src == nullptr) {
+			return {};
+		}
 
-		LARGE_INTEGER  distanceToMove;
+		LARGE_INTEGER distanceToMove;
 		distanceToMove.QuadPart = offset.value();
 		LARGE_INTEGER newFilePointer;
 		const Bool successfulMoveFilePointer = SetFilePointerEx(file.nativeHandle(), distanceToMove, &newFilePointer, FILE_BEGIN);
@@ -125,12 +129,10 @@ namespace natl {
 
 		return static_cast<Size>(bytesWritten);
 	}
-
 	Bool doesFileExist(const Ascii* fileName) noexcept {
 		DWORD fileAttributes = GetFileAttributesA(fileName);
 		return (fileAttributes != INVALID_FILE_ATTRIBUTES);
 	}
-
 	namespace impl {
 		inline Bool doesFileHaveAttributes(const Ascii* fileName, const DWORD attributes) noexcept {
 			DWORD fileAttributes = GetFileAttributesA(fileName);
@@ -140,8 +142,7 @@ namespace natl {
 			DWORD fileAttributes = GetFileAttributesA(fileName);
 			return (fileAttributes != INVALID_FILE_ATTRIBUTES) && ((fileAttributes & attributes) == 0);
 		}
-	}
-
+	} //namespace impl
 	inline Bool isBlockFile(const Ascii* fileName) noexcept {
 		return impl::doesFileHaveAttributes(fileName, FILE_ATTRIBUTE_DEVICE);
 	}
@@ -163,7 +164,6 @@ namespace natl {
 	Bool isSymbolicLink(const Ascii* fileName) noexcept {
 		return impl::doesFileHaveAttributes(fileName, FILE_ATTRIBUTE_REPARSE_POINT);
 	}
-
 	FileType getFileType(const Ascii* fileName) noexcept {
 		DWORD fileAttributes = GetFileAttributesA(fileName);
 
@@ -171,15 +171,15 @@ namespace natl {
 			return FileType::notFound;
 		}
 
-		if ((fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+		if (fileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
 			return FileType::directory;
 		}
 
-		if ((fileAttributes & FILE_ATTRIBUTE_DEVICE)) {
+		if (fileAttributes & FILE_ATTRIBUTE_DEVICE) {
 			return FileType::block;
 		}
 
-		if ((fileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+		if (fileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
 			return FileType::symbolicLink;
 		}
 
@@ -191,11 +191,10 @@ namespace natl {
 
 		return FileType::unknown;
 	}
-
 	Option<Size> getWorkingDirectorySize() noexcept {
 		DWORD workingDirectorySize = GetCurrentDirectoryA(0, NULL);
 		if (workingDirectorySize == 0) {
-			return OptionEmpty{};
+			return OptionEmpty {};
 		}
 		return static_cast<Size>(workingDirectorySize);
 	}
@@ -203,12 +202,10 @@ namespace natl {
 		DWORD result = GetCurrentDirectoryA(static_cast<DWORD>(dstSize), dst);
 		return result != 0;
 	}
-
 #elif defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
 
 	using UnixNativeFileHandle = GenericInt;
 	constexpr inline UnixNativeFileHandle unixFileOpFailValue = -1;
-
 	Option<Size> getFileSize(const FileHandle& file) noexcept {
 		struct stat64 fileStat;
 		if (fstat64(file.nativeHandle(), &fileStat) == unixFileOpFailValue) {
@@ -217,25 +214,15 @@ namespace natl {
 			return static_cast<Size>(fileStat.st_size);
 		}
 	}
-
 	FileHandle openFile(const Ascii* filePath, const FileOpenMode openMode) noexcept {
 		GenericInt fileOpenFlags;
 
 		switch (openMode) {
-		case FileOpenMode::readStart:
-			fileOpenFlags = O_RDONLY;
-			break;
-		case FileOpenMode::writeDestroy:
-			fileOpenFlags = O_WRONLY | O_CREAT | O_TRUNC;
-			break;
-		case FileOpenMode::readWriteStart:
-			fileOpenFlags = O_RDWR | O_CREAT;
-			break;
-		case FileOpenMode::readWriteDestory:
-			fileOpenFlags = O_RDWR | O_CREAT | O_TRUNC;
-			break;
-		default:
-			return{};
+			case FileOpenMode::readStart       : fileOpenFlags = O_RDONLY; break;
+			case FileOpenMode::writeDestroy    : fileOpenFlags = O_WRONLY | O_CREAT | O_TRUNC; break;
+			case FileOpenMode::readWriteStart  : fileOpenFlags = O_RDWR | O_CREAT; break;
+			case FileOpenMode::readWriteDestory: fileOpenFlags = O_RDWR | O_CREAT | O_TRUNC; break;
+			default                            : return {};
 		}
 
 		const GenericInt fileOpenResult = open64(filePath, fileOpenFlags);
@@ -245,16 +232,18 @@ namespace natl {
 			return fileOpenResult;
 		}
 	}
-
 	Bool closeFile(FileHandle& file) noexcept {
-		if (file.isHandleNotOpen()) { return false; }
+		if (file.isHandleNotOpen()) {
+			return false;
+		}
 		const GenericInt closeFileResult = close(file.nativeHandle());
 		file.setHandleNull();
 		return closeFileResult != unixFileOpFailValue;
 	}
-
 	Option<Size> readFile(const FileHandle& file, const FileOffset offset, const FileCount count, Byte* dst) noexcept {
-		if (file.isHandleNotOpen() || dst == nullptr) { return false; }
+		if (file.isHandleNotOpen() || dst == nullptr) {
+			return false;
+		}
 
 		const i64 fileLseekResult = lseek64(file.nativeHandle(), static_cast<long int>(offset.value()), SEEK_SET);
 		if (fileLseekResult == unixFileOpFailValue) {
@@ -268,9 +257,10 @@ namespace natl {
 
 		return static_cast<Size>(fileReadResult);
 	}
-
 	Option<Size> writeFile(const FileHandle& file, const FileOffset offset, const FileCount count, const Byte* src) noexcept {
-		if (file.isHandleNotOpen() || src == nullptr) { return false; }
+		if (file.isHandleNotOpen() || src == nullptr) {
+			return false;
+		}
 
 		const i64 fileLseekResult = lseek64(file.nativeHandle(), static_cast<long int>(offset.value()), SEEK_SET);
 		if (fileLseekResult == unixFileOpFailValue) {
@@ -284,28 +274,24 @@ namespace natl {
 
 		return static_cast<Size>(fileWriteResult);
 	}
-
 	Option<Size> getWorkingDirectorySize() noexcept {
 		Ascii tempWorkingDirectoryPathStorage[PATH_MAX];
 		Ascii* workingDirectoryPath = getcwd(tempWorkingDirectoryPathStorage, PATH_MAX);
 
 		if (workingDirectoryPath == nullptr) {
-			return OptionEmpty{};
+			return OptionEmpty {};
 		}
 
 		return cstringLength(workingDirectoryPath);
 	}
-
 	Bool getWorkingDirectory(Ascii* dst, const Size dstSize) noexcept {
 		Ascii* workingDirectoryPath = getcwd(dst, static_cast<size_t>(dstSize));
 		return workingDirectoryPath != nullptr;
 	}
-
 	Bool doesFileExist(const Ascii* fileName) noexcept {
 		struct stat64 fileStat;
 		return stat64(fileName, &fileStat) != unixFileOpFailValue;
 	}
-
 	Bool isBlockFile(const Ascii* fileName) noexcept {
 		struct stat64 fileStat;
 		if (stat64(fileName, &fileStat) == unixFileOpFailValue) {
@@ -341,7 +327,6 @@ namespace natl {
 		}
 		return S_ISLNK(fileStat.st_mode);
 	}
-
 	FileType getFileType(const Ascii* fileName) noexcept {
 		struct stat64 fileStat;
 		if (stat64(fileName, &fileStat) == unixFileOpFailValue) {
@@ -364,8 +349,7 @@ namespace natl {
 		}
 		return FileType::unknown;
 	}
-
 #else // NATL_UNIX_PLATFORM || NATL_WEB_PLATFORM
 	static_assert(false, "natl: filesystem not implemented for platform");
 #endif
-}
+} //namespace natl

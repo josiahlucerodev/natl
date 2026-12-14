@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 //@begin_non_modules
 //own
@@ -8,31 +8,27 @@
 //own
 #include "../util/allocator.h"
 #include "../util/hash.h"
-#include "container.h"
 #include "arrayView.h"
-
+#include "container.h"
 //@export
 namespace natl {
 	template<typename DynArrayLike, typename DataType>
-	concept IsDynArrayLike = HasBeginIterator<DynArrayLike> && HasEndIterator<DynArrayLike> && 
-		requires(DynArrayLike & dynArray, const Size newSize) {
+	concept IsDynArrayLike = HasBeginIterator<DynArrayLike> && HasEndIterator<DynArrayLike> && requires(DynArrayLike& dynArray, const Size newSize) {
 		{ dynArray.reserve(newSize) };
 		{ dynArray.resize(newSize) };
 		{ dynArray.data() } -> ConvertibleTo<DataType*>;
 	};
 	template<typename DynArrayLike, typename DataType>
-	concept IsCloselyDynArrayLike =
-		HasBeginIterator<DynArrayLike> &&
-		HasEndIterator<DynArrayLike> &&
-		(sizeof(typename DynArrayLike::value_type) == sizeof(DataType)) &&
-		requires(DynArrayLike& dynArray, const Size newSize) {
-			{ dynArray.reserve(newSize) };
-			{ dynArray.resize(newSize) };
-			{ dynArray.data() };
-	};
+	concept IsCloselyDynArrayLike = HasBeginIterator<DynArrayLike> &&
+	                                HasEndIterator<DynArrayLike> &&
+	                                (sizeof(typename DynArrayLike::value_type) == sizeof(DataType)) &&
+	                                requires(DynArrayLike& dynArray, const Size newSize) {
+										{ dynArray.reserve(newSize) };
+										{ dynArray.resize(newSize) };
+										{ dynArray.data() };
+									};
 	template<typename DynArrayLike>
 	concept IsByteDynArrayLike = IsCloselyDynArrayLike<DynArrayLike, Byte>;
-
 	template<typename DataType, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc> && IsCopyConstructibleC<DataType>)
 	struct DynArray {
@@ -62,24 +58,25 @@ namespace natl {
 		using const_array_view = ConstArrayView<value_type>;
 
 		constexpr static Size npos = Limits<Size>::max();
+
 	private:
 		using alloc_result = AllocResult<value_type>;
-	
+
 	private:
 		size_type arraySize;
 		size_type arrayCapacity;
 		pointer arrayDataPtr;
+
 	private:
 		constexpr void baseConstructorInit() noexcept {
 			arraySize = 0;
 			arrayDataPtr = 0;
 			arrayCapacity = 0;
 		}
+
 	public:
 		//constructors
-		constexpr DynArray() noexcept {
-			baseConstructorInit();
-		}
+		constexpr DynArray() noexcept { baseConstructorInit(); }
 		constexpr DynArray(const_pointer srcPtr, const size_type& count) noexcept {
 			baseConstructorInit();
 			construct(srcPtr, count);
@@ -116,17 +113,13 @@ namespace natl {
 			baseConstructorInit();
 			construct(ilist.begin(), ilist.size());
 		}
-
-		//destructor 
-		constexpr ~DynArray() {
-			release();
-		}
-
-		//util 
+		//destructor
+		constexpr ~DynArray() { release(); }
+		//util
 		constexpr DynArray& self() noexcept { return *this; }
 		constexpr const DynArray& self() const noexcept { return *this; }
-
 		//construct
+
 	private:
 		constexpr DynArray& construct(const_pointer otherPtr, const size_type& count) noexcept {
 			if (count == 0) {
@@ -157,11 +150,11 @@ namespace natl {
 			return self();
 		}
 		constexpr DynArray& construct(const size_type count, const value_type& value = value_type()) noexcept {
-			if (count == 0) { 
+			if (count == 0) {
 				arraySize = 0;
 				arrayCapacity = 0;
 				arrayDataPtr = nullptr;
-				return self(); 
+				return self();
 			}
 
 			factorReserve(count);
@@ -172,9 +165,8 @@ namespace natl {
 			setSize(count);
 			return self();
 		}
-
 		template<typename Iter>
-			requires(IsIterPtr<Iter>&& IsSameC<typename IteratorTraits<Iter>::value_type, value_type>)
+			requires(IsIterPtr<Iter> && IsSameC<typename IteratorTraits<Iter>::value_type, value_type>)
 		constexpr DynArray& construct(Iter first, Iter last) noexcept {
 			if constexpr (IsContiguousIteratorC<Iter>) {
 				const size_type count = iterDistance<Iter>(first, last);
@@ -188,7 +180,6 @@ namespace natl {
 			}
 			return self();
 		}
-
 		constexpr DynArray& construct(allocation_move_adapater&& allocationMoveAdapater) noexcept {
 			if (allocationMoveAdapater.isEmpty()) {
 				arraySize = 0;
@@ -209,14 +200,9 @@ namespace natl {
 		}
 
 	public:
-
-		//assignment 
-		constexpr DynArray& operator=(const DynArray& other) noexcept {
-			return assign(other);
-		}
-		constexpr DynArray& operator=(DynArray&& other) noexcept {
-			return assign(forward<DynArray>(other));
-		}
+		//assignment
+		constexpr DynArray& operator=(const DynArray& other) noexcept { return assign(other); }
+		constexpr DynArray& operator=(DynArray&& other) noexcept { return assign(forward<DynArray>(other)); }
 		template<typename ArrayViewLike>
 			requires(IsArrayViewLike<ArrayViewLike, const value_type>)
 		constexpr DynArray& operator=(const ArrayViewLike& arrayViewLike) noexcept {
@@ -225,10 +211,7 @@ namespace natl {
 		constexpr DynArray& operator=(allocation_move_adapater&& allocationMoveAdapater) noexcept {
 			return assign(natl::move(allocationMoveAdapater));
 		}
-		constexpr DynArray& operator=(std::initializer_list<value_type> ilist) noexcept {
-			return assign(ilist);
-		}
-
+		constexpr DynArray& operator=(std::initializer_list<value_type> ilist) noexcept { return assign(ilist); }
 		constexpr DynArray& assign(const_pointer otherPtr, const size_type& count) noexcept {
 			if (count == 0) {
 				release();
@@ -244,9 +227,7 @@ namespace natl {
 
 			return self();
 		}
-		constexpr DynArray& assign(const DynArray& other) noexcept {
-			return assign(other.data(), other.size());
-		}
+		constexpr DynArray& assign(const DynArray& other) noexcept { return assign(other.data(), other.size()); }
 		constexpr DynArray& assign(DynArray&& other) noexcept {
 			release();
 			arraySize = other.arraySize;
@@ -261,10 +242,10 @@ namespace natl {
 		}
 		constexpr DynArray& assign(const size_type count, const value_type& value = value_type()) noexcept {
 			release();
-			if (count == 0) { 
+			if (count == 0) {
 				arraySize = 0;
 				arrayCapacity = 0;
-				return self(); 
+				return self();
 			}
 			factorReserve(count);
 
@@ -283,7 +264,7 @@ namespace natl {
 			setSize(count);
 			return self();
 		}
-		template<typename Iter> 
+		template<typename Iter>
 			requires(IsIterPtr<Iter> && IsSameC<typename IteratorTraits<Iter>::value_type, value_type>)
 		constexpr DynArray& assign(Iter first, Iter last) noexcept {
 			if constexpr (IsRandomAccessIteratorC<Iter>) {
@@ -331,29 +312,24 @@ namespace natl {
 			assign(ilist.begin(), ilist.size());
 			return self();
 		}
-
-
-		//strongly linked methods 
+		//strongly linked methods
 		constexpr size_type size() const noexcept { return arraySize; }
-		constexpr size_type max_size() const noexcept { return 0xFFFFFFFFFFFFFFFFULL; };
-
+		constexpr size_type max_size() const noexcept { return 0xFFFFFFFFFFFFFFFFULL; }
 		[[nodiscard]] constexpr allocation_move_adapater getAlloctionMoveAdapater() noexcept {
-			allocation_move_adapater allocationMoveAdapater(data(), size(), capacity(), AllocationMoveAdapaterRequireCopy::False, AllocationMoveAdapaterCanDealloc::True);
+			allocation_move_adapater allocationMoveAdapater(
+				data(), size(), capacity(), AllocationMoveAdapaterRequireCopy::False, AllocationMoveAdapaterCanDealloc::True);
 			arrayDataPtr = nullptr;
 			arraySize = 0;
 			arrayCapacity = 0;
 			return natl::move(allocationMoveAdapater);
 		}
-
-
 		constexpr void resize(const size_type count) noexcept {
 			if (count < size()) {
 				if constexpr (!IsTriviallyDestructible<value_type>) {
 					deconstructAll<value_type>(data() + count, size() - count);
 					setSize(count);
 					return;
-				}
-				else {
+				} else {
 					if (isConstantEvaluated()) {
 						deconstructAll<value_type>(data() + count, size() - count);
 					}
@@ -363,7 +339,6 @@ namespace natl {
 				insert(cend(), count - size(), value_type());
 			}
 		}
-
 		constexpr void resize(const size_type count, const value_type value) noexcept {
 			if (count < size()) {
 				if constexpr (!IsTriviallyDestructible<value_type> || isConstantEvaluated()) {
@@ -374,20 +349,22 @@ namespace natl {
 				insert(cend(), count - size(), value);
 			}
 		}
-
 		constexpr void factorReserve(const size_type newCapacity) noexcept {
-			if (newCapacity <= capacity()) { return; }
+			if (newCapacity <= capacity()) {
+				return;
+			}
 			reserveExact(newCapacity * 2);
 		}
-
 		constexpr void reserve(const size_type newCapacity) noexcept {
-			if (newCapacity <= capacity()) { return; }
+			if (newCapacity <= capacity()) {
+				return;
+			}
 			reserveExact(newCapacity);
 		}
-
 		constexpr void reserveExact(size_type newCapacity) noexcept {
-			if (newCapacity <= capacity()) { return; }
-
+			if (newCapacity <= capacity()) {
+				return;
+			}
 
 			alloc_result newAlloc = typed_allocator_type::allocate(newCapacity);
 			newCapacity = newAlloc.mSize;
@@ -400,8 +377,7 @@ namespace natl {
 
 				if constexpr (!IsTriviallyRelocatable<value_type>) {
 					deconstructAll<value_type>(data(), size());
-				}
-				else {
+				} else {
 					if (isConstantEvaluated()) {
 						deconstructAll<value_type>(data(), size());
 					}
@@ -413,11 +389,11 @@ namespace natl {
 			arrayDataPtr = newDataPtr;
 			arrayCapacity = newCapacity;
 		}
-
-		constexpr size_type capacity() const noexcept { return  arrayCapacity; };
-
+		constexpr size_type capacity() const noexcept { return arrayCapacity; }
 		constexpr void shrink_to_fit() noexcept {
-			if (size() == capacity()) { return; }
+			if (size() == capacity()) {
+				return;
+			}
 
 			const size_type newCapacity = size();
 			pointer newDataPtr = typed_allocator_type::allocate(newCapacity);
@@ -434,7 +410,6 @@ namespace natl {
 			arrayDataPtr = newDataPtr;
 			arrayCapacity = newCapacity;
 		}
-
 		constexpr void swap(DynArray& other) noexcept {
 			size_type tempArraysize_type = arraySize;
 			size_type tempArrayCapacity = arrayCapacity;
@@ -448,7 +423,6 @@ namespace natl {
 			other.arrayCapacity = tempArrayCapacity;
 			other.arrayDataPtr = tempArrayDataPtr;
 		}
-
 		constexpr void clear() noexcept {
 			if (typeHasToBeDestructed<value_type>()) {
 				deconstructAll<value_type>(data(), size());
@@ -467,94 +441,64 @@ namespace natl {
 				arrayDataPtr = nullptr;
 			}
 		}
-
 		constexpr void setSize(const size_type newSize) { arraySize = newSize; }
+
 	public:
-
 		//element access
-		constexpr reference at(const size_type index) noexcept { return data()[index]; };
-		constexpr const_reference at(const size_type index) const noexcept { return data()[index]; };
-
-		constexpr reference operator[] (const size_type index) { return at(index); }
-		constexpr const_reference operator[] (const size_type index) const { return at(index); }
-
+		constexpr reference at(const size_type index) noexcept { return data()[index]; }
+		constexpr const_reference at(const size_type index) const noexcept { return data()[index]; }
+		constexpr reference operator[](const size_type index) { return at(index); }
+		constexpr const_reference operator[](const size_type index) const { return at(index); }
 		constexpr size_type frontIndex() const noexcept { return 0; }
 		constexpr size_type backIndex() const noexcept { return size() - 1; }
-
 		constexpr reference front() noexcept { return at(frontIndex()); }
 		constexpr const_reference front() const noexcept { return at(frontIndex()); }
-
 		constexpr reference back() noexcept { return at(backIndex()); }
 		constexpr const_reference back() const noexcept { return at(backIndex()); }
-	
 		constexpr pointer data() noexcept { return arrayDataPtr; }
 		constexpr const_pointer data() const noexcept { return arrayDataPtr; }
-
-		constexpr operator ArrayView<value_type>() noexcept {
-			return ArrayView<value_type>(data(), size());
-		}
-		constexpr operator ArrayView<const value_type>() const noexcept {
-			return ArrayView<const value_type>(data(), size());
-		}
-
-		constexpr ArrayView<value_type> toArrayView() noexcept {
-			return ArrayView<value_type>(data(), size());
-		}
-		constexpr ArrayView<const value_type> toArrayView() const noexcept {
-			return ArrayView<const value_type>(data(), size());
-		}
-
+		constexpr operator ArrayView<value_type>() noexcept { return ArrayView<value_type>(data(), size()); }
+		constexpr operator ArrayView<const value_type>() const noexcept { return ArrayView<const value_type>(data(), size()); }
+		constexpr ArrayView<value_type> toArrayView() noexcept { return ArrayView<value_type>(data(), size()); }
+		constexpr ArrayView<const value_type> toArrayView() const noexcept { return ArrayView<const value_type>(data(), size()); }
 		//special element access
 		constexpr size_type clampIndex(const size_type index) const noexcept { return clamp<size_type>(index, frontIndex(), backIndex()); }
-
-		constexpr reference atClamped(const size_type index) noexcept requires(IsNotConst<value_type>) { return at(clampIndex(index)); }
+		constexpr reference atClamped(const size_type index) noexcept
+			requires(IsNotConst<value_type>)
+		{
+			return at(clampIndex(index));
+		}
 		constexpr const_pointer atClamped(const size_type index) const noexcept { return at(clampIndex(index)); }
-
 		optional_pointer optionalAt(const size_type index) {
-			if (notHave(index)) { return optional_pointer(); }
+			if (notHave(index)) {
+				return optional_pointer();
+			}
 			return optional_pointer(at(index));
-		};
+		}
 		optional_const_pointer optionalAt(const size_type index) const {
-			if (notHave(index)) { return optional_const_pointer(); }
+			if (notHave(index)) {
+				return optional_const_pointer();
+			}
 			return optional_const_pointer(at(index));
-		};
-
+		}
 		optional_pointer optionalFront() { return optionalAt(frontIndex()); }
 		optional_const_pointer optionalFront() const { return optionalAt(frontIndex()); }
 		optional_pointer optionalBack() { return optionalAt(backIndex()); }
 		optional_const_pointer optionalBack() const { return optionalAt(backIndex()); }
-
 		constexpr Bool has(const size_type index) const noexcept { return index < size(); }
 		constexpr Bool notHave(const size_type index) const noexcept { return index >= size(); }
-
 		//subviews
-		constexpr array_view first(const size_type count) noexcept {
-			return toArrayView().first(count);
-		}
-		constexpr const_array_view first(const size_type count) const noexcept {
-			return toArrayView().first(count);
-		}
-
-		constexpr array_view last(const size_type count) noexcept {
-			return toArrayView().last(count);
-		}
-		constexpr const_array_view last(const size_type count) const noexcept {
-			return toArrayView().last(count);
-		}
-
-		constexpr array_view subview(size_type offset, size_type count = npos) noexcept {
-			return toArrayView().subview(offset, count);
-		}
-		constexpr const_array_view subview(size_type offset, size_type count = npos) const noexcept {
-			return toArrayView().subview(offset, count);
-		}
-
-		//iterators 
+		constexpr array_view first(const size_type count) noexcept { return toArrayView().first(count); }
+		constexpr const_array_view first(const size_type count) const noexcept { return toArrayView().first(count); }
+		constexpr array_view last(const size_type count) noexcept { return toArrayView().last(count); }
+		constexpr const_array_view last(const size_type count) const noexcept { return toArrayView().last(count); }
+		constexpr array_view subview(size_type offset, size_type count = npos) noexcept { return toArrayView().subview(offset, count); }
+		constexpr const_array_view subview(size_type offset, size_type count = npos) const noexcept { return toArrayView().subview(offset, count); }
+		//iterators
 		constexpr pointer beginPtr() noexcept { return data(); }
 		constexpr const_pointer beginPtr() const noexcept { return data(); }
 		constexpr pointer endPtr() noexcept { return data() + size(); }
 		constexpr const_pointer endPtr() const noexcept { return data() + size(); }
-
 		constexpr iterator begin() noexcept { return iterator(beginPtr(), beginPtr(), endPtr()); }
 		constexpr const_iterator begin() const noexcept { return const_iterator(beginPtr(), beginPtr(), endPtr()); }
 		constexpr const_iterator cbegin() const noexcept { return begin(); }
@@ -567,21 +511,23 @@ namespace natl {
 		constexpr reverse_iterator rend() noexcept { return reverse_iterator(begin()); }
 		constexpr const_reverse_iterator rend() const noexcept { return const_reverse_iterator(begin()); }
 		constexpr const_reverse_iterator crend() const noexcept { return rend(); }
+		//capacity
 
-		//capacity 
 	public:
 		constexpr Bool empty() const noexcept { return size() == 0; }
 		constexpr Bool isEmpty() const noexcept { return empty(); }
 		constexpr Bool isNotEmpty() const noexcept { return !empty(); }
-
 		//modifiers
+
 	private:
 		constexpr iterator constIteratorToIterator(const_iterator pos) {
 			return iterator(data() + iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos), beginPtr(), endPtr());
 		}
 		constexpr size_type shiftRelocateLeft(const size_type index, const size_type count) noexcept {
 			const size_type relocateCount = size() - index;
-			if (relocateCount == 0) { return relocateCount; }
+			if (relocateCount == 0) {
+				return relocateCount;
+			}
 
 			if constexpr (IsTriviallyRelocatable<value_type>) {
 				if (!isConstantEvaluated()) {
@@ -591,7 +537,7 @@ namespace natl {
 					uninitializedCopy<const_pointer, pointer>(relocateSrcPtrFirst, relocateSrcPtrLast, relocateDstPtr);
 					return relocateCount;
 				}
-			} 	
+			}
 
 			const size_type uninitializedCount = count;
 			const size_type normalCount = relocateCount - uninitializedCount;
@@ -607,8 +553,8 @@ namespace natl {
 			copy<const_pointer, pointer>(relocateNormalSrcPtrFirst, relocateNormalSrcPtrLast, relocateNormalDstPtr);
 			return relocateCount;
 		}
-	public:
 
+	public:
 		constexpr iterator insert(const_iterator pos, const value_type& value) noexcept {
 			const size_type index = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos);
 			const size_type newSize = size() + 1;
@@ -619,7 +565,6 @@ namespace natl {
 
 			setSize(newSize);
 			return begin() + index;
-
 		}
 		constexpr iterator insert(const_iterator pos, value_type&& value) noexcept {
 			const size_type index = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos);
@@ -634,7 +579,9 @@ namespace natl {
 			return begin() + index;
 		}
 		constexpr iterator insert(const_iterator pos, const_pointer srcPtr, const size_type count) noexcept {
-			if (count == 0) { return constIteratorToIterator(pos); }
+			if (count == 0) {
+				return constIteratorToIterator(pos);
+			}
 			const size_type index = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos);
 			const size_type newSize = size() + count;
 			factorReserve(newSize);
@@ -669,7 +616,9 @@ namespace natl {
 			return begin() + index;
 		}
 		constexpr iterator insert(const_iterator pos, const size_type count, const value_type& value) {
-			if (count == 0) { return constIteratorToIterator(pos); }
+			if (count == 0) {
+				return constIteratorToIterator(pos);
+			}
 			const size_type index = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos);
 			const size_type newSize = size() + count;
 			factorReserve(newSize);
@@ -720,7 +669,7 @@ namespace natl {
 				if constexpr (IsTriviallyDestructible<value_type>) {
 					pointer insertDstPtr = data() + index;
 					internalCopyNoOverlap<Iter>(first, last, insertDstPtr);
-					
+
 					setSize(newSize);
 					return begin() + index;
 				}
@@ -748,9 +697,7 @@ namespace natl {
 		constexpr iterator insert(const_iterator pos, std::initializer_list<value_type> ilist) noexcept {
 			return insert(pos, ilist.begin(), ilist.size());
 		}
-
-		template<typename... Args >
-		constexpr iterator emplace(const_iterator pos, Args&&... args) {
+		template<typename... Args> constexpr iterator emplace(const_iterator pos, Args&&... args) {
 			const size_type index = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos);
 			const size_type newSize = size() + 1;
 			factorReserve(newSize);
@@ -762,11 +709,9 @@ namespace natl {
 			setSize(newSize);
 			return begin() + index;
 		}
-
 		constexpr iterator erase(const_iterator pos) noexcept {
 			const size_type newSize = size() - 1;
 			const size_type index = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos);
-			
 
 			pointer relocateDstPtr = data() + index;
 			const_pointer relocateSrcPtrFirst = data() + index + 1;
@@ -797,11 +742,7 @@ namespace natl {
 			setSize(newSize);
 			return begin() + index;
 		}
-
-		constexpr iterator eraseAtIndex(const Size index) noexcept { 
-			return erase(begin() + index); 
-		}
-
+		constexpr iterator eraseAtIndex(const Size index) noexcept { return erase(begin() + index); }
 		constexpr reference pushBack(const value_type& value) noexcept {
 			const size_type index = size();
 			const size_type newSize = index + 1;
@@ -814,11 +755,10 @@ namespace natl {
 			const size_type newSize = index + 1;
 			factorReserve(newSize);
 			setSize(newSize);
-			return set(index, forward<value_type>(value));;
+			return set(index, forward<value_type>(value));
+			;
 		}
-
-		template<typename... Args >
-		constexpr reference emplaceBack(Args&&... args) noexcept {
+		template<typename... Args> constexpr reference emplaceBack(Args&&... args) noexcept {
 			const size_type index = size();
 			const size_type newSize = index + sizeof...(Args);
 			factorReserve(newSize);
@@ -827,7 +767,6 @@ namespace natl {
 			natl::construct<value_type, Args...>(&value, natl::forward<Args>(args)...);
 			return value;
 		}
-
 		constexpr DynArray& append(const_pointer srcPtr, const size_type count) noexcept {
 			const size_type index = size();
 			const size_type newSize = index + count;
@@ -849,12 +788,9 @@ namespace natl {
 		template<typename ArrayViewLikeConvertible>
 			requires(IsConvertibleC<ArrayViewLikeConvertible, ArrayView<const value_type>> && !IsArrayViewLike<ArrayViewLikeConvertible, value_type>)
 		constexpr DynArray& append(const ArrayViewLikeConvertible& arrayViewLikeConvertible) noexcept {
-			return append<ArrayView<const value_type>>( static_cast<ArrayView<const value_type>>(arrayViewLikeConvertible) );
+			return append<ArrayView<const value_type>>(static_cast<ArrayView<const value_type>>(arrayViewLikeConvertible));
 		}
-		constexpr DynArray& append(const std::initializer_list<value_type> ilist) noexcept {
-			return append(ilist.begin(), ilist.end());
-		}
-
+		constexpr DynArray& append(const std::initializer_list<value_type> ilist) noexcept { return append(ilist.begin(), ilist.end()); }
 		constexpr void popBack() noexcept {
 			if (!IsTriviallyDestructible<value_type> || isConstantEvaluated()) {
 				deconstruct<value_type>(&at(backIndex()));
@@ -883,7 +819,6 @@ namespace natl {
 			}
 			return valueDst;
 		}
-
 		constexpr void internalCopyNoOverlap(const_pointer srcPtr, const_pointer srcPtrLast, pointer dstPtr) noexcept {
 			if (!isConstantEvaluated()) {
 				if constexpr (IsTriviallyDestructible<value_type>) {
@@ -894,8 +829,7 @@ namespace natl {
 
 			copyNoOverlap<const_pointer, pointer>(srcPtr, srcPtrLast, dstPtr);
 		}
-		template<typename Iter>
-		constexpr void internalCopyNoOverlap(Iter first, Iter last, pointer dstPtr) {
+		template<typename Iter> constexpr void internalCopyNoOverlap(Iter first, Iter last, pointer dstPtr) {
 			if (!isConstantEvaluated()) {
 				if constexpr (IsTriviallyDestructible<value_type>) {
 					uninitializedCopyNoOverlap<Iter, pointer>(first, last, dstPtr);
@@ -904,7 +838,6 @@ namespace natl {
 			}
 			copyNoOverlap<Iter, pointer>(first, last, dstPtr);
 		}
-
 		constexpr void internalCopy(const_pointer srcPtr, const_pointer srcPtrLast, pointer dstPtr) noexcept {
 			if (!isConstantEvaluated()) {
 				if constexpr (IsTriviallyDestructible<value_type>) {
@@ -914,17 +847,15 @@ namespace natl {
 			}
 			copy<const_pointer, pointer>(srcPtr, srcPtrLast, dstPtr);
 		}
-		template<typename Iter>
-		constexpr void internalCopy(Iter first, Iter last, pointer dstPtr) noexcept {
+		template<typename Iter> constexpr void internalCopy(Iter first, Iter last, pointer dstPtr) noexcept {
 			if (!isConstantEvaluated()) {
 				if constexpr (IsTriviallyDestructible<value_type>) {
 					uninitializedCopy<Iter, pointer>(first, last, dstPtr);
 					return;
 				}
-			} 
+			}
 			copy<Iter, pointer>(first, last, dstPtr);
 		}
-
 		constexpr void internalFill(pointer dstPtr, pointer dstPtrLast, const value_type& value) noexcept {
 			if (!isConstantEvaluated()) {
 				if constexpr (IsTriviallyDestructible<value_type>) {
@@ -934,14 +865,11 @@ namespace natl {
 			}
 			fill<pointer, value_type>(dstPtr, dstPtrLast, value);
 		}
+
 	public:
-		//compare operators 
-		friend constexpr Bool operator==(const DynArray& lhs, const DynArray& rhs) noexcept {
-			return lhs.toArrayView() == rhs.toArrayView();
-		}
-		friend constexpr Bool operator==(const DynArray& lhs, const value_type rhs) noexcept {
-			return lhs.toArrayView() == rhs;
-		}
+		//compare operators
+		friend constexpr Bool operator==(const DynArray& lhs, const DynArray& rhs) noexcept { return lhs.toArrayView() == rhs.toArrayView(); }
+		friend constexpr Bool operator==(const DynArray& lhs, const value_type rhs) noexcept { return lhs.toArrayView() == rhs; }
 		template<typename ArrayViewLike>
 			requires(IsArrayViewLike<ArrayViewLike, const value_type>)
 		friend constexpr Bool operator==(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
@@ -952,16 +880,9 @@ namespace natl {
 		friend constexpr Bool operator==(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
 			return lhs.toArrayView() == rhs;
 		}
-		friend constexpr Bool operator==(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept {
-			return lhs.toArrayView() == rhs;
-		}
-
-		friend constexpr Bool operator!=(const DynArray& lhs, const DynArray& rhs) noexcept {
-			return lhs.toArrayView() != rhs.toArrayView();
-		}
-		friend constexpr Bool operator!=(const DynArray& lhs, const value_type rhs) noexcept {
-			return lhs.toArrayView() != rhs;
-		}
+		friend constexpr Bool operator==(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept { return lhs.toArrayView() == rhs; }
+		friend constexpr Bool operator!=(const DynArray& lhs, const DynArray& rhs) noexcept { return lhs.toArrayView() != rhs.toArrayView(); }
+		friend constexpr Bool operator!=(const DynArray& lhs, const value_type rhs) noexcept { return lhs.toArrayView() != rhs; }
 		template<typename ArrayViewLike>
 			requires(IsArrayViewLike<ArrayViewLike, const value_type>)
 		friend constexpr Bool operator!=(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
@@ -972,16 +893,9 @@ namespace natl {
 		friend constexpr Bool operator!=(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
 			return lhs.toArrayView() != rhs;
 		}
-		friend constexpr Bool operator!=(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept {
-			return lhs.toArrayView() != rhs;
-		}
-
-		friend constexpr Bool operator<(const DynArray& lhs, const DynArray& rhs) noexcept {
-			return lhs.toArrayView() < rhs.toArrayView();
-		}
-		friend constexpr Bool operator<(const DynArray& lhs, const value_type rhs) noexcept {
-			return lhs.toArrayView() < rhs;
-		}
+		friend constexpr Bool operator!=(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept { return lhs.toArrayView() != rhs; }
+		friend constexpr Bool operator<(const DynArray& lhs, const DynArray& rhs) noexcept { return lhs.toArrayView() < rhs.toArrayView(); }
+		friend constexpr Bool operator<(const DynArray& lhs, const value_type rhs) noexcept { return lhs.toArrayView() < rhs; }
 		template<typename ArrayViewLike>
 			requires(IsArrayViewLike<ArrayViewLike, const value_type>)
 		friend constexpr Bool operator<(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
@@ -992,16 +906,9 @@ namespace natl {
 		friend constexpr Bool operator<(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
 			return lhs.toArrayView() < rhs;
 		}
-		friend constexpr Bool operator<(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept {
-			return lhs.toArrayView() < rhs;
-		}
-
-		friend constexpr Bool operator<=(const DynArray& lhs, const DynArray& rhs) noexcept {
-			return lhs.toArrayView() <= rhs.toArrayView();
-		}
-		friend constexpr Bool operator<=(const DynArray& lhs, const value_type rhs) noexcept {
-			return lhs.toArrayView() <= rhs;
-		}
+		friend constexpr Bool operator<(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept { return lhs.toArrayView() < rhs; }
+		friend constexpr Bool operator<=(const DynArray& lhs, const DynArray& rhs) noexcept { return lhs.toArrayView() <= rhs.toArrayView(); }
+		friend constexpr Bool operator<=(const DynArray& lhs, const value_type rhs) noexcept { return lhs.toArrayView() <= rhs; }
 		template<typename ArrayViewLike>
 			requires(IsArrayViewLike<ArrayViewLike, const value_type>)
 		friend constexpr Bool operator<=(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
@@ -1012,16 +919,9 @@ namespace natl {
 		friend constexpr Bool operator<=(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
 			return lhs.toArrayView() <= rhs;
 		}
-		friend constexpr Bool operator<=(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept {
-			return lhs.toArrayView() <= rhs;
-		}
-
-		friend constexpr Bool operator>(const DynArray& lhs, const DynArray& rhs) noexcept {
-			return lhs.toArrayView() > rhs.toArrayView();
-		}
-		friend constexpr Bool operator>(const DynArray& lhs, const value_type rhs) noexcept {
-			return lhs.toArrayView() > rhs;
-		}
+		friend constexpr Bool operator<=(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept { return lhs.toArrayView() <= rhs; }
+		friend constexpr Bool operator>(const DynArray& lhs, const DynArray& rhs) noexcept { return lhs.toArrayView() > rhs.toArrayView(); }
+		friend constexpr Bool operator>(const DynArray& lhs, const value_type rhs) noexcept { return lhs.toArrayView() > rhs; }
 		template<typename ArrayViewLike>
 			requires(IsArrayViewLike<ArrayViewLike, const value_type>)
 		friend constexpr Bool operator>(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
@@ -1032,16 +932,9 @@ namespace natl {
 		friend constexpr Bool operator>(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
 			return lhs.toArrayView() > rhs;
 		}
-		friend constexpr Bool operator>(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept {
-			return lhs.toArrayView() > rhs;
-		}
-
-		friend constexpr Bool operator>=(const DynArray& lhs, const DynArray& rhs) noexcept {
-			return lhs.toArrayView() >= rhs.toArrayView();
-		}
-		friend constexpr Bool operator>=(const DynArray& lhs, const value_type rhs) noexcept {
-			return lhs.toArrayView() >= rhs;
-		}
+		friend constexpr Bool operator>(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept { return lhs.toArrayView() > rhs; }
+		friend constexpr Bool operator>=(const DynArray& lhs, const DynArray& rhs) noexcept { return lhs.toArrayView() >= rhs.toArrayView(); }
+		friend constexpr Bool operator>=(const DynArray& lhs, const value_type rhs) noexcept { return lhs.toArrayView() >= rhs; }
 		template<typename ArrayViewLike>
 			requires(IsArrayViewLike<ArrayViewLike, const value_type>)
 		friend constexpr Bool operator>=(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
@@ -1052,16 +945,11 @@ namespace natl {
 		friend constexpr Bool operator>=(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
 			return lhs.toArrayView() >= rhs;
 		}
-		friend constexpr Bool operator>=(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept {
-			return lhs.toArrayView() >= rhs;
-		}
-
+		friend constexpr Bool operator>=(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept { return lhs.toArrayView() >= rhs; }
 		friend constexpr StrongOrdering operator<=>(const DynArray& lhs, const DynArray& rhs) noexcept {
 			return lhs.toArrayView() <=> rhs.toArrayView();
 		}
-		friend constexpr StrongOrdering operator<=>(const DynArray& lhs, const value_type rhs) noexcept {
-			return lhs.toArrayView() <=> rhs;
-		}
+		friend constexpr StrongOrdering operator<=>(const DynArray& lhs, const value_type rhs) noexcept { return lhs.toArrayView() <=> rhs; }
 		template<typename ArrayViewLike>
 			requires(IsArrayViewLike<ArrayViewLike, const value_type>)
 		friend constexpr StrongOrdering operator<=>(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
@@ -1072,63 +960,41 @@ namespace natl {
 		friend constexpr StrongOrdering operator<=>(const DynArray& lhs, const ArrayViewLike& rhs) noexcept {
 			return lhs.toArrayView() <=> rhs;
 		}
-		friend constexpr Bool operator<=>(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept {
-			return lhs.toArrayView() <=> rhs;
-		}
-
-		//operations 
+		friend constexpr Bool operator<=>(const DynArray& lhs, std::initializer_list<value_type> rhs) noexcept { return lhs.toArrayView() <=> rhs; }
+		//operations
 		constexpr DynArray& reverse() noexcept {
 			natl::reverse<iterator>(begin(), end());
 			return self();
 		}
-
 		//hash
-		constexpr size_type hash() const noexcept requires(IsHashableC<value_type>) {
+		constexpr size_type hash() const noexcept
+			requires(IsHashableC<value_type>)
+		{
 			size_type seed = size();
 			const value_type srcDataPtr = beginPtr();
 			const value_type srcDataPtrEnd = endPtr();
 			for (; srcDataPtr < srcDataPtrEnd; srcDataPtr++) {
-				seed ^= Hash<value_type>{}(*srcDataPtr) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+				seed ^= Hash<value_type> {}(*srcDataPtr) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
 			}
 			return seed;
 		}
-		constexpr static size_type staticHash(const DynArray& dynArray) noexcept requires(IsHashableC<value_type>) {
+		constexpr static size_type staticHash(const DynArray& dynArray) noexcept
+			requires(IsHashableC<value_type>)
+		{
 			return dynArray.hash();
 		}
 	};
-
-	template<typename DataType, typename Alloc>
-	struct IsTriviallyCompareableV<DynArray<DataType, Alloc>>
-		: FalseType {};
-
-	template<typename DataType, typename Alloc>
-	struct IsTriviallyRelocatableV<DynArray<DataType, Alloc>>
-		: TrueType {};
-	template<typename DataType, typename Alloc>
-	struct IsTriviallyConstructibleV<DynArray<DataType, Alloc>>
-		: TrueType {};
-	template<typename DataType, typename Alloc>
-	struct IsTriviallyDestructibleV<DynArray<DataType, Alloc>>
-		: FalseType {};
-
-	template<typename DataType, typename Alloc>
-	struct IsTriviallyConstRefConstructibleV<DynArray<DataType, Alloc>>
-		: FalseType {};
-	template<typename DataType, typename Alloc>
-	struct IsTriviallyMoveConstructibleV<DynArray<DataType, Alloc>>
-		: FalseType {};
-
-	template<typename DataType, typename Alloc>
-	struct IsTriviallyConstRefAssignableV<DynArray<DataType, Alloc>>
-		: FalseType {};
-	template<typename DataType, typename Alloc>
-	struct IsTriviallyMoveAssignableV<DynArray<DataType, Alloc>>
-		: FalseType {};
-
-
+	template<typename DataType, typename Alloc> struct IsTriviallyCompareableV<DynArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc> struct IsTriviallyRelocatableV<DynArray<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc> struct IsTriviallyConstructibleV<DynArray<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc> struct IsTriviallyDestructibleV<DynArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc> struct IsTriviallyConstRefConstructibleV<DynArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc> struct IsTriviallyMoveConstructibleV<DynArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc> struct IsTriviallyConstRefAssignableV<DynArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc> struct IsTriviallyMoveAssignableV<DynArray<DataType, Alloc>> : FalseType {};
 	template<typename Alloc>
 		requires(IsAllocatorC<Alloc>)
 	struct DynArrayUnboundTypeT {
 		template<typename DataType> using type = DynArray<DataType, Alloc>;
 	};
-}
+} //namespace natl

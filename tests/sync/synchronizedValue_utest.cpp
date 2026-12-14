@@ -6,13 +6,10 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/sync/synchronizedValue.h>
-
+#include <natl/util/test.h>
 struct ExampleTestSuite : public natl::TestSuite<ExampleTestSuite> {};
-
-template<typename test_suite_type = ExampleTestSuite>
-struct ExampleTestSuiteTests {
+template<typename test_suite_type = ExampleTestSuite> struct ExampleTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		natl::SynchronizedValue<natl::Bool> syncValue(false);
 		{
@@ -35,7 +32,6 @@ struct ExampleTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(tests);
 };
-
 NATL_REGISTER_STD_TESTS(ExampleTestSuite);
 
 NATL_TESTS_MAIN();

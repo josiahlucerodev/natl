@@ -1,21 +1,19 @@
-#pragma once 
+#pragma once
 
 //own
-#include "../util/hash.h"
-#include "../util/iterators.h"
+#include "../processing/format.h"
 #include "../util/allocator.h"
+#include "../util/compare.h"
 #include "../util/dataMovement.h"
 #include "../util/funcArgs.h"
-#include "../util/compare.h"
-#include "../processing/format.h"
+#include "../util/hash.h"
+#include "../util/iterators.h"
 #include "../util/option.h"
 #include "dynArray.h"
 #include "smallDynArray.h"
-
 //@export
 namespace natl {
-	template<typename IterType>
-	struct SetInsertResult {
+	template<typename IterType> struct SetInsertResult {
 	public:
 		using iterator = IterType;
 
@@ -26,20 +24,15 @@ namespace natl {
 	public:
 		//constructor
 		constexpr SetInsertResult() noexcept = default;
-		constexpr SetInsertResult(Bool successfulIn, iterator locationIn) noexcept
-			: successful(successfulIn), location(locationIn) {
-		};
-
-		//deconstructor 
+		constexpr SetInsertResult(Bool successfulIn, iterator locationIn) noexcept : successful(successfulIn), location(locationIn) {}
+		//deconstructor
 		constexpr ~SetInsertResult() noexcept = default;
-
 		//accessors
 		constexpr Bool insertFailed() const noexcept { return !successful; }
 		constexpr Bool insertSuccessful() const noexcept { return successful; }
 		explicit constexpr operator Bool() const noexcept { return successful; }
 		constexpr iterator iter() noexcept { return location; }
 	};
-
 	namespace impl {
 		template<typename unit_type, typename Alloc>
 			requires(IsAllocatorC<Alloc>)
@@ -61,30 +54,47 @@ namespace natl {
 			using iterator = BaseFlatHashSetIterator;
 
 			//friends
-			template<template<typename> typename, typename, typename, typename, typename>
-			friend struct BaseFlatHashMap;
+			template<template<typename> typename, typename, typename, typename, typename> friend struct BaseFlatHashMap;
+
 		private:
 			unit_type* dataPtr;
 			unit_type* beginPtr;
 			unit_type* endPtr;
+
 		public:
-			constexpr BaseFlatHashSetIterator() : dataPtr(nullptr), beginPtr(nullptr), endPtr(nullptr) {};
+			constexpr BaseFlatHashSetIterator() : dataPtr(nullptr), beginPtr(nullptr), endPtr(nullptr) {}
 			constexpr BaseFlatHashSetIterator(unit_type* dataPtrIn, unit_type* beginPtrIn, unit_type* endPtrIn) noexcept
-				: dataPtr(dataPtrIn), beginPtr(beginPtrIn), endPtr(endPtrIn) {
-			}
+				: dataPtr(dataPtrIn), beginPtr(beginPtrIn), endPtr(endPtrIn) {}
+
 		private:
 			constexpr iterator& self() noexcept { return *this; }
 			constexpr const iterator& self() const noexcept { return *this; }
-		public:
-			constexpr reference operator*() noexcept requires(IsNotConst<unit_type>) { return dataPtr->valueAsRef(); }
-			constexpr const_reference operator*() const noexcept { return dataPtr->valueAsRef(); }
-			constexpr pointer operator->() noexcept requires(IsNotConst<unit_type>) { return dataPtr->valueAsPtr(); }
-			constexpr const_pointer operator->() const noexcept { return dataPtr->valueAsPtr(); }
-			constexpr reference deref() noexcept requires(IsNotConst<unit_type>) { return dataPtr->valueAsRef(); }
-			constexpr const_reference deref() const noexcept { return dataPtr->valueAsRef(); }
-			constexpr unit_type& storage() noexcept requires(IsNotConst<unit_type>) { return *dataPtr; }
-			constexpr const unit_type& storage() const noexcept { return *dataPtr; }
 
+		public:
+			constexpr reference operator*() noexcept
+				requires(IsNotConst<unit_type>)
+			{
+				return dataPtr->valueAsRef();
+			}
+			constexpr const_reference operator*() const noexcept { return dataPtr->valueAsRef(); }
+			constexpr pointer operator->() noexcept
+				requires(IsNotConst<unit_type>)
+			{
+				return dataPtr->valueAsPtr();
+			}
+			constexpr const_pointer operator->() const noexcept { return dataPtr->valueAsPtr(); }
+			constexpr reference deref() noexcept
+				requires(IsNotConst<unit_type>)
+			{
+				return dataPtr->valueAsRef();
+			}
+			constexpr const_reference deref() const noexcept { return dataPtr->valueAsRef(); }
+			constexpr unit_type& storage() noexcept
+				requires(IsNotConst<unit_type>)
+			{
+				return *dataPtr;
+			}
+			constexpr const unit_type& storage() const noexcept { return *dataPtr; }
 			constexpr iterator& operator++() noexcept {
 				while (true) {
 					dataPtr++;
@@ -115,20 +125,16 @@ namespace natl {
 				--self();
 				return tempIt;
 			}
-			constexpr Bool operator== (const iterator rhs) const noexcept { return dataPtr == rhs.dataPtr; }
-			constexpr Bool operator!= (const iterator rhs) const noexcept { return dataPtr != rhs.dataPtr; }
+			constexpr Bool operator==(const iterator rhs) const noexcept { return dataPtr == rhs.dataPtr; }
+			constexpr Bool operator!=(const iterator rhs) const noexcept { return dataPtr != rhs.dataPtr; }
 			constexpr Bool operator<(const iterator rhs) const noexcept { return dataPtr < rhs.dataPtr; }
 			constexpr Bool operator>(const iterator rhs) const noexcept { return dataPtr > rhs.dataPtr; }
 			constexpr Bool operator<=(const iterator rhs) const noexcept { return dataPtr <= rhs.dataPtr; }
 			constexpr Bool operator>=(const iterator rhs) const noexcept { return dataPtr >= rhs.dataPtr; }
 		};
-
-		template<
-			template<typename> typename DynArrayType,
-			typename DataType,
-			typename Hash = Hash<DataType>,
-			typename Compare = CompareEqual<DataType>
-		> struct BaseFlatHashSet {
+		template<template<typename> typename DynArrayType, typename DataType, typename Hash = Hash<DataType>,
+			typename Compare = CompareEqual<DataType>>
+		struct BaseFlatHashSet {
 		public:
 			using key_type = DataType;
 
@@ -158,7 +164,8 @@ namespace natl {
 
 			using insert_result = SetInsertResult<iterator>;
 
-			static constexpr f64 loadFactor = 0.75;
+			constexpr static f64 loadFactor = 0.75;
+
 		private:
 			size_type setSize;
 			storage_array storageArray;
@@ -166,21 +173,14 @@ namespace natl {
 		public:
 			//constructor
 			constexpr BaseFlatHashSet() noexcept : setSize(0), storageArray() {}
-			constexpr BaseFlatHashSet(const BaseFlatHashSet& other) noexcept
-				: setSize(other.setSize), storageArray(other.storageArray) {
-			}
-			constexpr BaseFlatHashSet(BaseFlatHashSet&& other) noexcept
-				: setSize(other.setSize), storageArray(move(other.storageArray)) {
-			}
-			//deconstructor 
+			constexpr BaseFlatHashSet(const BaseFlatHashSet& other) noexcept : setSize(other.setSize), storageArray(other.storageArray) {}
+			constexpr BaseFlatHashSet(BaseFlatHashSet&& other) noexcept : setSize(other.setSize), storageArray(move(other.storageArray)) {}
+			//deconstructor
 			constexpr ~BaseFlatHashSet() noexcept {}
-
-			//util 
+			//util
 			constexpr BaseFlatHashSet& self() noexcept { return *this; }
 			constexpr const BaseFlatHashSet& self() const noexcept { return *this; }
-
-
-			//assignment 
+			//assignment
 			constexpr BaseFlatHashSet& operator=(const BaseFlatHashSet& other) noexcept {
 				setSize = other.setSize;
 				storageArray = other.storageArray;
@@ -191,7 +191,6 @@ namespace natl {
 				storageArray = natl::move(other.storageArray);
 				return self();
 			}
-
 			//capacity
 			constexpr size_type size() const noexcept { return setSize; }
 			constexpr size_type count() const noexcept { return setSize; }
@@ -199,8 +198,8 @@ namespace natl {
 			constexpr Bool isEmpty() const noexcept { return !Bool(size()); }
 			constexpr Bool isNotEmpty() const noexcept { return Bool(size()); }
 			explicit constexpr operator Bool() const noexcept { return isNotEmpty(); }
-
 			//iterators
+
 		private:
 			constexpr unit_type* beginPtr() noexcept { return storageArray.data(); }
 			constexpr const unit_type* beginPtr() const noexcept { return storageArray.data(); }
@@ -234,14 +233,10 @@ namespace natl {
 					return ++firstIter;
 				}
 			}
-			constexpr const_iterator cbegin() const noexcept {
-				return begin();
-			}
-
+			constexpr const_iterator cbegin() const noexcept { return begin(); }
 			constexpr iterator end() noexcept { return iterator(endPtr(), beginPtr(), endPtr()); }
 			constexpr const_iterator end() const noexcept { return const_iterator(endPtr(), beginPtr(), endPtr()); }
 			constexpr const_iterator cend() const noexcept { return const_iterator(endPtr(), beginPtr(), endPtr()); }
-
 			constexpr reverse_iterator rbegin() noexcept {
 				unit_type* dataPtr = endPtr();
 				reverse_iterator firstIter = reverse_iterator(dataPtr, beginPtr(), endPtr());
@@ -268,14 +263,10 @@ namespace natl {
 					return ++firstIter;
 				}
 			}
-			constexpr const_reverse_iterator crbegin() const noexcept {
-				return rbegin();
-			}
-
+			constexpr const_reverse_iterator crbegin() const noexcept { return rbegin(); }
 			constexpr reverse_iterator rend() noexcept { return reverse_iterator(beginPtr(), beginPtr(), endPtr()); }
 			constexpr const_reverse_iterator rend() const noexcept { return const_reverse_iterator(beginPtr(), beginPtr(), endPtr()); }
 			constexpr const_reverse_iterator crend() const noexcept { return const_reverse_iterator(beginPtr(), beginPtr(), endPtr()); }
-
 			//modifiers
 			constexpr void clear() noexcept {
 				storageArray.clear();
@@ -284,7 +275,6 @@ namespace natl {
 			constexpr void reserve(const size_type& newCapacity) noexcept {
 				resizeAndRehash(static_cast<size_type>(static_cast<f64>(newCapacity) / loadFactor));
 			}
-
 			constexpr insert_result insert(const value_type& value) noexcept {
 				resizeAndRehash();
 
@@ -302,8 +292,7 @@ namespace natl {
 				++setSize;
 
 				return insert_result(true, iterator(dataLocation, beginPtr(), endPtr()));
-			};
-
+			}
 			constexpr insert_result insert(value_type&& value) noexcept {
 				resizeAndRehash();
 
@@ -321,8 +310,7 @@ namespace natl {
 				++setSize;
 
 				return insert_result(true, iterator(dataLocation, beginPtr(), endPtr()));
-			};
-
+			}
 			constexpr iterator insertWithReplacement(const value_type& value) noexcept {
 				insert_result insertResult = insert(value);
 				if (insertResult.insertFailed()) {
@@ -330,7 +318,6 @@ namespace natl {
 				}
 				return insertResult.iter();
 			}
-
 			constexpr iterator insertWithReplacement(value_type&& value) noexcept {
 				insert_result insertResult = insert(forward<value_type>(value));
 				if (insertResult.insertFailed()) {
@@ -338,7 +325,6 @@ namespace natl {
 				}
 				return insertResult.iter();
 			}
-
 			constexpr Bool erase(const value_type& value) noexcept {
 				iterator location = findIter(value);
 				return erase(location);
@@ -361,10 +347,11 @@ namespace natl {
 					return false;
 				}
 			}
-
 			//lookups
 			constexpr iterator findIter(const value_type& value) noexcept {
-				if (size() == 0) { return end(); }
+				if (size() == 0) {
+					return end();
+				}
 				size_type index = Hash::hash(value) % capacity();
 				size_type originalIndex = index;
 
@@ -380,9 +367,10 @@ namespace natl {
 				}
 				return end();
 			}
-
 			constexpr const_iterator findIter(const value_type& value) const noexcept {
-				if (size() == 0) { return end(); }
+				if (size() == 0) {
+					return end();
+				}
 				size_type index = Hash::hash(value) % capacity();
 				size_type originalIndex = index;
 
@@ -398,9 +386,10 @@ namespace natl {
 				}
 				return end();
 			}
-
 			constexpr option_value_type find(const value_type& value) noexcept {
-				if (size() == 0) { return option_value_type(natl::OptionEmpty()); }
+				if (size() == 0) {
+					return option_value_type(natl::OptionEmpty());
+				}
 				size_type index = Hash::hash(value) % capacity();
 				size_type originalIndex = index;
 
@@ -416,9 +405,10 @@ namespace natl {
 				}
 				return option_value_type(natl::OptionEmpty());
 			}
-
 			constexpr const_option_value_type find(const value_type& value) const noexcept {
-				if (size() == 0) { return const_option_value_type(natl::OptionEmpty()); }
+				if (size() == 0) {
+					return const_option_value_type(natl::OptionEmpty());
+				}
 				size_type index = Hash::hash(value) % capacity();
 				size_type originalIndex = index;
 
@@ -434,18 +424,11 @@ namespace natl {
 				}
 				return const_option_value_type();
 			}
-
-			constexpr Bool contains(const value_type& value) const noexcept {
-				return find(value).hasValue();
-			}
-
+			constexpr Bool contains(const value_type& value) const noexcept { return find(value).hasValue(); }
 			//restricted
-			constexpr storage_array& restrictedGetStorageArray() noexcept {
-				return storageArray;
-			}
-			constexpr const storage_array& restrictedGetStorageArray() const noexcept {
-				return storageArray;
-			}
+			constexpr storage_array& restrictedGetStorageArray() noexcept { return storageArray; }
+			constexpr const storage_array& restrictedGetStorageArray() const noexcept { return storageArray; }
+
 		private:
 			constexpr void resizeAndRehash() noexcept {
 				if (size() >= static_cast<size_type>(static_cast<f64>(capacity()) * loadFactor)) {
@@ -458,7 +441,9 @@ namespace natl {
 				}
 			}
 			constexpr void resizeAndRehash(const size_type newCapacity) noexcept {
-				if (newCapacity <= capacity()) { return; }
+				if (newCapacity <= capacity()) {
+					return;
+				}
 
 				storage_array newTable(newCapacity);
 				for (auto& entry : storageArray) {
@@ -473,46 +458,30 @@ namespace natl {
 				storageArray = natl::move(newTable);
 			}
 		};
-	}
-
-	template<typename DataType,
-		typename Hash = Hash<DataType>,
-		typename Compare = CompareEqual<DataType>,
-		typename Alloc = DefaultAllocator>
+	} //namespace impl
+	template<typename DataType, typename Hash = Hash<DataType>, typename Compare = CompareEqual<DataType>, typename Alloc = DefaultAllocator>
 	using FlatHashSet = impl::BaseFlatHashSet<DynArrayUnboundTypeT<Alloc>::template type, DataType, Hash, Compare>;
 
-	template<typename DataType,
-		typename Alloc = DefaultAllocator,
-		typename Hash = Hash<DataType>,
-		typename Compare = CompareEqual<DataType>>
+	template<typename DataType, typename Alloc = DefaultAllocator, typename Hash = Hash<DataType>, typename Compare = CompareEqual<DataType>>
 	using FlatHashSetAlloc = impl::BaseFlatHashSet<DynArrayUnboundTypeT<Alloc>::template type, DataType, Hash, Compare>;
 
-	template<typename DataType, Size bufferSize,
-		typename Hash = Hash<DataType>,
-		typename Compare = CompareEqual<DataType>,
+	template<typename DataType, Size bufferSize, typename Hash = Hash<DataType>, typename Compare = CompareEqual<DataType>,
 		typename Alloc = DefaultAllocator>
 	using SmallFlatHashSet = impl::BaseFlatHashSet<SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, DataType, Hash, Compare>;
 
-	template<typename DataType, Size bufferSize,
-		typename Alloc = DefaultAllocator,
-		typename Hash = Hash<DataType>,
+	template<typename DataType, Size bufferSize, typename Alloc = DefaultAllocator, typename Hash = Hash<DataType>,
 		typename Compare = CompareEqual<DataType>>
 	using SmallFlatHashSetAlloc = impl::BaseFlatHashSet<SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, DataType, Hash, Compare>;
-
 	namespace impl {
-		template<typename SetType, typename ValueFormatter>
-		struct SetBaseFormatImpl {
-			template<typename Type>
-			constexpr static auto getValue(const Type& value) noexcept {
+		template<typename SetType, typename ValueFormatter> struct SetBaseFormatImpl {
+			template<typename Type> constexpr static auto getValue(const Type& value) noexcept {
 				if constexpr (requires(const Type& value) { value.value(); }) {
 					return value.value();
 				} else {
 					return value;
 				}
 			}
-
-			template<typename OutputIter>
-			constexpr static OutputIter format(OutputIter outputIter, const SetType& set) noexcept {
+			template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const SetType& set) noexcept {
 				Size index = 0;
 				const Size setSize = set.size();
 
@@ -529,19 +498,18 @@ namespace natl {
 				outputIter = '}';
 				return outputIter;
 			}
-
 			template<typename OutputIter, typename... ValueFormatArgsTypes>
-			constexpr static OutputIter format(OutputIter outputIter, const SetType& set,
-				impl::FormatValueArg<ValueFormatArgsTypes...>&& formatValueArgs) noexcept {
+			constexpr static OutputIter format(
+				OutputIter outputIter, const SetType& set, impl::FormatValueArg<ValueFormatArgsTypes...>&& formatValueArgs) noexcept {
 				Size index = 0;
 				const Size setSize = set.size();
 
 				outputIter = '{';
 				for (typename SetType::const_reference entry : set) {
-					[&]<Size... Indices> (IndexSequence<Indices...>) {
-						outputIter = ValueFormatter::format(outputIter, getValue(entry),
-							natl::forward<ValueFormatArgsTypes>(formatValueArgs.argStorage.template get<Indices>())...);
-					}(MakeIndexSequence<sizeof...(ValueFormatArgsTypes)>{});
+					[&]<Size... Indices>(IndexSequence<Indices...>) {
+						outputIter = ValueFormatter::format(
+							outputIter, getValue(entry), natl::forward<ValueFormatArgsTypes>(formatValueArgs.argStorage.template get<Indices>())...);
+					}(MakeIndexSequence<sizeof...(ValueFormatArgsTypes)> {});
 
 					if (index != setSize - 1) {
 						outputIter = ',';
@@ -554,29 +522,20 @@ namespace natl {
 				return outputIter;
 			}
 		};
-	}
-
-	template<
-		template<typename> typename DynArrayType,
-		typename DataType, typename Hash, typename Compare,
-		typename CharType
-	> struct Formatter<impl::BaseFlatHashSet<DynArrayType, DataType, Hash, Compare>, CharType>
-		: impl::SetBaseFormatImpl<
-			impl::BaseFlatHashSet<DynArrayType, DataType, Hash, Compare>,
-			MakeFormatter<DataType, DataType>> {
+	} //namespace impl
+	template<template<typename> typename DynArrayType, typename DataType, typename Hash, typename Compare, typename CharType>
+	struct Formatter<impl::BaseFlatHashSet<DynArrayType, DataType, Hash, Compare>, CharType>
+		: impl::SetBaseFormatImpl<impl::BaseFlatHashSet<DynArrayType, DataType, Hash, Compare>, MakeFormatter<DataType, DataType>> {
 		using hash_set_type = impl::BaseFlatHashSet<DynArrayType, DataType, Hash, Compare>;
-
-		template<typename... TemplateFlags>
-		struct WithTemplateFlagsImplT {
+		template<typename... TemplateFlags> struct WithTemplateFlagsImplT {
 			using template_flags = TypePack<TemplateFlags...>;
 			using unreduced_value_template_flags = TypePackFilter<IsValueFormatTemplateFlagV, template_flags>;
 			using value_template_flags = TypePackTransform<ReduceToTemplateFlagsT, unreduced_value_template_flags>;
 			using value_formatter = InstantiateFormatterWithTemplateFlagsTypePack<Decay<DataType>, CharType, value_template_flags>;
 			using type = impl::SetBaseFormatImpl<hash_set_type, value_formatter>;
 		};
-
 		template<typename... TemplateFlags>
 			requires(IsValueFormatTemplateFlagC<TemplateFlags> && ...)
 		struct WithTemplateFlags : WithTemplateFlagsImplT<TemplateFlags...>::type {};
 	};
-}
+} //namespace natl

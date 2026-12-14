@@ -2,109 +2,265 @@
 
 //@begin_non_modules
 //natl
-#include <natl/util/testMacros.h>
 #include <natl/util/preprocessor.h>
+#include <natl/util/testMacros.h>
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/util/reflection.h>
-
+#include <natl/util/test.h>
 struct StructMembers1 {
 	natl::String m1;
 };
 struct StructMembers2 {
-	natl::String m1; natl::i8 m2;
+	natl::String m1;
+	natl::i8 m2;
 };
 struct StructMembers3 {
-	natl::String m1; natl::i8 m2; natl::i16 m3;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
 };
 struct StructMembers4 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
 };
 struct StructMembers5 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
 };
 struct StructMembers6 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
 	natl::String256 m6;
 };
 struct StructMembers7 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
 };
 struct StructMembers8 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
 };
 struct StructMembers9 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
 };
 struct StructMembers10 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
 };
 struct StructMembers11 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
 	natl::String m11;
 };
 struct StructMembers12 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
 };
 struct StructMembers13 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12; natl::i16 m13;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
+	natl::i16 m13;
 };
 struct StructMembers14 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12; natl::i16 m13; natl::i32 m14;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
+	natl::i16 m13;
+	natl::i32 m14;
 };
 struct StructMembers15 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12; natl::i16 m13; natl::i32 m14; natl::i64 m15;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
+	natl::i16 m13;
+	natl::i32 m14;
+	natl::i64 m15;
 };
 struct StructMembers16 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12; natl::i16 m13; natl::i32 m14; natl::i64 m15;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
+	natl::i16 m13;
+	natl::i32 m14;
+	natl::i64 m15;
 	natl::String256 m16;
 };
 struct StructMembers17 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12; natl::i16 m13; natl::i32 m14; natl::i64 m15;
-	natl::String256 m16; natl::ui8 m17;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
+	natl::i16 m13;
+	natl::i32 m14;
+	natl::i64 m15;
+	natl::String256 m16;
+	natl::ui8 m17;
 };
 struct StructMembers18 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12; natl::i16 m13; natl::i32 m14; natl::i64 m15;
-	natl::String256 m16; natl::ui8 m17; natl::ui16 m18;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
+	natl::i16 m13;
+	natl::i32 m14;
+	natl::i64 m15;
+	natl::String256 m16;
+	natl::ui8 m17;
+	natl::ui16 m18;
 };
 struct StructMembers19 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12; natl::i16 m13; natl::i32 m14; natl::i64 m15;
-	natl::String256 m16; natl::ui8 m17; natl::ui16 m18; natl::ui32 m19;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
+	natl::i16 m13;
+	natl::i32 m14;
+	natl::i64 m15;
+	natl::String256 m16;
+	natl::ui8 m17;
+	natl::ui16 m18;
+	natl::ui32 m19;
 };
 struct StructMembers20 {
-	natl::String m1; natl::i8 m2; natl::i16 m3; natl::i32 m4; natl::i64 m5;
-	natl::String256 m6; natl::ui8 m7; natl::ui16 m8; natl::ui32 m9; natl::ui64 m10;
-	natl::String m11; natl::i8 m12; natl::i16 m13; natl::i32 m14; natl::i64 m15;
-	natl::String256 m16; natl::ui8 m17; natl::ui16 m18; natl::ui32 m19; natl::ui64 m20;
+	natl::String m1;
+	natl::i8 m2;
+	natl::i16 m3;
+	natl::i32 m4;
+	natl::i64 m5;
+	natl::String256 m6;
+	natl::ui8 m7;
+	natl::ui16 m8;
+	natl::ui32 m9;
+	natl::ui64 m10;
+	natl::String m11;
+	natl::i8 m12;
+	natl::i16 m13;
+	natl::i32 m14;
+	natl::i64 m15;
+	natl::String256 m16;
+	natl::ui8 m17;
+	natl::ui16 m18;
+	natl::ui32 m19;
+	natl::ui64 m20;
 };
-
 struct ReflectionTestSuite : public natl::TestSuite<ReflectionTestSuite> {};
-
-template<typename test_suite_type = ReflectionTestSuite>
-struct ReflectionTestSuiteTests {
+template<typename test_suite_type = ReflectionTestSuite> struct ReflectionTestSuiteTests {
 	constexpr static void structMemberCountTest(test_suite_type& ts) noexcept {
 		ts.assertEqual(natl::Size(1), natl::StructMemberCount<StructMembers1>);
 		ts.assertEqual(natl::Size(2), natl::StructMemberCount<StructMembers2>);
@@ -129,8 +285,8 @@ struct ReflectionTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(structMemberCountTest);
 
-	//SMT = struct member type 
-#define NATL_TEST_SMT_1(StructName) ts.assertEqual(natl::getNameOfType<natl::String>(), natl::getNameOfType<natl::StructMemberType<0, StructName>>()); 
+	//SMT = struct member type
+#define NATL_TEST_SMT_1(StructName) ts.assertEqual(natl::getNameOfType<natl::String>(), natl::getNameOfType<natl::StructMemberType<0, StructName>>());
 #define NATL_TEST_SMT_2(StructName) ts.assertEqual(natl::getNameOfType<natl::i8>(), natl::getNameOfType<natl::StructMemberType<1, StructName>>()); NATL_TEST_SMT_1(StructName)
 #define NATL_TEST_SMT_3(StructName) ts.assertEqual(natl::getNameOfType<natl::i16>(), natl::getNameOfType<natl::StructMemberType<2, StructName>>()); NATL_TEST_SMT_2(StructName)
 #define NATL_TEST_SMT_4(StructName) ts.assertEqual(natl::getNameOfType<natl::i32>(), natl::getNameOfType<natl::StructMemberType<3, StructName>>()); NATL_TEST_SMT_3(StructName)
@@ -150,7 +306,6 @@ struct ReflectionTestSuiteTests {
 #define NATL_TEST_SMT_18(StructName) ts.assertEqual(natl::getNameOfType<natl::ui16>(), natl::getNameOfType<natl::StructMemberType<17, StructName>>()); NATL_TEST_SMT_17(StructName)
 #define NATL_TEST_SMT_19(StructName) ts.assertEqual(natl::getNameOfType<natl::ui32>(), natl::getNameOfType<natl::StructMemberType<18, StructName>>()); NATL_TEST_SMT_18(StructName)
 #define NATL_TEST_SMT_20(StructName) ts.assertEqual(natl::getNameOfType<natl::ui64>(), natl::getNameOfType<natl::StructMemberType<19, StructName>>()); NATL_TEST_SMT_19(StructName)
-
 	constexpr static void structMemberTypeTest(test_suite_type& ts) noexcept {
 		NATL_TEST_SMT_1(StructMembers1);
 		NATL_TEST_SMT_2(StructMembers2);
@@ -176,7 +331,7 @@ struct ReflectionTestSuiteTests {
 	NATL_REGISTER_TEST_CONSTEXPR(structMemberTypeTest);
 
 	//SMN = struct member name
-#define NATL_TEST_SMN_1(StructName) ts.assertEqual("m1", natl::getStructMemberName<StructName, 0>()); 
+#define NATL_TEST_SMN_1(StructName) ts.assertEqual("m1", natl::getStructMemberName<StructName, 0>());
 #define NATL_TEST_SMN_2(StructName) ts.assertEqual("m2", natl::getStructMemberName<StructName, 1>()); NATL_TEST_SMN_1(StructName)
 #define NATL_TEST_SMN_3(StructName) ts.assertEqual("m3", natl::getStructMemberName<StructName, 2>()); NATL_TEST_SMN_2(StructName)
 #define NATL_TEST_SMN_4(StructName) ts.assertEqual("m4", natl::getStructMemberName<StructName, 3>()); NATL_TEST_SMN_3(StructName)
@@ -196,7 +351,6 @@ struct ReflectionTestSuiteTests {
 #define NATL_TEST_SMN_18(StructName) ts.assertEqual("m18", natl::getStructMemberName<StructName, 17>()); NATL_TEST_SMN_17(StructName)
 #define NATL_TEST_SMN_19(StructName) ts.assertEqual("m19", natl::getStructMemberName<StructName, 18>()); NATL_TEST_SMN_18(StructName)
 #define NATL_TEST_SMN_20(StructName) ts.assertEqual("m20", natl::getStructMemberName<StructName, 19>()); NATL_TEST_SMN_19(StructName)
-
 	constexpr static void structMemberNameTest(test_suite_type& ts) noexcept {
 		NATL_TEST_SMN_1(StructMembers1);
 		NATL_TEST_SMN_2(StructMembers2);
@@ -221,7 +375,6 @@ struct ReflectionTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(structMemberNameTest);
 };
-
 NATL_REGISTER_STD_TESTS(ReflectionTestSuite);
 
 NATL_TESTS_MAIN();

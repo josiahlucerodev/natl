@@ -6,16 +6,12 @@
 //@end_non_modules
 
 //natl
+#include <natl/system/timer.h>
 #include <natl/util/bits.h>
 #include <natl/util/test.h>
-#include <natl/system/timer.h>
-
 struct BitsTestSuite : public natl::TestSuite<BitsTestSuite> {};
-
-template<typename test_suite_type = BitsTestSuite>
-struct BitsTestSuiteTests {
-	template<typename NumericType>
-	constexpr static void numericPopcountTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
+template<typename test_suite_type = BitsTestSuite> struct BitsTestSuiteTests {
+	template<typename NumericType> constexpr static void numericPopcountTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
 		ts.trace(numericName, " popcount");
 		ts.assertEqual(NumericType(0), NumericType(natl::popcount(NumericType(0))));
 
@@ -45,9 +41,7 @@ struct BitsTestSuiteTests {
 		numericPopcountTests<natl::f64>(ts, "f64");
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(popcountTests);
-
-	template<typename NumericType>
-	constexpr static void numericBitscanForwardTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
+	template<typename NumericType> constexpr static void numericBitscanForwardTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
 		ts.trace(numericName, " bitscan forward");
 		ts.assertFalse(natl::bitscanForwardResult(NumericType(0)).result);
 
@@ -58,7 +52,8 @@ struct BitsTestSuiteTests {
 
 		if constexpr (natl::IsBuiltInIntegerC<NumericType>) {
 			using uint_type = natl::UIntOfByteSize<natl::TypeByteSize<NumericType>>;
-			constexpr NumericType addMask = natl::bitCast<NumericType, uint_type>(uint_type(1) << (uint_type(natl::TypeBitSize<NumericType>) - uint_type(1)));
+			constexpr NumericType addMask =
+				natl::bitCast<NumericType, uint_type>(uint_type(1) << (uint_type(natl::TypeBitSize<NumericType>) - uint_type(1)));
 			ts.assertEqual(NumericType(0), natl::bitscanForwardResult<NumericType>(NumericType(1) | addMask).index);
 			ts.assertEqual(NumericType(1), natl::bitscanForwardResult<NumericType>(NumericType(2) | addMask).index);
 			ts.assertEqual(NumericType(2), natl::bitscanForwardResult<NumericType>(NumericType(4) | addMask).index);
@@ -68,7 +63,6 @@ struct BitsTestSuiteTests {
 			ts.assertEqual(NumericType(6), natl::bitscanForwardResult<NumericType>(NumericType(64) | addMask).index);
 		}
 	}
-
 	constexpr static void bitscanForwardTests(test_suite_type& ts) noexcept {
 		numericBitscanForwardTests<natl::i8>(ts, "i8");
 		numericBitscanForwardTests<natl::i16>(ts, "i16");
@@ -82,14 +76,14 @@ struct BitsTestSuiteTests {
 		numericBitscanForwardTests<natl::f64>(ts, "f64");
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(bitscanForwardTests);
-
 	template<typename NumericType>
 	constexpr static void numericBitscanBackwardTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
 		ts.trace(numericName, " bitscan forward");
 		ts.assertFalse(natl::bitscanBackwardResult(NumericType(0)).result);
 
 		if constexpr (natl::IsBuiltInUnsignedIntegerC<NumericType>) {
-			ts.assertEqual(NumericType(natl::TypeBitSize<NumericType> -1), natl::bitscanBackwardResult<NumericType>(natl::Limits<NumericType>::max()).index);
+			ts.assertEqual(
+				NumericType(natl::TypeBitSize<NumericType> - 1), natl::bitscanBackwardResult<NumericType>(natl::Limits<NumericType>::max()).index);
 			ts.assertEqual(NumericType(1), natl::bitscanBackwardResult<NumericType>(NumericType(3)).index);
 		}
 
@@ -104,7 +98,6 @@ struct BitsTestSuiteTests {
 			ts.assertEqual(NumericType(6), natl::bitscanBackwardResult<NumericType>(NumericType(64) | addMask).index);
 		}
 	}
-
 	constexpr static void bitscanBackwardTests(test_suite_type& ts) noexcept {
 		numericBitscanBackwardTests<natl::i8>(ts, "natl::i8");
 		numericBitscanBackwardTests<natl::i16>(ts, "natl::i16");
@@ -119,7 +112,6 @@ struct BitsTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(bitscanBackwardTests);
 };
-
 NATL_REGISTER_STD_TESTS(BitsTestSuite);
 
 NATL_TESTS_MAIN();

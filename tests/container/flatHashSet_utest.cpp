@@ -7,16 +7,15 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/container/persistentHashSet.h>
+#include <natl/util/test.h>
 
 //own
 #include "hashSetTests.h"
-
 struct FlatHashSetTestSuite : public impl::BaseHashSetTestSuite<natl::FlatHashSet<natl::Size>, natl::FlatHashSet<natl::String>> {};
 NATL_REGISTER_TESTS(FlatHashSetTestSuite, impl::BaseHashSetTestSuiteTests);
-
-struct SmallFlatHashSetTestSuite : public impl::BaseHashSetTestSuite<natl::SmallFlatHashSet<natl::Size, 10>, natl::SmallFlatHashSet<natl::String, 10>> {};
+struct SmallFlatHashSetTestSuite
+	: public impl::BaseHashSetTestSuite<natl::SmallFlatHashSet<natl::Size, 10>, natl::SmallFlatHashSet<natl::String, 10>> {};
 NATL_REGISTER_TESTS(SmallFlatHashSetTestSuite, impl::BaseHashSetTestSuiteTests);
 
 NATL_TESTS_MAIN();

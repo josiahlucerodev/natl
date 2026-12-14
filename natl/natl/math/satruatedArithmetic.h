@@ -1,5 +1,4 @@
-#pragma once 
-
+#pragma once
 
 //@begin_non_modules
 //own
@@ -13,12 +12,11 @@
 //@end_non_modules
 
 //own
-#include "../util/utility.h"
 #include "../util/basicTypes.h"
-#include "../util/typeTraits.h"
 #include "../util/limits.h"
-
-//@export 
+#include "../util/typeTraits.h"
+#include "../util/utility.h"
+//@export
 namespace natl::math {
 	//add sat
 	template<typename IntegerType>
@@ -40,7 +38,6 @@ namespace natl::math {
 			return isAddOverflowMax<IntegerType>();
 		}
 	}
-
 	namespace impl {
 		NATL_FORCE_INLINE constexpr Bool addOverflowImplS(const i8 lhs, const i8 rhs, i8& out) noexcept {
 			if (isAddOverflowMax<i8>(lhs, rhs) || isAddOverflowMin<i8>(lhs, rhs)) {
@@ -156,11 +153,10 @@ namespace natl::math {
 		NATL_FORCE_INLINE Bool addOverflowImplD(const ui64 lhs, const ui64 rhs, ui64& out) noexcept {
 			return addOverflowImplS(lhs, rhs, out);
 		}
-#else 
+#else
 		static_assert(false, "natl: no implemenation of dependent add overflow");
 #endif
-	}
-
+	} //namespace impl
 	NATL_FORCE_INLINE constexpr Bool addOverflow(const i8 lhs, const i8 rhs, i8& out) noexcept {
 		if (isConstantEvaluated()) {
 			return impl::addOverflowImplS(lhs, rhs, out);
@@ -217,8 +213,6 @@ namespace natl::math {
 			return impl::addOverflowImplD(lhs, rhs, out);
 		}
 	}
-
-
 	template<typename IntegerType>
 		requires(IsBuiltInIntegerC<IntegerType>)
 	NATL_FORCE_INLINE constexpr IntegerType addsat(const IntegerType lhs, const IntegerType rhs) noexcept {
@@ -234,7 +228,6 @@ namespace natl::math {
 			return Limits<IntegerType>::max();
 		}
 	}
-
 	//sub sat
 	template<typename SignedIntegerType>
 		requires(IsBuiltInSignedIntegerC<SignedIntegerType>)
@@ -255,7 +248,6 @@ namespace natl::math {
 			return isSubOverflowMin<IntegerType>();
 		}
 	}
-
 	namespace impl {
 		NATL_FORCE_INLINE constexpr Bool subOverflowImplS(const i8 lhs, const i8 rhs, i8& out) noexcept {
 			if (isSubOverflowMax<i8>(lhs, rhs) || isSubOverflowMin<i8>(lhs, rhs)) {
@@ -321,7 +313,6 @@ namespace natl::math {
 				return false;
 			}
 		}
-
 #if defined(NATL_COMPILER_GCC) && defined(NATL_ARCHITECTURE_X86_64) || defined(NATL_COMPILER_EMSCRIPTEN)
 		NATL_FORCE_INLINE Bool subOverflowImplD(const i8 lhs, const i8 rhs, i8& out) noexcept {
 			return __builtin_sub_overflow(lhs, rhs, &out);
@@ -335,7 +326,6 @@ namespace natl::math {
 		NATL_FORCE_INLINE Bool subOverflowImplD(const i64 lhs, const i64 rhs, i64& out) noexcept {
 			return __builtin_sub_overflow(lhs, rhs, &out);
 		}
-
 		NATL_FORCE_INLINE Bool subOverflowImplD(const ui8 lhs, const ui8 rhs, ui8& out) noexcept {
 			return __builtin_sub_overflow(lhs, rhs, &out);
 		}
@@ -361,7 +351,6 @@ namespace natl::math {
 		NATL_FORCE_INLINE Bool subOverflowImplD(const i64 lhs, const i64 rhs, i64& out) noexcept {
 			return _sub_overflow_i64(0, lhs, rhs, &out);
 		}
-
 		NATL_FORCE_INLINE Bool subOverflowImplD(const ui8 lhs, const ui8 rhs, ui8& out) noexcept {
 			return subOverflowImplS(lhs, rhs, out);
 		}
@@ -374,11 +363,10 @@ namespace natl::math {
 		NATL_FORCE_INLINE Bool subOverflowImplD(const ui64 lhs, const ui64 rhs, ui64& out) noexcept {
 			return subOverflowImplS(lhs, rhs, out);
 		}
-#else 
+#else
 		static_assert(false, "natl: no implemenation of dependent sub overflow");
 #endif
-	}
-
+	} //namespace impl
 	NATL_FORCE_INLINE constexpr Bool subOverflow(const i8 lhs, const i8 rhs, i8& out) noexcept {
 		if (isConstantEvaluated()) {
 			return impl::subOverflowImplS(lhs, rhs, out);
@@ -435,7 +423,6 @@ namespace natl::math {
 			return impl::subOverflowImplD(lhs, rhs, out);
 		}
 	}
-
 	template<typename IntegerType>
 		requires(IsBuiltInIntegerC<IntegerType>)
 	NATL_FORCE_INLINE constexpr IntegerType subsat(const IntegerType lhs, const IntegerType rhs) noexcept {
@@ -451,7 +438,6 @@ namespace natl::math {
 			return Limits<IntegerType>::max();
 		}
 	}
-
 	//mul sat
 	template<typename IntegerType>
 		requires(IsBuiltInIntegerC<IntegerType>)
@@ -472,7 +458,6 @@ namespace natl::math {
 			return isMulOverflowMax<IntegerType>();
 		}
 	}
-
 	namespace impl {
 		NATL_FORCE_INLINE constexpr Bool mulOverflowImplS(const i8 lhs, const i8 rhs, i8& out) noexcept {
 			if (isMulOverflowMax<i8>(lhs, rhs) || isMulOverflowMin<i8>(lhs, rhs)) {
@@ -551,7 +536,6 @@ namespace natl::math {
 		NATL_FORCE_INLINE Bool mulOverflowImplD(const i64 lhs, const i64 rhs, i64& out) noexcept {
 			return __builtin_mul_overflow(lhs, rhs, &out);
 		}
-
 		NATL_FORCE_INLINE Bool mulOverflowImplD(const ui8 lhs, const ui8 rhs, ui8& out) noexcept {
 			return __builtin_mul_overflow(lhs, rhs, &out);
 		}
@@ -602,8 +586,7 @@ namespace natl::math {
 			return _mul_full_overflow_u64(lhs, rhs, &out, &unused);
 		}
 #endif // NATL_COMPILER_MSVC
-	}
-
+	} //namespace impl
 	NATL_FORCE_INLINE constexpr Bool mulOverflow(const i8 lhs, const i8 rhs, i8& out) noexcept {
 		if (isConstantEvaluated()) {
 			return impl::mulOverflowImplS(lhs, rhs, out);
@@ -660,7 +643,6 @@ namespace natl::math {
 			return impl::mulOverflowImplD(lhs, rhs, out);
 		}
 	}
-
 	template<typename IntegerType>
 		requires(IsBuiltInIntegerC<IntegerType>)
 	NATL_FORCE_INLINE constexpr IntegerType mulsat(const IntegerType lhs, const IntegerType rhs) noexcept {
@@ -676,8 +658,7 @@ namespace natl::math {
 			return Limits<IntegerType>::max();
 		}
 	}
-
-	//div sat 
+	//div sat
 	template<typename IntegerType>
 		requires(IsBuiltInIntegerC<IntegerType>)
 	NATL_FORCE_INLINE constexpr IntegerType divsat(const IntegerType lhs, const IntegerType rhs) noexcept {
@@ -688,4 +669,4 @@ namespace natl::math {
 		}
 		return lhs / rhs;
 	}
-}
+} //namespace natl::math

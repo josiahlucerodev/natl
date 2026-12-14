@@ -8,17 +8,16 @@
 //@export
 namespace natl {
 	using GenericInt = int;
-	
-#if defined(NATL_COMPILER_EMSCRIPTEN) 
+
+#if defined(NATL_COMPILER_EMSCRIPTEN)
 	using Bool = bool;
 
 	using i8 = signed char;
 	using i16 = signed short;
 
-
 	using i32 = signed int;
 	using i64 = signed long long int;
-;
+	;
 
 	using ui8 = unsigned char;
 	using ui16 = unsigned short;
@@ -69,25 +68,30 @@ namespace natl {
 	using StdSize = unsigned __int64;
 #else
 	static_assert("natl: basic types not implemented");
-#endif 
+#endif
 
-
-	template<Size>
-	struct IntPtrSizedT;
-	template<> struct IntPtrSizedT<4> { using type = ui32; };
-	template<> struct IntPtrSizedT<8> { using type = ui64; };
+	template<Size> struct IntPtrSizedT;
+	template<> struct IntPtrSizedT<4> {
+		using type = ui32;
+	};
+	template<> struct IntPtrSizedT<8> {
+		using type = ui64;
+	};
 	using IntPtrSized = IntPtrSizedT<sizeof(void*)>::type;
 
-	template<Size>
-	struct UIntPtrSizedT;
-	template<> struct UIntPtrSizedT<4> { using type = ui32; };
-	template<> struct UIntPtrSizedT<8> { using type = ui64; };
+	template<Size> struct UIntPtrSizedT;
+	template<> struct UIntPtrSizedT<4> {
+		using type = ui32;
+	};
+	template<> struct UIntPtrSizedT<8> {
+		using type = ui64;
+	};
 	using UIntPtrSized = UIntPtrSizedT<sizeof(void*)>::type;
-
 	namespace impl {
-		template<typename DataType> DataType ptrDiffDeclval() noexcept { return DataType(); }
-	}
-
+		template<typename DataType> DataType ptrDiffDeclval() noexcept {
+			return DataType();
+		}
+	} //namespace impl
 	using PtrDiff = decltype(impl::ptrDiffDeclval<char*>() - impl::ptrDiffDeclval<char*>());
 
 	using SChar = signed char;
@@ -98,54 +102,55 @@ namespace natl {
 	using Utf32 = char32_t;
 
 	using NullptrType = decltype(nullptr);
-
-	template<typename DataType, typename TypeToAlignTo>
-	struct alignas(TypeToAlignTo) AlignToType {
+	template<typename DataType, typename TypeToAlignTo> struct alignas(TypeToAlignTo) AlignToType {
 	private:
 		DataType internalValue;
+
 	public:
 		constexpr AlignToType() noexcept = default;
 		constexpr AlignToType(const DataType& value) noexcept : internalValue(value) {}
 		constexpr ~AlignToType() noexcept = default;
-		constexpr operator DataType& () noexcept { return internalValue; }
-		constexpr operator const DataType& () const noexcept { return internalValue; }
+		constexpr operator DataType&() noexcept { return internalValue; }
+		constexpr operator const DataType&() const noexcept { return internalValue; }
 		constexpr DataType* operator->() noexcept { return &internalValue; }
-		constexpr DataType& operator=(const DataType& value) noexcept { internalValue = value; return internalValue; }
+		constexpr DataType& operator=(const DataType& value) noexcept {
+			internalValue = value;
+			return internalValue;
+		}
 		constexpr DataType& value() noexcept { return internalValue; }
 		constexpr const DataType& value() const noexcept { return internalValue; }
 	};
-
-	template<typename DataType, Size Alignment>
-	struct alignas(Alignment) AlignedType {
+	template<typename DataType, Size Alignment> struct alignas(Alignment) AlignedType {
 	public:
 		using value_type = DataType;
+
 	private:
 		DataType internalValue;
+
 	public:
 		constexpr AlignedType() noexcept = default;
 		constexpr AlignedType(const DataType& value) noexcept : internalValue(value) {}
 		constexpr ~AlignedType() noexcept = default;
-		constexpr operator DataType& () noexcept { return internalValue; }
-		constexpr operator const DataType& () const noexcept { return internalValue; }
+		constexpr operator DataType&() noexcept { return internalValue; }
+		constexpr operator const DataType&() const noexcept { return internalValue; }
 		constexpr DataType* operator->() noexcept { return &internalValue; }
-		constexpr DataType& operator=(const DataType& value) noexcept { internalValue = value; return internalValue; }
+		constexpr DataType& operator=(const DataType& value) noexcept {
+			internalValue = value;
+			return internalValue;
+		}
 		constexpr DataType& value() noexcept { return internalValue; }
 		constexpr const DataType& value() const noexcept { return internalValue; }
 	};
 
-	enum struct Byte : ui8 {};
+	enum struct Byte : ui8 {
+	};
 
-	template<typename DataType>
-	using ByteAlignedToType = AlignToType<Byte, DataType>;
+	template<typename DataType> using ByteAlignedToType = AlignToType<Byte, DataType>;
 
-	template<Size Alignment>
-	using AlignedByte = AlignedType<Byte, Alignment>;
-	
+	template<Size Alignment> using AlignedByte = AlignedType<Byte, Alignment>;
 	struct Dummy {};
-
 	struct IgnoreType {
-		template <typename AnyType>
-		constexpr void operator=(AnyType&&) const noexcept {}
+		template<typename AnyType> constexpr void operator=(AnyType&&) const noexcept {}
 	};
 	constexpr inline IgnoreType ignore;
 
@@ -163,50 +168,94 @@ namespace natl {
 	static_assert(sizeof(f64) == 8, "natl: f64 should be 8 bytes");
 
 	template<Size ByteSize> struct IntOfByteSizeT;
-	template<> struct IntOfByteSizeT<sizeof(i8)> { using type = i8; };
-	template<> struct IntOfByteSizeT<sizeof(i16)> { using type = i16; };
-	template<> struct IntOfByteSizeT<sizeof(i32)> { using type = i32; };
-	template<> struct IntOfByteSizeT<sizeof(i64)> { using type = i64; };
+	template<> struct IntOfByteSizeT<sizeof(i8)> {
+		using type = i8;
+	};
+	template<> struct IntOfByteSizeT<sizeof(i16)> {
+		using type = i16;
+	};
+	template<> struct IntOfByteSizeT<sizeof(i32)> {
+		using type = i32;
+	};
+	template<> struct IntOfByteSizeT<sizeof(i64)> {
+		using type = i64;
+	};
 
 	template<Size ByteSize> struct UIntOfByteSizeT;
-	template<> struct UIntOfByteSizeT<sizeof(ui8)> { using type = ui8; };
-	template<> struct UIntOfByteSizeT<sizeof(ui16)> { using type = ui16; };
-	template<> struct UIntOfByteSizeT<sizeof(ui32)> { using type = ui32; };
-	template<> struct UIntOfByteSizeT<sizeof(ui64)> { using type = ui64; };
-
+	template<> struct UIntOfByteSizeT<sizeof(ui8)> {
+		using type = ui8;
+	};
+	template<> struct UIntOfByteSizeT<sizeof(ui16)> {
+		using type = ui16;
+	};
+	template<> struct UIntOfByteSizeT<sizeof(ui32)> {
+		using type = ui32;
+	};
+	template<> struct UIntOfByteSizeT<sizeof(ui64)> {
+		using type = ui64;
+	};
 	template<Size ByteSize> using IntOfByteSize = typename IntOfByteSizeT<ByteSize>::type;
 	template<Size ByteSize> using UIntOfByteSize = typename UIntOfByteSizeT<ByteSize>::type;
 
-	template<Size ByteSize> struct FloatOfByteSizeT; 
-	template<> struct FloatOfByteSizeT<sizeof(f32)> { using type = f32; };
-	template<> struct FloatOfByteSizeT<sizeof(f64)> { using type = f64; };
-
+	template<Size ByteSize> struct FloatOfByteSizeT;
+	template<> struct FloatOfByteSizeT<sizeof(f32)> {
+		using type = f32;
+	};
+	template<> struct FloatOfByteSizeT<sizeof(f64)> {
+		using type = f64;
+	};
 	template<Size ByteSize> using FloatOfByteSize = typename FloatOfByteSizeT<ByteSize>::type;
 
 	using SSize = IntOfByteSize<sizeof(Size)>;
-
 	struct Empty {};
 	using Id = Size;
 	struct OptionEmpty {};
-}
-
+} //namespace natl
 //@export
 namespace natl::literals {
-	constexpr i8 operator""_i8(unsigned long long value) noexcept { return static_cast<i8>(value); }
-	constexpr i16 operator""_i16(unsigned long long value) noexcept { return static_cast<i16>(value); }
-	constexpr i32 operator""_i32(unsigned long long value) noexcept { return static_cast<i32>(value); }
-	constexpr i64 operator""_i64(unsigned long long value) noexcept { return static_cast<i64>(value); }
-	constexpr ui8 operator""_ui8(unsigned long long value) noexcept { return static_cast<ui8>(value); }
-	constexpr ui16 operator""_ui16(unsigned long long value) noexcept { return static_cast<ui16>(value); }
-	constexpr ui32 operator""_ui32(unsigned long long value) noexcept { return static_cast<ui32>(value); }
-	constexpr ui64 operator""_ui64(unsigned long long value) noexcept { return static_cast<ui64>(value); }
-	constexpr f32 operator ""_f32(long double value) noexcept { return static_cast<f32>(value); }
-	constexpr f64 operator ""_f64(long double value) noexcept { return static_cast<f64>(value); }
-
-	constexpr Size operator ""_size(unsigned long long value) noexcept { return static_cast<Size>(value); }
-	constexpr SSize operator ""_ssize(unsigned long long value) noexcept { return static_cast<SSize>(value); }
-
-	constexpr Char operator ""_char(char value) noexcept { return value; }
-	constexpr Ascii operator ""_assci_char(char value) noexcept { return value; }
-	constexpr Utf32 operator ""_utf32_char(char32_t value) noexcept { return value; }
-}
+	constexpr i8 operator""_i8(unsigned long long value) noexcept {
+		return static_cast<i8>(value);
+	}
+	constexpr i16 operator""_i16(unsigned long long value) noexcept {
+		return static_cast<i16>(value);
+	}
+	constexpr i32 operator""_i32(unsigned long long value) noexcept {
+		return static_cast<i32>(value);
+	}
+	constexpr i64 operator""_i64(unsigned long long value) noexcept {
+		return static_cast<i64>(value);
+	}
+	constexpr ui8 operator""_ui8(unsigned long long value) noexcept {
+		return static_cast<ui8>(value);
+	}
+	constexpr ui16 operator""_ui16(unsigned long long value) noexcept {
+		return static_cast<ui16>(value);
+	}
+	constexpr ui32 operator""_ui32(unsigned long long value) noexcept {
+		return static_cast<ui32>(value);
+	}
+	constexpr ui64 operator""_ui64(unsigned long long value) noexcept {
+		return static_cast<ui64>(value);
+	}
+	constexpr f32 operator""_f32(long double value) noexcept {
+		return static_cast<f32>(value);
+	}
+	constexpr f64 operator""_f64(long double value) noexcept {
+		return static_cast<f64>(value);
+	}
+	constexpr Size operator""_size(unsigned long long value) noexcept {
+		return static_cast<Size>(value);
+	}
+	constexpr SSize operator""_ssize(unsigned long long value) noexcept {
+		return static_cast<SSize>(value);
+	}
+	constexpr Char operator""_char(char value) noexcept {
+		return value;
+	}
+	constexpr Ascii operator""_assci_char(char value) noexcept {
+		return value;
+	}
+	constexpr Utf32 operator""_utf32_char(char32_t value) noexcept {
+		return value;
+	}
+} //namespace natl::literals

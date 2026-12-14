@@ -6,18 +6,13 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/container/bitArray.h>
-
-template<typename BitArrayType>
-struct BitArrayTestSuite : public natl::TestSuite<BitArrayTestSuite<BitArrayType>> {
+#include <natl/util/test.h>
+template<typename BitArrayType> struct BitArrayTestSuite : public natl::TestSuite<BitArrayTestSuite<BitArrayType>> {
 	using bit_array_type = BitArrayType;
 };
-
-template<typename test_suite_type = BitArrayTestSuite<natl::BitArray<64>>>
-struct BitArrayTestSuiteTests {
+template<typename test_suite_type = BitArrayTestSuite<natl::BitArray<64>>> struct BitArrayTestSuiteTests {
 	using bit_array_type = test_suite_type::bit_array_type;
-
 	constexpr static void constructionTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -32,7 +27,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(constructionTest);
-
 	constexpr static void bitIndexValueConstructionTest(test_suite_type& ts) noexcept {
 		constexpr natl::Size index = bit_array_type::bitCount / 2;
 
@@ -45,7 +39,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertTrue(unsetBits.none());
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(bitIndexValueConstructionTest);
-
 	constexpr static void setTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -70,7 +63,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(setTest);
-
 	constexpr static void setValueTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -84,7 +76,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertTrue(bits.test(0));
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(setValueTest);
-
 	constexpr static void setAllTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -99,7 +90,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertFalse(bits.none());
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(setAllTest);
-
 	constexpr static void resetBitTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -121,7 +111,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(resetBitTest);
-
 	constexpr static void resetTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -136,7 +125,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertFalse(bits.any());
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(resetTest);
-
 	constexpr static void flipTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -153,7 +141,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(flipTest);
-
 	constexpr static void referenceTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -166,7 +153,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertFalse(static_cast<natl::Bool>(bits[0]));
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(referenceTest);
-
 	constexpr static void referenceAssignmentTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -186,7 +172,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(referenceAssignmentTest);
-
 	constexpr static void referenceNotTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -197,7 +182,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertFalse(~bits[0]);
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(referenceNotTest);
-
 	constexpr static void anyNoneTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -215,7 +199,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertTrue(bits.none());
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(anyNoneTest);
-
 	constexpr static void allTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -232,7 +215,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertFalse(bits.all());
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(allTest);
-
 	constexpr static void countTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -254,7 +236,6 @@ struct BitArrayTestSuiteTests {
 		ts.assertEqual(0, bits.count());
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(countTest);
-
 	constexpr static void equalityTest(test_suite_type& ts) noexcept {
 		bit_array_type lhs;
 		bit_array_type rhs;
@@ -280,7 +261,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(equalityTest);
-
 	constexpr static void andAssignmentTest(test_suite_type& ts) noexcept {
 		bit_array_type lhs;
 		bit_array_type rhs;
@@ -309,7 +289,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(andAssignmentTest);
-
 	constexpr static void orAssignmentTest(test_suite_type& ts) noexcept {
 		bit_array_type lhs;
 		bit_array_type rhs;
@@ -329,7 +308,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(orAssignmentTest);
-
 	constexpr static void xorAssignmentTest(test_suite_type& ts) noexcept {
 		bit_array_type lhs;
 		bit_array_type rhs;
@@ -350,7 +328,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(xorAssignmentTest);
-
 	constexpr static void notOperatorTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -365,7 +342,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(notOperatorTest);
-
 	constexpr static void andOperatorTest(test_suite_type& ts) noexcept {
 		bit_array_type lhs;
 		bit_array_type rhs;
@@ -394,7 +370,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(andOperatorTest);
-
 	constexpr static void orOperatorTest(test_suite_type& ts) noexcept {
 		bit_array_type lhs;
 		bit_array_type rhs;
@@ -414,7 +389,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(orOperatorTest);
-
 	constexpr static void xorOperatorTest(test_suite_type& ts) noexcept {
 		bit_array_type lhs;
 		bit_array_type rhs;
@@ -435,7 +409,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(xorOperatorTest);
-
 	constexpr static void boolConversionTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -450,35 +423,24 @@ struct BitArrayTestSuiteTests {
 		ts.assertFalse(static_cast<natl::Bool>(bits));
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(boolConversionTest);
-
 	constexpr static void wordBoundaryTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
 		constexpr natl::Size bitsPerWord = bit_array_type::bitsPerWordCount;
 
 		for (natl::Size i = 0; i < bit_array_type::bitCount; i++) {
-			if (
-				i == 0 ||
-				i % bitsPerWord == 0 ||
-				i % bitsPerWord == bitsPerWord - 1 ||
-				i == bit_array_type::bitCount - 1
-				) {
+			if (i == 0 || i % bitsPerWord == 0 || i % bitsPerWord == bitsPerWord - 1 || i == bit_array_type::bitCount - 1) {
 				bits.set(i);
 			}
 		}
 
 		for (natl::Size i = 0; i < bit_array_type::bitCount; i++) {
-			natl::Bool expected =
-				i == 0 ||
-				i % bitsPerWord == 0 ||
-				i % bitsPerWord == bitsPerWord - 1 ||
-				i == bit_array_type::bitCount - 1;
+			natl::Bool expected = i == 0 || i % bitsPerWord == 0 || i % bitsPerWord == bitsPerWord - 1 || i == bit_array_type::bitCount - 1;
 
 			ts.assertEqual(expected, bits.test(i));
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(wordBoundaryTest);
-
 	constexpr static void alternatingBitsTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -497,7 +459,6 @@ struct BitArrayTestSuiteTests {
 		}
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(alternatingBitsTest);
-
 	constexpr static void repeatedModificationTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;
 
@@ -530,19 +491,14 @@ struct BitArrayTestSuiteTests {
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(repeatedModificationTest);
 };
-
 struct BitArray1TestSuite : public BitArrayTestSuite<natl::BitArray<1>> {};
 NATL_REGISTER_TESTS(BitArray1TestSuite, BitArrayTestSuiteTests);
-
 struct BitArray8TestSuite : public BitArrayTestSuite<natl::BitArray<8>> {};
 NATL_REGISTER_TESTS(BitArray8TestSuite, BitArrayTestSuiteTests);
-
 struct BitArray31TestSuite : public BitArrayTestSuite<natl::BitArray<31>> {};
 NATL_REGISTER_TESTS(BitArray31TestSuite, BitArrayTestSuiteTests);
-
 struct BitArray32TestSuite : public BitArrayTestSuite<natl::BitArray<32>> {};
 NATL_REGISTER_TESTS(BitArray32TestSuite, BitArrayTestSuiteTests);
-
 struct BitArray33TestSuite : public BitArrayTestSuite<natl::BitArray<33>> {};
 NATL_REGISTER_TESTS(BitArray33TestSuite, BitArrayTestSuiteTests);
 

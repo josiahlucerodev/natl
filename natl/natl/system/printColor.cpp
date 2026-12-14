@@ -5,11 +5,11 @@
 //own
 #include "../util/compilerDependent.h"
 
-//system 
+//system
 #ifdef NATL_WINDOWS_PLATFORM
 #define NOMINMAX
 #include <Windows.h>
-#endif // NATL_WINDOWS_PLATFORM 
+#endif // NATL_WINDOWS_PLATFORM
 
 #if defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
 #include <unistd.h>
@@ -21,10 +21,10 @@ namespace natl {
 #ifdef NATL_WINDOWS_PLATFORM
 		system("color");
 		return true;
-#endif // NATL_WINDOWS_PLATFORM 
+#endif // NATL_WINDOWS_PLATFORM
 
 #if defined(NATL_UNIX_PLATFORM) || defined(NATL_WEB_PLATFORM)
 		return true;
 #endif
 	}
-}
+} //namespace natl

@@ -6,39 +6,34 @@
 //@end_non_modules
 
 //own
-#include "basicTypes.h"
-#include "allocator.h"
-#include "memory.h"
-#include "pointer.h"
-#include "uninitialized.h"
-#include "../units/standard.h"
-#include "random.h"
-#include "../math/satruatedArithmetic.h"
-#include "../math/standard.h"
+#include "../container/flatHashSet.h"
 #include "../container/priorityQueue.h"
 #include "../container/smallDynArray.h"
-#include "../container/flatHashSet.h"
-#include "../system/timer.h"
+#include "../math/satruatedArithmetic.h"
+#include "../math/standard.h"
 #include "../sync/mutex.h"
-
-
+#include "../system/timer.h"
+#include "../units/standard.h"
+#include "allocator.h"
+#include "basicTypes.h"
+#include "memory.h"
+#include "pointer.h"
+#include "random.h"
+#include "uninitialized.h"
 //@export
 namespace natl {
 	constexpr inline Size allocRootTag = defaultRandomSeed;
 	constexpr inline Size allocRegionTag = ~defaultRandomSeed;
 	using AllocThreadId = Size;
-
-	template<typename Alloc>
-	struct CanMeshResult {
+	template<typename Alloc> struct CanMeshResult {
 		Bool mCanMesh;
 		Size mMeshMoveCount;
 		Alloc* mTargetAlloc;
 		Alloc* mDonorAlloc;
 	};
-
 	struct BaseAllocRoot {
 	public:
-		virtual ~BaseAllocRoot() noexcept {};
+		virtual ~BaseAllocRoot() noexcept {}
 		virtual Bool deallocate(Byte* ptr) noexcept = 0;
 		constexpr void zeroAllocation(ByteAllocResult allocResult, const AllocateFlags flags) noexcept {
 			if ((flags & AllocateFlags::zeroed) != AllocateFlags::none) {
@@ -55,7 +50,6 @@ namespace natl {
 			return false;
 		}
 	};
-
 	template<typename AllocRegionManager>
 	concept IsAllocRegionManagerC = requires() {
 		typename AllocRegionManager::template rebind<true, BaseAllocRoot>;
@@ -88,115 +82,77 @@ namespace natl {
 		{ AllocRegionManager::removeAlloc(declval<Byte*>(), declval<BaseAllocRoot*>()) } -> SameAs<Bool>;
 		{ AllocRegionManager::addAllocs(declval<Byte*>(), declval<typename AllocRegionManager::allocs_container>()) };
 	};
-
 	//@export
-	template <Bool vThreadLocal>
-	struct AllocRegionManagerThreadId {};
-
-	template <>
-	struct AllocRegionManagerThreadId<false> {};
-	template <>
-	struct AllocRegionManagerThreadId<true> {
+	template<Bool vThreadLocal> struct AllocRegionManagerThreadId {};
+	template<> struct AllocRegionManagerThreadId<false> {};
+	template<> struct AllocRegionManagerThreadId<true> {
 	protected:
 		inline static thread_local AllocThreadId mThreadAllocId = 0;
 
 	public:
-		static void setAllocThreadIdOfThread(const AllocThreadId threadId) noexcept {
-			mThreadAllocId = threadId;
-		}
-		static AllocThreadId getAllocThreadIdOfThread() noexcept {
-			return mThreadAllocId;
-		}
+		static void setAllocThreadIdOfThread(const AllocThreadId threadId) noexcept { mThreadAllocId = threadId; }
+		static AllocThreadId getAllocThreadIdOfThread() noexcept { return mThreadAllocId; }
 	};
-
-	template<typename AllocRoot>
-	struct AllocRegionInfo {
+	template<typename AllocRoot> struct AllocRegionInfo {
 		Byte* mRegionVirtualAddress;
 		AllocRoot* mAlloc;
 	};
-
-	template<Size vRegionSize = natl::pageSize, typename AllocRootType = BaseAllocRoot>
-	struct NullAllocRegionManager {
+	template<Size vRegionSize = natl::pageSize, typename AllocRootType = BaseAllocRoot> struct NullAllocRegionManager {
 	public:
 		using alloc_root = AllocRootType;
 
-		constexpr static inline Size regionSize = vRegionSize;
-		constexpr static inline Bool threadLocal = false;
-		constexpr static inline Bool meshing = false;
-		constexpr static inline Size memorySize = vRegionSize;
-		constexpr static inline Size memoryRegionOffset = 0;
-		constexpr static inline Bool deallocWithRegionManager = false;
+		constexpr inline static Size regionSize = vRegionSize;
+		constexpr inline static Bool threadLocal = false;
+		constexpr inline static Bool meshing = false;
+		constexpr inline static Size memorySize = vRegionSize;
+		constexpr inline static Size memoryRegionOffset = 0;
+		constexpr inline static Bool deallocWithRegionManager = false;
 
-		template <Bool vMeshingOther, typename OtherAllocRootType = BaseAllocRoot>
+		template<Bool vMeshingOther, typename OtherAllocRootType = BaseAllocRoot>
 		using rebind = NullAllocRegionManager<vRegionSize, OtherAllocRootType>;
 
 		using alloc_region_info = Dummy;
 		using allocs_container = SmallDynArray<alloc_region_info, 0>;
+
 	public:
 		template<typename RegionAlloc>
 			requires(IsAllocatorC<RegionAlloc>)
 		static ByteAllocResult regionAllocate(AllocateFlags flags = AllocateFlags::none) noexcept {
 			return RegionAlloc::allocateAligned(regionSize, 8, flags | AllocateFlags::none);
 		}
-
-		static Byte* getMemoryPtr(Byte* regionPtr) noexcept {
-			return regionPtr;
-		}
-		static Size getMemorySize() noexcept {
-			return regionSize;
-		}
-		static AllocThreadId getAllocThreadId(Byte* regionPtr) noexcept {
-			return Limits<AllocThreadId>::max();
-		}
-
-		static Size& allocCount(Byte* regionPtr) noexcept {
-			return static_cast<Size&>(nullptr);
-		}
-		static Size maxAllocCount(Byte*) noexcept {
-			return 0;
-		}
-		static Bool isAllocsFull(Byte* regionPtr) noexcept {
-			return true;
-		}
-
-		static Bool isRootAlloc(Byte* regionPtr, alloc_root* allocRootIn) noexcept {
-			return true;
-		}
+		static Byte* getMemoryPtr(Byte* regionPtr) noexcept { return regionPtr; }
+		static Size getMemorySize() noexcept { return regionSize; }
+		static AllocThreadId getAllocThreadId(Byte* regionPtr) noexcept { return Limits<AllocThreadId>::max(); }
+		static Size& allocCount(Byte* regionPtr) noexcept { return static_cast<Size&>(nullptr); }
+		static Size maxAllocCount(Byte*) noexcept { return 0; }
+		static Bool isAllocsFull(Byte* regionPtr) noexcept { return true; }
+		static Bool isRootAlloc(Byte* regionPtr, alloc_root* allocRootIn) noexcept { return true; }
 		static void initRegion(Byte* regionPtr, alloc_root* allocRootIn) noexcept {}
-		static alloc_root* getRootAlloc(Byte* regionPtr) noexcept {
-			return nullptr;
-		}
-
-		static alloc_root* findAlloc(Byte* regionPtr) noexcept {
-			return nullptr;
-		}
-		static Bool removeAlloc(Byte* regionPtr, alloc_root* allocRootIn) noexcept {
-			return false;
-		}
-		static Bool addAllocs(Byte* targetRegionPtr, const allocs_container& donorAllocs) noexcept {
-			return false;
-		}
+		static alloc_root* getRootAlloc(Byte* regionPtr) noexcept { return nullptr; }
+		static alloc_root* findAlloc(Byte* regionPtr) noexcept { return nullptr; }
+		static Bool removeAlloc(Byte* regionPtr, alloc_root* allocRootIn) noexcept { return false; }
+		static Bool addAllocs(Byte* targetRegionPtr, const allocs_container& donorAllocs) noexcept { return false; }
 	};
-
 	template<Size vRegionSize, Size vThreadLocal, Size vMeshing, Size vMetaDataSize, typename AllocRootType>
 	struct InlineAllocRegionManager : public AllocRegionManagerThreadId<vThreadLocal> {
 	public:
 		using alloc_root = AllocRootType;
 
-		constexpr static inline Size regionSize = vRegionSize;
-		constexpr static inline Bool threadLocal = vThreadLocal;
-		constexpr static inline Bool meshing = vMeshing;
-		constexpr static inline Size memorySize = vRegionSize - vMetaDataSize;
-		constexpr static inline Size metaDataSize = vMetaDataSize;
-		constexpr static inline Size memoryRegionOffset = metaDataSize;
-		constexpr static inline Size sizeOfMeshSlot = sizeof(Size) + sizeof(alloc_root*);
-		constexpr static inline Bool deallocWithRegionManager = true;
+		constexpr inline static Size regionSize = vRegionSize;
+		constexpr inline static Bool threadLocal = vThreadLocal;
+		constexpr inline static Bool meshing = vMeshing;
+		constexpr inline static Size memorySize = vRegionSize - vMetaDataSize;
+		constexpr inline static Size metaDataSize = vMetaDataSize;
+		constexpr inline static Size memoryRegionOffset = metaDataSize;
+		constexpr inline static Size sizeOfMeshSlot = sizeof(Size) + sizeof(alloc_root*);
+		constexpr inline static Bool deallocWithRegionManager = true;
 
-		template <Bool vMeshingOther, typename OtherAllocRootType = BaseAllocRoot>
+		template<Bool vMeshingOther, typename OtherAllocRootType = BaseAllocRoot>
 		using rebind = InlineAllocRegionManager<vRegionSize, vThreadLocal, vMeshingOther, vMetaDataSize, OtherAllocRootType>;
 
 		using alloc_region_info = AllocRegionInfo<AllocRootType>;
 		using allocs_container = SmallDynArray<alloc_region_info, metaDataSize / 16>;
+
 	private:
 		static Bool testRegionTag(Byte* regionPtr) noexcept {
 			Byte* ptrToRegionTagLocation = regionPtr;
@@ -223,14 +179,8 @@ namespace natl {
 		static ByteAllocResult regionAllocate(AllocateFlags flags = AllocateFlags::none) noexcept {
 			return RegionAlloc::allocateAligned(regionSize, regionSize, flags | (vMeshing ? AllocateFlags::remappable : AllocateFlags::none));
 		}
-
-		static Byte* getMemoryPtr(Byte* regionPtr) noexcept {
-			return regionPtr + metaDataSize;
-		}
-		static Size getMemorySize() noexcept {
-			return regionSize - metaDataSize;
-		}
-
+		static Byte* getMemoryPtr(Byte* regionPtr) noexcept { return regionPtr + metaDataSize; }
+		static Size getMemorySize() noexcept { return regionSize - metaDataSize; }
 		static AllocThreadId getAllocThreadId(Byte* regionPtr) noexcept {
 			if (!threadLocal) {
 				return Limits<AllocThreadId>::max();
@@ -241,7 +191,6 @@ namespace natl {
 			AllocThreadId* allocThreadId = reinterpret_cast<AllocThreadId*>(ptrToAllocThreadIdLocation);
 			return *allocThreadId;
 		}
-
 		static Size& allocCount(Byte* regionPtr) noexcept {
 			Byte* metaDataPtr = regionPtr;
 			metaDataPtr += sizeof(Size); // Tag
@@ -252,21 +201,16 @@ namespace natl {
 			Size* allocCount = reinterpret_cast<Size*>(ptrToallocCountLocation);
 			return *allocCount;
 		}
-
 		static Size maxAllocCount(Byte*) noexcept {
 			Size allocSlotsByteSize = metaDataSize;
-			allocSlotsByteSize -= sizeof(Size);  // Tag
+			allocSlotsByteSize -= sizeof(Size); // Tag
 			if (threadLocal) {
 				allocSlotsByteSize -= sizeof(AllocThreadId); // Thread Id
 			}
 			allocSlotsByteSize -= sizeof(Size); // Alloc Count
 			return allocSlotsByteSize / (sizeof(Size) + sizeof(alloc_root*));
 		}
-
-		static Bool isAllocsFull(Byte* regionPtr) noexcept {
-			return allocCount(regionPtr) == maxAllocCount(regionPtr);
-		}
-
+		static Bool isAllocsFull(Byte* regionPtr) noexcept { return allocCount(regionPtr) == maxAllocCount(regionPtr); }
 		static Bool isRootAlloc(Byte* regionPtr, alloc_root* allocRootIn) noexcept {
 			if (vMetaDataSize == 0) {
 				return true;
@@ -276,25 +220,21 @@ namespace natl {
 			alloc_root* allocRoot = *reinterpret_cast<alloc_root**>(allocSlots + sizeof(Byte*));
 			return allocRoot == allocRootIn;
 		}
-
 		static void initRegion(Byte* regionPtr, alloc_root* allocRootIn) noexcept {
 			if (vMetaDataSize == 0) {
 				return;
 			}
 			zeroMemory(regionPtr, metaDataSize);
 
-
 			allocCount(regionPtr) += 1;
 			auto allocSlots = getAllocSlots(regionPtr);
 			allocSlots[0].mAlloc = allocRootIn;
 			allocSlots[0].mRegionVirtualAddress = regionPtr;
 		}
-
 		static alloc_root* getRootAlloc(Byte* regionPtr) noexcept {
 			auto allocSlots = getAllocSlots(regionPtr);
 			return allocSlots[0].mAlloc;
 		}
-
 		static alloc_root* findAlloc(Byte* regionPtr) noexcept {
 			auto allocSlots = getAllocSlots(regionPtr);
 			for (alloc_region_info& allocSlot : allocSlots) {
@@ -304,7 +244,6 @@ namespace natl {
 			}
 			return nullptr;
 		}
-
 		static Bool removeAlloc(Byte* regionPtr, alloc_root* allocRootIn) noexcept {
 			auto allocSlots = getAllocSlots(regionPtr);
 			for (alloc_region_info& allocSlot : allocSlots) {
@@ -317,7 +256,6 @@ namespace natl {
 			}
 			return false;
 		}
-
 		static allocs_container getAllocs(Byte* regionPtr) noexcept {
 			allocs_container allocs;
 			auto allocSlots = getAllocSlots(regionPtr);
@@ -330,7 +268,6 @@ namespace natl {
 
 			return allocs;
 		}
-
 		/*
 		static Bool addMeshDonor(Byte* targetRegionPtr, Byte* donorRegionPtr, AllocRoot* donorAllocPtr) noexcept {
 			Byte* allocSlots = toAllocs(targetRegionPtr);
@@ -389,7 +326,6 @@ namespace natl {
 			result.mDonorAlloc = donorAlloc;
 			return true;
 		}
-
 		static Bool addAllocs(Byte* targetRegionPtr, const allocs_container& donorAllocs) noexcept {
 			Byte* targetAllocSlots = toAllocs(targetRegionPtr);
 			auto allocSlots = getAllocSlots(targetRegionPtr);
@@ -416,14 +352,12 @@ namespace natl {
 			return true;
 		}
 	};
-
 	//@export
 	namespace impl {
-		using TestAllocRegionManager = InlineAllocRegionManager<4096, true, true, 128, BaseAllocRoot>;
+		using TestAllocRegionManager = InlineAllocRegionManager<4'096, true, true, 128, BaseAllocRoot>;
 	}
-
 	template<typename AllocComposer>
-	concept IsBindedAllocComposerC = requires (AllocComposer & allocComposer) {
+	concept IsBindedAllocComposerC = requires(AllocComposer& allocComposer) {
 		{ allocComposer.isInit() } -> IsSameC<Bool>;
 		{ allocComposer.init() } -> IsSameC<Bool>;
 		{ allocComposer.deinit() } -> IsSameC<Bool>;
@@ -431,42 +365,42 @@ namespace natl {
 	};
 
 	template<typename AllocComposer>
-	concept IsBindedMeshableAllocComposerC = IsBindedAllocComposerC<AllocComposer> && requires(AllocComposer & allocComposer) {
+	concept IsBindedMeshableAllocComposerC = IsBindedAllocComposerC<AllocComposer> && requires(AllocComposer& allocComposer) {
 		{ allocComposer.mesh(declval<TimeoutTraker>(), declval<f64>(), declval<Size>()) };
 	};
 
 	template<typename AllocComposer>
-	concept IsBindedMergableAllocComposerC = IsBindedAllocComposerC<AllocComposer> && requires(AllocComposer & allocComposer) {
+	concept IsBindedMergableAllocComposerC = IsBindedAllocComposerC<AllocComposer> && requires(AllocComposer& allocComposer) {
 		{ AllocComposer::merge(declval<AllocComposer*>(), declval<AllocComposer*>()) };
 	};
 
 	template<typename AllocComposer>
-	concept IsBindedOptimizableAllocComposerC = IsBindedAllocComposerC<AllocComposer> && requires(AllocComposer & allocComposer) {
+	concept IsBindedOptimizableAllocComposerC = IsBindedAllocComposerC<AllocComposer> && requires(AllocComposer& allocComposer) {
 		{ allocComposer.optimize(declval<TimeoutTraker>()) };
 	};
 
 	template<template<typename> typename AllocComposer>
-	concept IsAllocComposerC = requires () {
+	concept IsAllocComposerC = requires() {
 		{ AllocComposer<impl::TestAllocRegionManager>() } -> IsBindedAllocComposerC<>;
 	};
 
 	template<template<typename> typename AllocComposer>
-	concept IsMeshableAllocComposerC = requires () {
+	concept IsMeshableAllocComposerC = requires() {
 		{ AllocComposer<impl::TestAllocRegionManager>() } -> IsBindedMeshableAllocComposerC<>;
 	};
 
 	template<template<typename> typename AllocComposer>
-	concept IsMergableAllocComposerC = requires () {
+	concept IsMergableAllocComposerC = requires() {
 		{ AllocComposer<impl::TestAllocRegionManager>() } -> IsBindedMergableAllocComposerC<>;
 	};
 
 	template<template<typename> typename AllocComposer>
-	concept IsOptimizingAllocComposerC = requires () {
+	concept IsOptimizingAllocComposerC = requires() {
 		{ AllocComposer<impl::TestAllocRegionManager>() } -> IsBindedOptimizableAllocComposerC<>;
 	};
 
 	template<typename AllocRoot>
-	concept IsBindedAllocRootC = IsBindedAllocComposerC<AllocRoot> && requires(AllocRoot & allocRoot) {
+	concept IsBindedAllocRootC = IsBindedAllocComposerC<AllocRoot> && requires(AllocRoot& allocRoot) {
 		{ static_cast<BaseAllocRoot*>(&allocRoot) };
 		{ allocRoot.deallocate(declval<Byte*>()) } -> IsSameC<Bool>;
 		{ allocRoot.isFull() } -> IsSameC<Bool>;
@@ -497,16 +431,14 @@ namespace natl {
 	};
 
 	template<typename AllocRoot>
-	concept IsBindedOptimizableAllocRootC = IsBindedAllocRootC<AllocRoot> && requires(AllocRoot & allocRoot) {
+	concept IsBindedOptimizableAllocRootC = IsBindedAllocRootC<AllocRoot> && requires(AllocRoot& allocRoot) {
 		{ allocRoot.optimize(declval<TimeoutTraker>()) } -> IsSameC<Bool>;
 	};
-
 	template<typename AllocRoot>
 		requires(IsBindedAllocRootC<AllocRoot>)
 	constexpr f64 allocFreeRatio(AllocRoot& alloc) noexcept {
 		return alloc.freeCapacity() / alloc.capacity();
 	}
-
 	template<typename AllocRoot, typename RegionManager, typename RegionAlloc>
 	void allocPartMesh(AllocRoot* targetAlloc, AllocRoot* donorAlloc, void (*meshMemcpy)(AllocRoot*, AllocRoot*)) noexcept {
 		auto donorAllocs = RegionManager::getAllocs(donorAlloc->getRegion());
@@ -527,11 +459,9 @@ namespace natl {
 
 		RegionManager::addAllocs(targetAlloc->getRegion(), donorAllocs);
 	}
-
 	template<Size vAllocBlockSize, typename SupportAlloc, template<typename> typename AllocComposer, typename RandomGenerator>
 		requires(IsAllocatorC<SupportAlloc> && IsAllocComposerC<AllocComposer> && IsRandomGenerator<RandomGenerator>)
 	struct GroupAllocComposer {
-
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager> && sizeof(AllocComposer<AllocRegionManager>) * 2 < vAllocBlockSize)
 		struct Alloc {
@@ -539,13 +469,12 @@ namespace natl {
 			using support_alloc = SupportAlloc;
 			using region_manager = AllocRegionManager::template rebind<false>;
 			using alloc_composer = AllocComposer<AllocRegionManager>;
-			constexpr static inline Bool isMeshable = alloc_composer::isMeshable;
-			constexpr static inline Bool isMergeable = true;
-			constexpr static inline Bool isOptimizable = true;
+			constexpr inline static Bool isMeshable = alloc_composer::isMeshable;
+			constexpr inline static Bool isMergeable = true;
+			constexpr inline static Bool isOptimizable = true;
 
 		private:
 			using alloc_array = Array<alloc_composer, (vAllocBlockSize - alignof(alloc_composer)) / sizeof(alloc_composer)>;
-
 			struct GroupNode {
 				GroupNode* mNext;
 				alloc_array mAllocs;
@@ -563,18 +492,8 @@ namespace natl {
 			Size mCachedAllocsIndex;
 
 		public:
-			Alloc() noexcept
-				: mRandomGenerator()
-				, mGroupNode(nullptr)
-				, mCachedGroupNode(nullptr)
-				, mCachedAlloc(nullptr)
-				, mCachedAllocsIndex(0) {
-			}
-
-			Bool isInit() noexcept {
-				return mGroupNode != nullptr;
-			}
-
+			Alloc() noexcept : mRandomGenerator(), mGroupNode(nullptr), mCachedGroupNode(nullptr), mCachedAlloc(nullptr), mCachedAllocsIndex(0) {}
+			Bool isInit() noexcept { return mGroupNode != nullptr; }
 			Bool init() noexcept {
 				AllocResult<GroupNode> allocResult = group_node_alloc::allocate(vAllocBlockSize);
 				if (allocResult.mPtr == nullptr) {
@@ -645,7 +564,7 @@ namespace natl {
 							} else {
 								if (alloc.init()) {
 									if (alloc.freeCapacity() <= size) {
-										return OptionEmpty{};
+										return OptionEmpty {};
 									}
 
 									mCachedAlloc = &alloc;
@@ -685,6 +604,7 @@ namespace natl {
 
 				return mCachedAlloc->allocate(alignment, size, flags);
 			}
+
 		public:
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				//Try allocate multiple times with different allocs
@@ -715,11 +635,7 @@ namespace natl {
 				}
 				return resultOption.value();
 			}
-
-			Bool deallocate(Byte* ptr) noexcept {
-				return false;
-			}
-
+			Bool deallocate(Byte* ptr) noexcept { return false; }
 			Bool optimize(const TimeoutTraker timeoutTraker) noexcept {
 				if (mGroupNode == nullptr) {
 					return true;
@@ -794,21 +710,15 @@ namespace natl {
 
 				return true;
 			}
-
 			struct MeshAllocState {
 				alloc_composer* alloc;
 				Size attemptsLeft;
 				Bool wasTargetLastRound = false;
 			};
-
 			struct AllocMeshPair {
 				alloc_composer* donor;
 				alloc_composer* target;
-
-				Bool operator==(const AllocMeshPair& other) const noexcept {
-					return donor == other.donor && target == other.target;
-				}
-
+				Bool operator==(const AllocMeshPair& other) const noexcept { return donor == other.donor && target == other.target; }
 				template<typename Hasher>
 					requires(IsHasherC<Hasher>)
 				constexpr void hashAppend(Hasher& hasher) const noexcept {
@@ -816,11 +726,9 @@ namespace natl {
 					hasher.hashAppend(bitCast<Size>(target));
 				}
 			};
-
-
 			Size mesh(const TimeoutTraker timeoutTraker, f32 freeRatioThreshold, Size maxMeshAttemptsPerAllocator) noexcept
-				requires(IsMeshableAllocRootC<alloc_composer>) {
-
+				requires(IsMeshableAllocRootC<alloc_composer>)
+			{
 				if (mGroupNode == nullptr) {
 					return 0;
 				}
@@ -847,25 +755,21 @@ namespace natl {
 					currentNode = nextNode;
 				}
 
-
 				Size meshCount = 0;
 				natl::FlatHashSet<AllocMeshPair> failedPairs;
 				failedPairs.reserve(allocStates.size() * 4);
 
 				auto sortByFreeRatio = [&]() {
-					natl::sort(
-						allocStates.begin(),
-						allocStates.end(),
-						[](const MeshAllocState& lhs, const MeshAllocState& rhs) {
-							return allocFreeRatio(*lhs->alloc) < allocFreeRatio(*rhs->alloc);
-						}
-					);
-					};
+					natl::sort(allocStates.begin(), allocStates.end(), [](const MeshAllocState& lhs, const MeshAllocState& rhs) {
+						return allocFreeRatio(*lhs->alloc) < allocFreeRatio(*rhs->alloc);
+					});
+				};
 
 				while (!timeoutTraker.isTimedOut() && allocStates.size() >= 2) {
 					sortByFreeRatio();
 					MeshAllocState& donorState = allocStates.front();
-					MeshAllocState& targetState = allocStates.back();;
+					MeshAllocState& targetState = allocStates.back();
+					;
 
 					alloc_composer* donor = donorState.alloc;
 					alloc_composer* target = targetState.alloc;
@@ -893,7 +797,7 @@ namespace natl {
 						continue;
 					}
 
-					AllocMeshPair meshPair{ donor, target };
+					AllocMeshPair meshPair {donor, target};
 
 					// Skip known-bad pairs
 					if (meshPair.contains()) {
@@ -917,7 +821,6 @@ namespace natl {
 
 				return meshCount;
 			}
-
 			static void merge(Alloc* targetAlloc, Alloc* donorAlloc) noexcept {
 				GroupNode* endNode = mGroupNode;
 
@@ -936,46 +839,35 @@ namespace natl {
 				donorAlloc->mCachedAllocsIndex = 0;
 			}
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
 	//@export
 	namespace impl {
 		template<typename PowerAllocComposerElement>
-		concept IsPowerAllocComposerElementC = requires() {
-			typename PowerAllocComposerElement::natl_is_power_composer_element;
-		};
-	}
-
-	template<Size vPower, template<typename> typename Alloc>
-	struct PowerAllocComposerElement {
+		concept IsPowerAllocComposerElementC = requires() { typename PowerAllocComposerElement::natl_is_power_composer_element; };
+	} //namespace impl
+	template<Size vPower, template<typename> typename Alloc> struct PowerAllocComposerElement {
 	public:
 		using natl_is_power_composer_element = int;
-		constexpr static inline Size power = vPower;
-		constexpr static inline Size maxSize = pow2<Size>(power);
+		constexpr inline static Size power = vPower;
+		constexpr inline static Size maxSize = pow2<Size>(power);
 
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
 	template<typename... AllocElements>
 		requires(impl::IsPowerAllocComposerElementC<AllocElements> && ...)
 	struct PowerAllocComposer {
-
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc {
 		public:
 			using region_manager = AllocRegionManager::template rebind<false>;
-			constexpr static inline Bool isMeshable = (AllocElements::template alloc<AllocRegionManager>::isMeshable || ...);
-			constexpr static inline Bool isMergeable = (AllocElements::template alloc<AllocRegionManager>::isMergeable && ...);
-			constexpr static inline Bool isOptimizable = (AllocElements::template alloc<AllocRegionManager>::isOptimizable || ...);
+			constexpr inline static Bool isMeshable = (AllocElements::template alloc<AllocRegionManager>::isMeshable || ...);
+			constexpr inline static Bool isMergeable = (AllocElements::template alloc<AllocRegionManager>::isMergeable && ...);
+			constexpr inline static Bool isOptimizable = (AllocElements::template alloc<AllocRegionManager>::isOptimizable || ...);
 
 		private:
-			template <typename AllocElement>
-			struct AllocTransform {
+			template<typename AllocElement> struct AllocTransform {
 				using type = AllocElement::template alloc<AllocRegionManager>;
 			};
 			using raw_allocs = TypePackTransform<AllocTransform, TypePack<AllocElements...>>;
@@ -987,22 +879,18 @@ namespace natl {
 
 		public:
 			Alloc() noexcept : mIsInit(false), mAllocs() {}
-
-			Bool isInit() noexcept {
-				return mIsInit;
-			}
-
+			Bool isInit() noexcept { return mIsInit; }
 			Bool init() noexcept {
 				Bool& successful = true;
-				auto initSubAlloc = [&] <typename AllocElement> (AllocElement & allocElement) {
+				auto initSubAlloc = [&]<typename AllocElement>(AllocElement& allocElement) {
 					if (successful == false) {
 						return;
 					}
 					successful = allocElement.alloc.init();
 				};
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
 					(initSubAlloc(mAllocs.template get<vIndices>()), ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 
 				if (successful) {
 					mIsInit = true;
@@ -1013,19 +901,18 @@ namespace natl {
 			}
 			Bool deinit() noexcept {
 				Bool& successful = true;
-				auto deinitSubAlloc = [&] <typename AllocElement> (AllocElement & allocElement) {
+				auto deinitSubAlloc = [&]<typename AllocElement>(AllocElement& allocElement) {
 					Bool result = allocElement.alloc.deinit();
 					if (result == false) {
 						successful = false;
 					}
 				};
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
 					(deinitSubAlloc(mAllocs.template get<vIndices>()), ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 				mIsInit = false;
 				return successful;
 			}
-
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				if (!isPowerOf2<Size>(alignment) || alignment > size) {
 					Size power;
@@ -1051,17 +938,14 @@ namespace natl {
 					return rawAllocate(alignment, size, flags);
 				}
 			}
-
-			Bool deallocate(Byte* ptr) noexcept {
-				return region_manager::deallocate(ptr);
-			}
+			Bool deallocate(Byte* ptr) noexcept { return region_manager::deallocate(ptr); }
 
 		private:
 			ByteAllocResult rawAllocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				Bool& found = true;
 				ByteAllocResult allocResult;
 
-				auto subAlloc = [&] <typename AllocElement> (AllocElement & allocElement) {
+				auto subAlloc = [&]<typename AllocElement>(AllocElement& allocElement) {
 					if (found) {
 						return;
 					}
@@ -1071,9 +955,9 @@ namespace natl {
 					}
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
 					(subAlloc(mAllocs.template get<vIndices>()), ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 
 				if (!found) {
 					allocResult.mPtr = nullptr;
@@ -1084,7 +968,7 @@ namespace natl {
 			}
 			void rawDeallocate(Byte* ptr, const Size size) noexcept {
 				Bool& found = true;
-				auto subDealloc = [&] <typename AllocElement> (AllocElement & allocElement) {
+				auto subDealloc = [&]<typename AllocElement>(AllocElement& allocElement) {
 					if (found) {
 						return;
 					}
@@ -1094,25 +978,28 @@ namespace natl {
 					}
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
 					(subDealloc(mAllocs.template get<vIndices>()), ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 			}
+
 		public:
-			Bool optimize(const TimeoutTraker timeoutTraker) noexcept requires(isOptimizable) {
+			Bool optimize(const TimeoutTraker timeoutTraker) noexcept
+				requires(isOptimizable)
+			{
 				Array<Bool, allocs_tuple::tupleSize> optimizeDoneArray;
 				Size allocCount = 0;
 
-				auto hasOptimize = [&] <typename AllocElement, Size Index> (AllocElement&, TypeValue<Index>) {
+				auto hasOptimize = [&]<typename AllocElement, Size Index>(AllocElement&, TypeValue<Index>) {
 					optimizeDoneArray[Index] = !AllocElement::isOptimizable;
 					allocCount++;
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
-					(hasOptimize(mAllocs.template get<vIndices>(), TypeValue<vIndices>{}) && ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
+					(hasOptimize(mAllocs.template get<vIndices>(), TypeValue<vIndices> {}) && ...);
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 
-				auto splitTimeoutOptimizeAlloc = [&] <typename AllocElement, Size Index> (AllocElement & allocElement, TypeValue<Index>) {
+				auto splitTimeoutOptimizeAlloc = [&]<typename AllocElement, Size Index>(AllocElement& allocElement, TypeValue<Index>) {
 					if (optimizeDoneArray[Index] && timeoutTraker.isTimedOut()) {
 						return;
 					}
@@ -1127,15 +1014,15 @@ namespace natl {
 					}
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
-					(splitTimeoutOptimizeAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices>{}) && ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
+					(splitTimeoutOptimizeAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices> {}) && ...);
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 
 				if (timeoutTraker.isTimedOut()) {
 					return false;
 				}
 
-				auto optimizeAlloc = [&] <typename AllocElement, Size Index> (AllocElement & allocElement, TypeValue<Index>) {
+				auto optimizeAlloc = [&]<typename AllocElement, Size Index>(AllocElement& allocElement, TypeValue<Index>) {
 					if (optimizeDoneArray[Index] || timeoutTraker.isTimedOut()) {
 						return;
 					}
@@ -1147,27 +1034,29 @@ namespace natl {
 					}
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
-					(optimizeAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices>{}) && ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
+					(optimizeAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices> {}) && ...);
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 
 				return timeoutTraker.isTimedOut();
 			}
-			Size mesh(const TimeoutTraker timeoutTraker, f32 freeRatioThreshold, Size maxMeshAttemptsPerAllocator) noexcept requires(isMeshable) {
+			Size mesh(const TimeoutTraker timeoutTraker, f32 freeRatioThreshold, Size maxMeshAttemptsPerAllocator) noexcept
+				requires(isMeshable)
+			{
 				Array<Bool, allocs_tuple::tupleSize> meshDoneArray;
 				Size allocCount = 0;
 				Size meshCount = 0;
 
-				auto hasMesh = [&] <typename AllocElement, Size Index> (AllocElement&, TypeValue<Index>) {
+				auto hasMesh = [&]<typename AllocElement, Size Index>(AllocElement&, TypeValue<Index>) {
 					meshDoneArray[Index] = !AllocElement::isOptimizable;
 					allocCount++;
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
-					(hasMesh(mAllocs.template get<vIndices>(), TypeValue<vIndices>{}) && ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
+					(hasMesh(mAllocs.template get<vIndices>(), TypeValue<vIndices> {}) && ...);
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 
-				auto splitTimeoutMeshAlloc = [&] <typename AllocElement, Size Index> (AllocElement & allocElement, TypeValue<Index>) {
+				auto splitTimeoutMeshAlloc = [&]<typename AllocElement, Size Index>(AllocElement& allocElement, TypeValue<Index>) {
 					if (meshDoneArray[Index] && timeoutTraker.isTimedOut()) {
 						return;
 					}
@@ -1182,15 +1071,15 @@ namespace natl {
 					}
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
-					(splitTimeoutMeshAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices>{}) && ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
+					(splitTimeoutMeshAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices> {}) && ...);
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 
 				if (timeoutTraker.isTimedOut()) {
 					return meshCount;
 				}
 
-				auto meshAlloc = [&] <typename AllocElement, Size Index> (AllocElement & allocElement, TypeValue<Index>) {
+				auto meshAlloc = [&]<typename AllocElement, Size Index>(AllocElement& allocElement, TypeValue<Index>) {
 					if (meshDoneArray[Index] || timeoutTraker.isTimedOut()) {
 						return;
 					}
@@ -1200,30 +1089,28 @@ namespace natl {
 					}
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
-					(meshAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices>{}) && ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
+					(meshAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices> {}) && ...);
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 
 				return meshCount;
 			}
-
-			static void merge(Alloc* targetAlloc, Alloc* donorAlloc) noexcept requires(isMergeable) {
-				auto mergeAlloc = [&] <typename AllocElement> (AllocElement & target, AllocElement & donor) {
+			static void merge(Alloc* targetAlloc, Alloc* donorAlloc) noexcept
+				requires(isMergeable)
+			{
+				auto mergeAlloc = [&]<typename AllocElement>(AllocElement& target, AllocElement& donor) {
 					Decay<AllocElement>::merge(target, donor);
 				};
 
-				[&] <Size... vIndices> (IndexSequence<vIndices...>) {
-					(mergeAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices>{}) && ...);
-				}(MakeIndexSequence<sizeof...(AllocElements)>{});
-			};
+				[&]<Size... vIndices>(IndexSequence<vIndices...>) {
+					(mergeAlloc(mAllocs.template get<vIndices>(), TypeValue<vIndices> {}) && ...);
+				}(MakeIndexSequence<sizeof...(AllocElements)> {});
+			}
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
 	template<template<typename> typename PrimaryAlloc, template<typename> typename FallBackAlloc>
-		requires(IsAllocComposerC<PrimaryAlloc>&& IsAllocComposerC<FallBackAlloc>)
+		requires(IsAllocComposerC<PrimaryAlloc> && IsAllocComposerC<FallBackAlloc>)
 	struct FallbackAllocComposer {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
@@ -1233,24 +1120,17 @@ namespace natl {
 			using primary_alloc = PrimaryAlloc<AllocRegionManager>;
 			using fallback_alloc = PrimaryAlloc<AllocRegionManager>;
 
-			constexpr static inline Bool isMeshable = (primary_alloc::isMeshable || fallback_alloc::isMeshable);
-			constexpr static inline Bool isMergeable = (primary_alloc::isMergeable || fallback_alloc::isMergeable);
-			constexpr static inline Bool isOptimizable = (primary_alloc::isOptimizable || fallback_alloc::isOptimizable);
+			constexpr inline static Bool isMeshable = (primary_alloc::isMeshable || fallback_alloc::isMeshable);
+			constexpr inline static Bool isMergeable = (primary_alloc::isMergeable || fallback_alloc::isMergeable);
+			constexpr inline static Bool isOptimizable = (primary_alloc::isOptimizable || fallback_alloc::isOptimizable);
 
 		private:
 			primary_alloc mPrimaryAlloc;
 			fallback_alloc mFallbackAlloc;
 
 		public:
-			Alloc() noexcept
-				: mPrimaryAlloc(nullptr)
-				, mFallbackAlloc(nullptr) {
-			}
-
-			Bool isInit() noexcept {
-				return mPrimaryAlloc.isInit() && mFallbackAlloc.isInit();
-			}
-
+			Alloc() noexcept : mPrimaryAlloc(nullptr), mFallbackAlloc(nullptr) {}
+			Bool isInit() noexcept { return mPrimaryAlloc.isInit() && mFallbackAlloc.isInit(); }
 			Bool init() noexcept {
 				if (!mPrimaryAlloc.init()) {
 					return false;
@@ -1261,14 +1141,12 @@ namespace natl {
 				}
 				return true;
 			}
-
 			Bool deinit() noexcept {
 				Bool successful = true;
 				successful = successful && mPrimaryAlloc.deinit();
 				successful = successful && mFallbackAlloc.deinit();
 				return successful;
 			}
-
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				ByteAllocResult byteAllocResult = mPrimaryAlloc.allocate(alignment, size, flags);
 				if (byteAllocResult.ptr == nullptr) {
@@ -1276,12 +1154,10 @@ namespace natl {
 				}
 				return byteAllocResult;
 			}
-
-			Bool deallocate(Byte* ptr) noexcept {
-				return region_manager::deallocate(ptr);
-			}
-
-			Bool optimize(const TimeoutTraker timeoutTraker) noexcept requires(isOptimizable) {
+			Bool deallocate(Byte* ptr) noexcept { return region_manager::deallocate(ptr); }
+			Bool optimize(const TimeoutTraker timeoutTraker) noexcept
+				requires(isOptimizable)
+			{
 				Size allocCount = asNumber(primary_alloc::isOptimizable) + asNumber(fallback_alloc::isOptimizable);
 
 				Bool completed = false;
@@ -1306,7 +1182,9 @@ namespace natl {
 
 				return completed;
 			}
-			Size mesh(const TimeoutTraker timeoutTraker, f32 freeRatioThreshold, Size maxMeshAttemptsPerAllocator) noexcept requires(isMeshable) {
+			Size mesh(const TimeoutTraker timeoutTraker, f32 freeRatioThreshold, Size maxMeshAttemptsPerAllocator) noexcept
+				requires(isMeshable)
+			{
 				Size allocCount = asNumber(primary_alloc::isMeshable) + asNumber(fallback_alloc::isMeshable);
 				Size meshCount = 0;
 
@@ -1328,46 +1206,37 @@ namespace natl {
 
 				return completed;
 			}
-			static Bool merge(Alloc* targetAlloc, Alloc* donorAlloc) noexcept requires(isMergeable) {
+			static Bool merge(Alloc* targetAlloc, Alloc* donorAlloc) noexcept
+				requires(isMergeable)
+			{
 				primary_alloc::merge(targetAlloc->mFallbackAlloc, donorAlloc->mFallbackAlloc);
 				fallback_alloc::merge(targetAlloc->mFallbackAlloc, donorAlloc->mFallbackAlloc);
-			};
+			}
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
 	struct OsAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
 		public:
-			constexpr static inline Bool isMeshable = false;
+			constexpr inline static Bool isMeshable = false;
 			using region_manager = AllocRegionManager::template rebind<isMeshable, Alloc>;
 
 		private:
 			Size mAllocCount;
 
 		public:
-			Alloc() noexcept : mAllocCount(0) {};
-
-			Bool isInit() noexcept {
-				return true;
-			}
-
+			Alloc() noexcept : mAllocCount(0) {}
+			Bool isInit() noexcept { return true; }
 			Bool init() noexcept {
 				mAllocCount = 0;
 				return true;
-			};
-
-			Bool deinit() noexcept {
-				return mAllocCount != 0;
 			}
-
+			Bool deinit() noexcept { return mAllocCount != 0; }
 			ByteAllocResult allocate(Size alignment, Size size, const AllocateFlags flags) noexcept {
 				if (region_manager::memoryRegionOffset != 0 && alignment > region_manager::memoryRegionOffset) {
-					return ByteAllocResult{};
+					return ByteAllocResult {};
 				}
 				if (region_manager::memoryRegionOffset != 0) {
 					size = max<Size>(region_manager::regionSize, size);
@@ -1382,7 +1251,6 @@ namespace natl {
 				}
 				return result;
 			}
-
 			Bool deallocate(Byte* ptr) noexcept override {
 				if (region_manager::memoryRegionOffset != 0) {
 					ptr = alignDown(ptr, region_manager::regionSize);
@@ -1395,65 +1263,41 @@ namespace natl {
 					return false;
 				}
 			}
-
-			Bool isFull() noexcept {
-				return false;
-			}
-			Bool isEmpty() noexcept {
-				return mAllocCount == 0;
-			}
-			Bool couldOwn(Byte*) noexcept {
-				return true;
-			}
-			Size capacity() noexcept {
-				return Limits<Size>::max();
-			}
-			Size freeCapacity() noexcept {
-				return Limits<Size>::max();
-			}
+			Bool isFull() noexcept { return false; }
+			Bool isEmpty() noexcept { return mAllocCount == 0; }
+			Bool couldOwn(Byte*) noexcept { return true; }
+			Size capacity() noexcept { return Limits<Size>::max(); }
+			Size freeCapacity() noexcept { return Limits<Size>::max(); }
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
-	template<Size vSize, Size vAlignment>
-	struct SignalStackAllocRoot  {
+	template<Size vSize, Size vAlignment> struct SignalStackAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
 		public:
-			constexpr static inline Bool isMeshable = false;
+			constexpr inline static Bool isMeshable = false;
 			using region_manager = AllocRegionManager::template rebind<isMeshable, Alloc>;
 			// TODO what happens if region manager expects data to be alinged to region size
 			//constexpr static inline Size alignment = max<Size>(vAlignment, region_manager::regionSize);
-			constexpr static inline Size alignment = vAlignment;
+			constexpr inline static Size alignment = vAlignment;
 
 		private:
 			alignas(alignment) Array<Byte, vSize> mStorage;
 			Bool allocated;
 
 		public:
-			Alloc() noexcept
-				: mStorage()
-				, allocated(false) {
-			};
-
-			Bool isInit() noexcept {
-				return true;
-			}
-
+			Alloc() noexcept : mStorage(), allocated(false) {}
+			Bool isInit() noexcept { return true; }
 			Bool init() noexcept {
 				allocated = false;
 				region_manager::initRegion(mStorage.data(), this);
 				return true;
-			};
-
+			}
 			Bool deinit() noexcept {
 				allocated = false;
 				return true;
 			}
-
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				ByteAllocResult result;
 				AlignPtrExpect alignExpect = alignPtr(alignment, size, region_manager::getMemoryPtr(mStorage.data()), freeCapacity());
@@ -1471,7 +1315,6 @@ namespace natl {
 
 				return result;
 			}
-
 			Bool deallocate(Byte* ptr) noexcept override {
 				if (!couldOwn(ptr)) {
 					return false;
@@ -1479,37 +1322,21 @@ namespace natl {
 				allocated = false;
 				return true;
 			}
-
-			Bool isFull() noexcept {
-				return allocated == true;
-			}
-			Bool isEmpty() noexcept {
-				return allocated == false;
-			}
-			Bool couldOwn(Byte* ptr) noexcept {
-				return ptr >= mStorage.data() && ptr < (mStorage.data() + capacity());
-			}
-			Size capacity() noexcept {
-				return region_manager::memorySize;
-			}
-			Size freeCapacity() noexcept {
-				return allocated == true ? 0 : capacity();
-			}
+			Bool isFull() noexcept { return allocated == true; }
+			Bool isEmpty() noexcept { return allocated == false; }
+			Bool couldOwn(Byte* ptr) noexcept { return ptr >= mStorage.data() && ptr < (mStorage.data() + capacity()); }
+			Size capacity() noexcept { return region_manager::memorySize; }
+			Size freeCapacity() noexcept { return allocated == true ? 0 : capacity(); }
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
-	template<Size vSize, typename RegionAlloc>
-	struct SignalAllocRoot {
-
+	template<Size vSize, typename RegionAlloc> struct SignalAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
 		public:
 			using region_alloc = RegionAlloc;
-			constexpr static inline Bool isMeshable = false;
+			constexpr inline static Bool isMeshable = false;
 			using region_manager = AllocRegionManager::template rebind<isMeshable, Alloc>;
 
 		private:
@@ -1519,16 +1346,8 @@ namespace natl {
 			Bool* allocated;
 
 		public:
-			Alloc() noexcept
-				: mRegion(nullptr)
-				, mMemory(nullptr)
-				, mSize(0)
-				, allocated(false) {};
-
-			Bool isInit() noexcept {
-				return mMemory != nullptr;
-			}
-
+			Alloc() noexcept : mRegion(nullptr), mMemory(nullptr), mSize(0), allocated(false) {}
+			Bool isInit() noexcept { return mMemory != nullptr; }
 			Bool init() noexcept {
 				ByteAllocResult result = region_alloc::allocateAligned(region_manager::regionSize, vSize);
 				if (result.mPtr == nullptr) {
@@ -1542,8 +1361,7 @@ namespace natl {
 				mSize = result.mSize;
 				allocated = false;
 				return true;
-			};
-
+			}
 			Bool deinit() noexcept {
 				if (mRegion) {
 					region_manager::removeAlloc(mRegion, this);
@@ -1558,7 +1376,6 @@ namespace natl {
 				allocated = false;
 				return true;
 			}
-
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				ByteAllocResult result;
 				AlignPtrExpect alignExpect = alignPtr(alignment, size, mMemory + mSize, freeCapacity());
@@ -1576,7 +1393,6 @@ namespace natl {
 
 				return result;
 			}
-
 			Bool deallocate(Byte* ptr) noexcept override {
 				if (!couldOwn(ptr)) {
 					return false;
@@ -1584,37 +1400,21 @@ namespace natl {
 				allocated = false;
 				return true;
 			}
-
-			Bool isFull() noexcept {
-				return allocated == true;
-			}
-			Bool isEmpty() noexcept {
-				return allocated == false;
-			}
-			Bool couldOwn(Byte* ptr) noexcept {
-				return ptr >= mMemory && ptr < (mMemory + capacity());
-			}
-			Size capacity() noexcept {
-				return max<Size>(mSize, vSize);
-			}
-			Size freeCapacity() noexcept {
-				return allocated == true ? 0 : capacity();
-			}
+			Bool isFull() noexcept { return allocated == true; }
+			Bool isEmpty() noexcept { return allocated == false; }
+			Bool couldOwn(Byte* ptr) noexcept { return ptr >= mMemory && ptr < (mMemory + capacity()); }
+			Size capacity() noexcept { return max<Size>(mSize, vSize); }
+			Size freeCapacity() noexcept { return allocated == true ? 0 : capacity(); }
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
-	template<typename RegionAlloc>
-	struct MonotonicAllocRoot {
-
+	template<typename RegionAlloc> struct MonotonicAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
 		public:
 			using region_alloc = RegionAlloc;
-			constexpr static inline Bool isMeshable = false;
+			constexpr inline static Bool isMeshable = false;
 			using region_manager = AllocRegionManager::template rebind<isMeshable, Alloc>;
 
 		private:
@@ -1623,15 +1423,8 @@ namespace natl {
 			Size mSize;
 
 		public:
-			Alloc() noexcept
-				: mRegion(nullptr)
-				, mMemory(nullptr)
-				, mSize(0) {};
-
-			Bool isInit() noexcept {
-				return mMemory != nullptr;
-			}
-
+			Alloc() noexcept : mRegion(nullptr), mMemory(nullptr), mSize(0) {}
+			Bool isInit() noexcept { return mMemory != nullptr; }
 			Bool init() noexcept {
 				ByteAllocResult region = region_manager::template regionAllocate<region_alloc>();
 				if (region.mPtr == nullptr) {
@@ -1643,8 +1436,7 @@ namespace natl {
 				mMemory = region_manager::getMemoryPtr(mRegion);
 				mSize = 0;
 				return true;
-			};
-
+			}
 			Bool deinit() noexcept {
 				if (mRegion) {
 					region_manager::removeAlloc(mRegion, this);
@@ -1658,7 +1450,6 @@ namespace natl {
 				mSize = 0;
 				return true;
 			}
-
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				ByteAllocResult result;
 
@@ -1676,52 +1467,33 @@ namespace natl {
 
 				return result;
 			}
-
-			Bool deallocate(Byte*) noexcept override {
-				return true;
-			}
-
-			Bool isFull() noexcept {
-				return mSize == region_manager::memorySize;
-			}
-			Bool isEmpty() noexcept {
-				return mSize == 0;
-			}
-			Bool couldOwn(Byte* ptr) noexcept {
-				return ptr >= mMemory && ptr < (mMemory + region_manager::memorySize);
-			}
-			Size capacity() noexcept {
-				return region_manager::memorySize;
-			}
-			Size freeCapacity() noexcept {
-				return region_manager::memorySize - mSize;
-			}
+			Bool deallocate(Byte*) noexcept override { return true; }
+			Bool isFull() noexcept { return mSize == region_manager::memorySize; }
+			Bool isEmpty() noexcept { return mSize == 0; }
+			Bool couldOwn(Byte* ptr) noexcept { return ptr >= mMemory && ptr < (mMemory + region_manager::memorySize); }
+			Size capacity() noexcept { return region_manager::memorySize; }
+			Size freeCapacity() noexcept { return region_manager::memorySize - mSize; }
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
 	template<Size vBlockSize, typename RegionAlloc>
 		requires(vBlockSize >= 16)
 	struct SlabListAllocRoot {
-
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
 		public:
 			using region_alloc = RegionAlloc;
-			constexpr static inline Bool isMeshable = region_alloc::isMeshable;
+			constexpr inline static Bool isMeshable = region_alloc::isMeshable;
 			using region_manager = AllocRegionManager::template rebind<isMeshable, Alloc>;
 			using can_mesh_result_type = CanMeshResult<Alloc>;
 
 		private:
-			constexpr static inline Size subMaskSize = TypeBitSize<Size>;
+			constexpr inline static Size subMaskSize = TypeBitSize<Size>;
 			using mask_type = natl::Array<Size, natl::math::divCeil<Size>(region_manager::memorySize / vBlockSize, subMaskSize)>;
-			constexpr static inline Size maxBlocks = region_manager::memorySize / vBlockSize;
-			constexpr static inline Size freeTag = allocRootTag;
-			constexpr static inline Size blockSize = vBlockSize;
-
+			constexpr inline static Size maxBlocks = region_manager::memorySize / vBlockSize;
+			constexpr inline static Size freeTag = allocRootTag;
+			constexpr inline static Size blockSize = vBlockSize;
 			struct BlockMetaData {
 				Size mTag;
 				BlockMetaData* mNext;
@@ -1735,18 +1507,8 @@ namespace natl {
 			BlockMetaData* mRightmostFreeBlock;
 
 		public:
-			Alloc() noexcept
-				: mRegion(nullptr)
-				, mMemory(nullptr)
-				, mFreeCount(0)
-				, mFreeBlock(nullptr)
-				, mRightmostFreeBlock(nullptr) {
-			};
-
-			Bool isInit() noexcept {
-				return mMemory != nullptr;
-			}
-
+			Alloc() noexcept : mRegion(nullptr), mMemory(nullptr), mFreeCount(0), mFreeBlock(nullptr), mRightmostFreeBlock(nullptr) {}
+			Bool isInit() noexcept { return mMemory != nullptr; }
 			Bool init() noexcept {
 				ByteAllocResult region = region_manager::template regionAllocate<region_alloc>();
 				if (region.mPtr == nullptr) {
@@ -1760,8 +1522,7 @@ namespace natl {
 				mFreeBlock = nullptr;
 				mRightmostFreeBlock = reinterpret_cast<BlockMetaData*>(mMemory);
 				return true;
-			};
-
+			}
 			Bool deinit() noexcept {
 				if (mRegion) {
 					region_manager::removeAlloc(mRegion, this);
@@ -1777,7 +1538,6 @@ namespace natl {
 				mRightmostFreeBlock = nullptr;
 				return true;
 			}
-
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				ByteAllocResult result;
 
@@ -1830,42 +1590,22 @@ namespace natl {
 				mFreeCount++;
 				return true;
 			}
-
-			Bool isFull() noexcept {
-				return mFreeCount == 0 || !isRootAlloc();
-			}
-			Bool isEmpty() noexcept {
-				return mFreeCount == maxBlocks && (isRootAlloc() ? allocCount() == 1 : true);
-			}
-			Bool couldOwn(Byte* ptr) noexcept {
-				return ptr >= mMemory && ptr < (mMemory + region_manager::getMemorySize());
-			}
-			Size capacity() noexcept {
-				return maxBlocks * vBlockSize;
-			}
-			Size freeCapacity() noexcept {
-				return isRootAlloc() ? mFreeCount * vBlockSize : 0;
-			}
-
-			Bool isRootAlloc() noexcept {
-				return region_manager::isRootAlloc(mRegion, this);
-			}
-			Size allocCount() noexcept {
-				return region_manager::allocCount(mRegion);
-			}
-			Size maxAllocCount() noexcept {
-				return region_manager::maxAllocCount(mRegion);
-			}
-			Byte* getRegion() noexcept {
-				return mRegion;
-			}
-
+			Bool isFull() noexcept { return mFreeCount == 0 || !isRootAlloc(); }
+			Bool isEmpty() noexcept { return mFreeCount == maxBlocks && (isRootAlloc() ? allocCount() == 1 : true); }
+			Bool couldOwn(Byte* ptr) noexcept { return ptr >= mMemory && ptr < (mMemory + region_manager::getMemorySize()); }
+			Size capacity() noexcept { return maxBlocks * vBlockSize; }
+			Size freeCapacity() noexcept { return isRootAlloc() ? mFreeCount * vBlockSize : 0; }
+			Bool isRootAlloc() noexcept { return region_manager::isRootAlloc(mRegion, this); }
+			Size allocCount() noexcept { return region_manager::allocCount(mRegion); }
+			Size maxAllocCount() noexcept { return region_manager::maxAllocCount(mRegion); }
+			Byte* getRegion() noexcept { return mRegion; }
 			static Byte* meshNormilizePtr(const Alloc* rootAlloc, const Alloc* donorAlloc, Byte* ptr) noexcept {
 				return rootAlloc->mMemory + (ptr - donorAlloc->mMemory);
 			}
+
 		private:
 			const mask_type getFreeMask() noexcept {
-				mask_type mask{};
+				mask_type mask {};
 				const BlockMetaData* current = mFreeBlock;
 
 				while (current != nullptr) {
@@ -1886,9 +1626,8 @@ namespace natl {
 				}
 				return mask;
 			}
-
 			static mask_type getNotFreeMask(mask_type freeMask) noexcept {
-				mask_type notFreeMask{};
+				mask_type notFreeMask {};
 				for (Size maskIndex = 0; maskIndex < freeMask.size(); maskIndex++) {
 					notFreeMask[maskIndex] = ~freeMask[maskIndex];
 				}
@@ -1904,15 +1643,15 @@ namespace natl {
 			}
 
 		public:
-
-			static can_mesh_result_type canMesh(Size maxMeshMoves, Alloc* allocA, Alloc* allocB) noexcept requires(region_alloc::isMeshable) {
+			static can_mesh_result_type canMesh(Size maxMeshMoves, Alloc* allocA, Alloc* allocB) noexcept
+				requires(region_alloc::isMeshable)
+			{
 				can_mesh_result_type result;
 				result.mCanMesh = false;
 
 				if (!region_manager::template canMesh<region_alloc>(result, maxMeshMoves, allocA, allocB)) {
 					return result;
 				}
-
 
 				mask_type targetNotFreeMask = getNotFreeMask(result.mTargetAlloc->getFreeMask());
 				mask_type donorNotFreeMask = getNotFreeMask(result.mDonorAlloc->getFreeMask());
@@ -1926,15 +1665,15 @@ namespace natl {
 				result.mCanMesh = true;
 				return result;
 			}
-
-			static void meshMemcpy(Alloc* targetAlloc, Alloc* donorAlloc) noexcept requires(region_alloc::isMeshable) {
+			static void meshMemcpy(Alloc* targetAlloc, Alloc* donorAlloc) noexcept
+				requires(region_alloc::isMeshable)
+			{
 				mask_type targetFreeMask = targetAlloc->getFreeMask();
 				mask_type donorFreeMask = donorAlloc->getFreeMask();
 
 				natl::Array<Size, maxBlocks> freePages;
 				Size freePagesSize = 0;
 				mask_type donorNonFreeMask = getNotFreeMask(donorFreeMask);
-
 
 				for (Size maskIndex = 0; maskIndex < donorNonFreeMask.size(); maskIndex++) {
 					Size& targetFreeSubmask = targetFreeMask[maskIndex];
@@ -1977,40 +1716,36 @@ namespace natl {
 				Size donorNotFreeCount = maxBlocks - donorAlloc->mFreeCount;
 				targetAlloc->mFreeCount -= donorNotFreeCount;
 			}
-
-			static void mesh(Alloc* targetAlloc, Alloc* donorAlloc) noexcept requires(region_alloc::isMeshable) {
+			static void mesh(Alloc* targetAlloc, Alloc* donorAlloc) noexcept
+				requires(region_alloc::isMeshable)
+			{
 				allocPartMesh<Alloc, region_manager, region_alloc>(targetAlloc, donorAlloc, meshMemcpy);
 			}
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
-	template<typename RegionAlloc>
-	struct FreeListAllocRoot {
-
+	template<typename RegionAlloc> struct FreeListAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
 		public:
 			using region_alloc = RegionAlloc;
-			constexpr static inline Bool isMeshable = region_alloc::isMeshable;
+			constexpr inline static Bool isMeshable = region_alloc::isMeshable;
 			using region_manager = AllocRegionManager::template rebind<isMeshable, Alloc>;
 
 		private:
 			struct BlockMetaData {
 				Size mIsFree : 1;
-				Size mTag : 63;
+				Size mTag    : 63;
 				Size mSize;
 				BlockMetaData* mNext;
 				BlockMetaData* mPrevious;
 			};
-			constexpr static inline Size blockMetaDataSize = sizeof(BlockMetaData);
-			constexpr static inline Size tagValue = 0x0FFFFFFFFFFFFFFF & allocRootTag;
-			constexpr static inline Size isTargetSentinal = Limits<Size>::max();
-			constexpr static inline Size minMeshNewBlockSize = blockMetaDataSize * 2;
-			constexpr static inline Size maxFreeCapacity = region_manager::memorySize - blockMetaDataSize;
+			constexpr inline static Size blockMetaDataSize = sizeof(BlockMetaData);
+			constexpr inline static Size tagValue = 0x0FFFFFFFFFFFFFFF & allocRootTag;
+			constexpr inline static Size isTargetSentinal = Limits<Size>::max();
+			constexpr inline static Size minMeshNewBlockSize = blockMetaDataSize * 2;
+			constexpr inline static Size maxFreeCapacity = region_manager::memorySize - blockMetaDataSize;
 
 		private:
 			Byte* mRegion;
@@ -2021,25 +1756,12 @@ namespace natl {
 
 		private:
 			void corruptedFreeList() noexcept {}
-			BlockMetaData* ptrToMetaData(Byte* ptr) noexcept {
-				return reinterpret_cast<BlockMetaData*>(ptr - blockMetaDataSize);
-			}
-			Byte* metaDataToData(BlockMetaData* metaData) noexcept {
-				return reinterpret_cast<Byte*>(metaData) + blockMetaDataSize;
-			}
+			BlockMetaData* ptrToMetaData(Byte* ptr) noexcept { return reinterpret_cast<BlockMetaData*>(ptr - blockMetaDataSize); }
+			Byte* metaDataToData(BlockMetaData* metaData) noexcept { return reinterpret_cast<Byte*>(metaData) + blockMetaDataSize; }
 
 		public:
-			Alloc() noexcept
-				: mRegion(nullptr)
-				, mMemory(nullptr)
-				, mFreeCapacity(0)
-				, mFreeBlock(nullptr)
-				, mAllocCount(0) {
-			};
-
-			Bool isInit() noexcept {
-				return mRegion != nullptr;
-			}
+			Alloc() noexcept : mRegion(nullptr), mMemory(nullptr), mFreeCapacity(0), mFreeBlock(nullptr), mAllocCount(0) {}
+			Bool isInit() noexcept { return mRegion != nullptr; }
 			Bool init() noexcept {
 				ByteAllocResult region = region_manager::template regionAllocate<region_alloc>();
 				if (region.mPtr == nullptr) {
@@ -2230,37 +1952,17 @@ namespace natl {
 
 				return true;
 			}
-
-			Bool isFull() noexcept {
-				return mFreeCapacity == 0 || !isRootAlloc();
-			}
-			Bool isEmpty() noexcept {
-				return mAllocCount == 0 && (isRootAlloc() ? allocCount() == 1 : true);
-			}
-			Bool couldOwn(Byte* ptr) noexcept {
-				return ptr >= mMemory && ptr < (mMemory + region_manager::getMemorySize());
-			}
-			Size capacity() noexcept {
-				return maxFreeCapacity;
-			}
-			Size freeCapacity() noexcept {
-				return isRootAlloc() ? mFreeCapacity : 0;
-			}
-
-			Bool isRootAlloc() noexcept {
-				return region_manager::isRootAlloc(mRegion, this);
-			}
-			Size allocCount() noexcept {
-				return region_manager::allocCount(mRegion);
-			}
-			Size maxAllocCount() noexcept {
-				return region_manager::maxAllocCount(mRegion);
-			}
-
+			Bool isFull() noexcept { return mFreeCapacity == 0 || !isRootAlloc(); }
+			Bool isEmpty() noexcept { return mAllocCount == 0 && (isRootAlloc() ? allocCount() == 1 : true); }
+			Bool couldOwn(Byte* ptr) noexcept { return ptr >= mMemory && ptr < (mMemory + region_manager::getMemorySize()); }
+			Size capacity() noexcept { return maxFreeCapacity; }
+			Size freeCapacity() noexcept { return isRootAlloc() ? mFreeCapacity : 0; }
+			Bool isRootAlloc() noexcept { return region_manager::isRootAlloc(mRegion, this); }
+			Size allocCount() noexcept { return region_manager::allocCount(mRegion); }
+			Size maxAllocCount() noexcept { return region_manager::maxAllocCount(mRegion); }
 			static Byte* meshNormilizePtr(const Alloc* targetAlloc, const Alloc* donorAlloc, Byte* ptr) noexcept {
 				return targetAlloc->mMemory + (ptr - donorAlloc->mMemory);
 			}
-
 			static Bool canMesh(const Alloc* targetAlloc, const Alloc* donorAlloc) noexcept {
 				if (!isMeshable) {
 					return false;
@@ -2393,7 +2095,8 @@ namespace natl {
 
 								targetBlock->mSize = newTargetSize;
 
-								BlockMetaData* donorInTargetBlock = reinterpret_cast<BlockMetaData*>(reinterpret_cast<Byte*>(targetStartBlock) + rDonorStart);
+								BlockMetaData* donorInTargetBlock =
+									reinterpret_cast<BlockMetaData*>(reinterpret_cast<Byte*>(targetStartBlock) + rDonorStart);
 								Byte* targetData = metaDataToData(donorInTargetBlock);
 								Byte* donorData = metaDataToData(donorBlock);
 								memcpy(targetData, donorData, rDonorSize);
@@ -2402,7 +2105,8 @@ namespace natl {
 								donorInTargetBlock->mIsFree = false;
 
 								if (targetExtraFullSize >= minMeshNewBlockSize) {
-									BlockMetaData* extraBlock = reinterpret_cast<BlockMetaData*>(reinterpret_cast<Byte*>(donorInTargetBlock) + donorFullSize);
+									BlockMetaData* extraBlock =
+										reinterpret_cast<BlockMetaData*>(reinterpret_cast<Byte*>(donorInTargetBlock) + donorFullSize);
 									extraBlock->mIsFree = true;
 									extraBlock->mTag = tagValue;
 									extraBlock->mSize = targetExtraFullSize - blockMetaDataSize;
@@ -2444,7 +2148,6 @@ namespace natl {
 			}
 
 		public:
-
 			static void mesh(Alloc* targetAlloc, Alloc* donorAlloc) noexcept {
 				meshFreeLists(targetAlloc, donorAlloc);
 
@@ -2455,29 +2158,24 @@ namespace natl {
 				region_alloc::mesh(targetAlloc->mRegion, region_manager::regionSize, donorAlloc->mRegion, region_manager::regionSize);
 			}
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
-	template<Size vBlockSize, typename RegionAlloc>
-	struct SlabBitmapAllocRoot {
-
+	template<Size vBlockSize, typename RegionAlloc> struct SlabBitmapAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
 		public:
 			using region_alloc = RegionAlloc;
-			constexpr static inline Bool isMeshable = region_alloc::isMeshable;
+			constexpr inline static Bool isMeshable = region_alloc::isMeshable;
 			using region_manager = AllocRegionManager::template rebind<isMeshable, Alloc>;
 			using can_mesh_result_type = CanMeshResult<Alloc>;
 			friend AllocRegionManager;
 
 		private:
 			using mask_type = natl::Array<Size, natl::math::divCeil<Size>(region_manager::memorySize / vBlockSize, TypeBitSize<Size>)>;
-			constexpr static inline Size blockSize = vBlockSize;
-			constexpr static inline Size maxBlocks = region_manager::memorySize / vBlockSize;
-			constexpr static inline Size blocksPreSubMask = TypeBitSize<Size>;
+			constexpr inline static Size blockSize = vBlockSize;
+			constexpr inline static Size maxBlocks = region_manager::memorySize / vBlockSize;
+			constexpr inline static Size blocksPreSubMask = TypeBitSize<Size>;
 
 		private:
 			Size mFreeCount;
@@ -2487,17 +2185,8 @@ namespace natl {
 			mask_type mNotFreeMask;
 
 		public:
-			Alloc() noexcept
-				: mFreeCount(0)
-				, mRegion(nullptr)
-				, mMemory(nullptr)
-				, mNotFreeMaskIndex(0)
-				, mNotFreeMask(mask_type{}) {};
-
-			Bool isInit() noexcept {
-				return mMemory != nullptr;
-			}
-
+			Alloc() noexcept : mFreeCount(0), mRegion(nullptr), mMemory(nullptr), mNotFreeMaskIndex(0), mNotFreeMask(mask_type {}) {}
+			Bool isInit() noexcept { return mMemory != nullptr; }
 			Bool init() noexcept {
 				ByteAllocResult region = region_manager::template regionAllocate<region_alloc>();
 				if (region.mPtr == nullptr) {
@@ -2509,10 +2198,9 @@ namespace natl {
 				mMemory = region_manager::getMemoryPtr(mRegion);
 				mFreeCount = maxBlocks;
 				mNotFreeMaskIndex = 0;
-				mNotFreeMask = mask_type{};
+				mNotFreeMask = mask_type {};
 				return true;
-			};
-
+			}
 			Bool deinit() noexcept {
 				if (mRegion) {
 					region_manager::removeAlloc(mRegion, this);
@@ -2523,10 +2211,9 @@ namespace natl {
 				mMemory = nullptr;
 				mFreeCount = 0;
 				mNotFreeMaskIndex = 0;
-				mNotFreeMask = mask_type{};
+				mNotFreeMask = mask_type {};
 				return true;
 			}
-
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				ByteAllocResult result;
 
@@ -2556,7 +2243,6 @@ namespace natl {
 				zeroAllocation(result, flags);
 				return result;
 			}
-
 			Bool deallocate(Byte* ptr) noexcept override {
 				if (!isRootAlloc()) {
 					mFreeCount++;
@@ -2573,41 +2259,21 @@ namespace natl {
 				mFreeCount++;
 				return true;
 			}
-
-			Bool isFull() noexcept {
-				return mFreeCount == 0 || !isRootAlloc();
-			}
-			Bool isEmpty() noexcept {
-				return mFreeCount == maxBlocks && (isRootAlloc() ? allocCount() == 1 : true);
-			}
-			Bool couldOwn(Byte* ptr) noexcept {
-				return ptr >= mMemory && ptr < mMemory + capacity();
-			}
-			Size capacity() noexcept {
-				return region_manager::getMemorySize();
-			}
-			Size freeCapacity() noexcept {
-				return isRootAlloc() ? mFreeCount * blockSize : 0;
-			}
-
-			Bool isRootAlloc() noexcept {
-				return region_manager::isRootAlloc(mRegion, this);
-			}
-			Size allocCount() noexcept {
-				return region_manager::allocCount(mRegion);
-			}
-			Size maxAllocCount() noexcept {
-				return region_manager::maxAllocCount(mRegion);
-			}
-			Byte* getRegion() noexcept {
-				return mRegion;
-			}
-
+			Bool isFull() noexcept { return mFreeCount == 0 || !isRootAlloc(); }
+			Bool isEmpty() noexcept { return mFreeCount == maxBlocks && (isRootAlloc() ? allocCount() == 1 : true); }
+			Bool couldOwn(Byte* ptr) noexcept { return ptr >= mMemory && ptr < mMemory + capacity(); }
+			Size capacity() noexcept { return region_manager::getMemorySize(); }
+			Size freeCapacity() noexcept { return isRootAlloc() ? mFreeCount * blockSize : 0; }
+			Bool isRootAlloc() noexcept { return region_manager::isRootAlloc(mRegion, this); }
+			Size allocCount() noexcept { return region_manager::allocCount(mRegion); }
+			Size maxAllocCount() noexcept { return region_manager::maxAllocCount(mRegion); }
+			Byte* getRegion() noexcept { return mRegion; }
 			static Byte* meshNormilizePtr(const Alloc* rootAlloc, const Alloc* donorAlloc, Byte* ptr) noexcept {
 				return rootAlloc->mMemory + (ptr - donorAlloc->mMemory);
 			}
-
-			static can_mesh_result_type canMesh(Size maxMeshMoves, Alloc* allocA, Alloc* allocB) noexcept requires(region_alloc::isMeshable) {
+			static can_mesh_result_type canMesh(Size maxMeshMoves, Alloc* allocA, Alloc* allocB) noexcept
+				requires(region_alloc::isMeshable)
+			{
 				can_mesh_result_type result;
 				if (!region_manager::template canMesh<region_alloc>(result, maxMeshMoves, allocA, allocB)) {
 					return result;
@@ -2622,8 +2288,9 @@ namespace natl {
 				result.mCanMesh = true;
 				return result;
 			}
-
-			static void meshMemcpy(Alloc* targetAlloc, Alloc* donorAlloc) noexcept requires(region_alloc::isMeshable) {
+			static void meshMemcpy(Alloc* targetAlloc, Alloc* donorAlloc) noexcept
+				requires(region_alloc::isMeshable)
+			{
 				Byte* targetBlocksPos = targetAlloc->mMemory;
 				Size* targetMaskPos = targetAlloc->mNotFreeMask.data();
 				Size* targetMaskEnd = targetAlloc->mNotFreeMask.data() + targetAlloc->mNotFreeMask.size();
@@ -2653,29 +2320,24 @@ namespace natl {
 				Size donorNotFreeCount = (maxBlocks - donorAlloc->mFreeCount);
 				targetAlloc->mFreeCount -= donorNotFreeCount;
 			}
-
-			static void mesh(Alloc* targetAlloc, Alloc* donorAlloc) noexcept requires(region_alloc::isMeshable) {
+			static void mesh(Alloc* targetAlloc, Alloc* donorAlloc) noexcept
+				requires(region_alloc::isMeshable)
+			{
 				allocPartMesh<Alloc, region_manager, region_alloc>(targetAlloc, donorAlloc, meshMemcpy);
 			}
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
-	template<template<typename> typename AllocComposer, typename SupportAlloc, Size vSmallThreadCount>
-	struct ThreadLocalAllocComposer {
-
+	template<template<typename> typename AllocComposer, typename SupportAlloc, Size vSmallThreadCount> struct ThreadLocalAllocComposer {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager> && (AllocRegionManager::threadLocal == true))
 		struct Alloc {
 		public:
-			constexpr static inline Size smallThreadCount = vSmallThreadCount;
-			constexpr static inline Bool isMeshable = false;
+			constexpr inline static Size smallThreadCount = vSmallThreadCount;
+			constexpr inline static Bool isMeshable = false;
 			using alloc_composer = AllocComposer<AllocRegionManager>;
 			using alloc_result = ByteAllocResult;
 			using region_manager = AllocRegionManager::template rebind<false>;
-
 			struct FreeList {
 			public:
 				struct Node {
@@ -2689,13 +2351,11 @@ namespace natl {
 			public:
 				FreeList() noexcept : mHead(nullptr), mSize(0) {}
 				FreeList(Node* headIn, Size* sizeIn) noexcept : mHead(headIn), mSize(sizeIn) {}
-
 				void push(Node* node) noexcept {
 					node->mNext = mHead;
 					mHead = node;
 					++mSize;
 				}
-
 				Node* pop() noexcept {
 					if (!mHead) {
 						mSize = 0;
@@ -2708,16 +2368,9 @@ namespace natl {
 					--mSize;
 					return node;
 				}
-
-				Bool empty() const noexcept {
-					return mHead == nullptr;
-				}
-
-				Size size() const noexcept {
-					return mSize;
-				}
+				Bool empty() const noexcept { return mHead == nullptr; }
+				Size size() const noexcept { return mSize; }
 			};
-
 			struct RemoteFreeList {
 			public:
 				struct Node {
@@ -2732,21 +2385,14 @@ namespace natl {
 				RemoteFreeList() noexcept : mHead(nullptr), mSize(0) {}
 				RemoteFreeList(const RemoteFreeList&) = delete;
 				RemoteFreeList& operator=(const RemoteFreeList&) = delete;
-
 				// Multi-producer
 				void push(Node* node) noexcept {
 					Node* oldHead = mHead.load(MemoryOrder::relaxed);
 					do {
 						node->mNext = oldHead;
-					} while (!mHead.compare_exchange_weak(
-						oldHead,
-						node,
-						MemoryOrder::release,
-						MemoryOrder::relaxed
-					));
+					} while (!mHead.compare_exchange_weak(oldHead, node, MemoryOrder::release, MemoryOrder::relaxed));
 					mSize.fetch_add(1, MemoryOrder::relaxed);
 				}
-
 				// Single-consumer
 				FreeList drain() noexcept {
 					Node* head = mHead.exchange(nullptr, MemoryOrder::acquire);
@@ -2755,15 +2401,9 @@ namespace natl {
 					return FreeList(head, dSize);
 				}
 				// Approximate
-				Size size() const noexcept {
-					return mSize.load(MemoryOrder::relaxed);
-				}
-
-				Bool isEmpty() const noexcept {
-					return size() == 0;
-				}
+				Size size() const noexcept { return mSize.load(MemoryOrder::relaxed); }
+				Bool isEmpty() const noexcept { return size() == 0; }
 			};
-
 			struct AllocInfo {
 				alloc_composer mAlloc;
 				AllocThreadId mAllocThreadId;
@@ -2771,11 +2411,7 @@ namespace natl {
 				Size mNumDeallocs;
 				FreeList mFreeList;
 				RemoteFreeList mRemoteFreeList;
-
-				Size liveAllocations() const noexcept {
-					return natl::math::subsat(mNumAllocs, mNumDeallocs);
-				}
-
+				Size liveAllocations() const noexcept { return natl::math::subsat(mNumAllocs, mNumDeallocs); }
 				void freeLists(FreeList& freeList) noexcept {
 					typename FreeList::Node* node = freeList.pop();
 					while (node != nullptr) {
@@ -2786,28 +2422,20 @@ namespace natl {
 						node = nextNode;
 					}
 				}
-
 				void emptyFreeLists() noexcept {
 					FreeList drainedFreeList = mRemoteFreeList.drain();
 					freeLists(drainedFreeList);
 					freeLists(mFreeList);
 				}
 			};
-
 			struct AllocInfoCompare {
-				Bool operator()(const AllocInfo& lhs, const AllocInfo& rhs) const noexcept {
-					return lhs.liveAllocations() < rhs.liveAllocations();
-				}
+				Bool operator()(const AllocInfo& lhs, const AllocInfo& rhs) const noexcept { return lhs.liveAllocations() < rhs.liveAllocations(); }
 			};
-
 			static Mutex mGlobalMutex;
 			static SmallDynArray<AllocInfo*, smallThreadCount, SupportAlloc> mAllThreadAllocs;
 			static PriorityQueue<AllocInfo*, SmallDynArray<AllocInfo*, smallThreadCount, SupportAlloc>, AllocInfoCompare> mFreeThreadAllocs;
-
-
 			struct ThreadAlloc {
 				AllocInfo* mAllocInfo;
-
 				ThreadAlloc() noexcept {
 					mGlobalMutex.lock();
 
@@ -2834,25 +2462,16 @@ namespace natl {
 			static thread_local ThreadAlloc mThreadAlloc;
 
 		public:
-			Bool isInit() noexcept {
-				return true;
-			}
-			Bool init() noexcept {
-				return true;
-			}
-			Bool deinit() noexcept {
-				return true;
-			}
-
+			Bool isInit() noexcept { return true; }
+			Bool init() noexcept { return true; }
+			Bool deinit() noexcept { return true; }
 			alloc_result allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 				alloc_result result = mThreadAlloc->mAllocInfo->mAlloc.allocate(alignment, max<Size>(16, size), flags);
 				if (result.mPtr != 0) {
 					mThreadAlloc->mAllocInfo->mNumAllocs += 1;
 				}
 				return result;
-
 			}
-
 			Bool deallocate(Byte* ptr) noexcept {
 				AllocThreadId allocationsThreadId = region_manager::getAllocThreadId(ptr);
 				AllocInfo* allocInfo = bitCast<AllocInfo*>(allocationsThreadId);
@@ -2871,16 +2490,10 @@ namespace natl {
 
 				return true;
 			}
-
-			alloc_composer& getThreadLocalAlloc() noexcept {
-				return mThreadAlloc.mAllocInfo->mAlloc;
-			}
+			alloc_composer& getThreadLocalAlloc() noexcept { return mThreadAlloc.mAllocInfo->mAlloc; }
 		};
-
-		template<typename AllocRegionManager>
-		using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
 	};
-
 	template<template<typename> typename AllocComposer, typename AllocRegionManager>
 		requires(IsAllocComposerC<AllocComposer> && IsAllocRegionManagerC<AllocRegionManager>)
 	struct BindAllocComposer {
@@ -2889,30 +2502,22 @@ namespace natl {
 		using alloc_composer = AllocComposer<AllocRegionManager>;
 		using alloc_result = ByteAllocResult;
 		using region_manager = AllocRegionManager;
-		constexpr static inline Bool isMeshable = alloc_composer::isMeshable;
+		constexpr inline static Bool isMeshable = alloc_composer::isMeshable;
 
 	private:
 		alloc_composer mAllocComposer;
 
 	public:
-		constexpr BindAllocComposer() noexcept : mAllocComposer() {};
+		constexpr BindAllocComposer() noexcept : mAllocComposer() {}
 		constexpr ~BindAllocComposer() noexcept = default;
 
 	public:
-		Bool isInit() noexcept {
-			return mAllocComposer.isInit();
-		}
-		Bool init() noexcept {
-			return mAllocComposer.init();
-		}
-		Bool deinit() noexcept {
-			return mAllocComposer.deinit();
-		}
-
+		Bool isInit() noexcept { return mAllocComposer.isInit(); }
+		Bool init() noexcept { return mAllocComposer.init(); }
+		Bool deinit() noexcept { return mAllocComposer.deinit(); }
 		alloc_result allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
 			return mAllocComposer.allocate(alignment, size, flags);
 		}
-
 		Bool deallocate(Byte* ptr) noexcept {
 			if (!ptr) {
 				return false;
@@ -2930,14 +2535,12 @@ namespace natl {
 				return mAllocComposer.deallocate(bytePtr);
 			}
 		}
-
-		alloc_composer& getAlloc() noexcept {
-			return mAllocComposer;
-		}
+		alloc_composer& getAlloc() noexcept { return mAllocComposer; }
 	};
-
 	// Unique is used to prevent C2086 because MSVC does not mangle vftable names fully for auto& template parameters
-	template <auto& vBindedAllocComposer, auto Unique = []() {}>
+	template<auto& vBindedAllocComposer, auto Unique =
+											 []() {
+											 }>
 		requires(IsBindedAllocComposerC<decltype(vBindedAllocComposer)>)
 	struct LocalAllocator : public AllocatorTraits<LocalAllocator<vBindedAllocComposer, Unique>, Byte> {
 		using alloc_result = ByteAllocResult;
@@ -2946,68 +2549,48 @@ namespace natl {
 		constexpr static Bool isMeshable = natl::Decay<decltype(vBindedAllocComposer)>::isMeshable;
 
 		constexpr static auto& allocStorage = vBindedAllocComposer;
-
 		[[nodiscard]] static alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			return allocStorage.allocate(defaultAllocateAlignment, size, flags);
 		}
-		[[nodiscard]] static alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
+		[[nodiscard]] static alloc_result allocateAligned(
+			const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			return allocStorage.allocate(alignment, size, flags);
 		}
-		static Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept {
-			return allocStorage.deallocate(ptr);
-		}
-		static binded_alloc_composer& getLocalAlloc() noexcept {
-			return allocStorage;
-		}
+		static Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept { return allocStorage.deallocate(ptr); }
+		static binded_alloc_composer& getLocalAlloc() noexcept { return allocStorage; }
 	};
-
-	template <typename BindedAllocComposer>
+	template<typename BindedAllocComposer>
 		requires(IsBindedAllocComposerC<BindedAllocComposer>)
-	struct GlobalAllocator : public AllocatorTraits<GlobalAllocator<BindedAllocComposer>, Byte>  {
+	struct GlobalAllocator : public AllocatorTraits<GlobalAllocator<BindedAllocComposer>, Byte> {
 		using alloc_result = ByteAllocResult;
 		using pointer = Byte*;
 		using binded_alloc_composer = BindedAllocComposer;
-
 		struct AllocStorage {
 			binded_alloc_composer alloc;
-
-			AllocStorage() noexcept {
-				alloc.init();
-			}
-			~AllocStorage() noexcept {
-				alloc.deinit();
-			}
+			AllocStorage() noexcept { alloc.init(); }
+			~AllocStorage() noexcept { alloc.deinit(); }
 		};
-
 		inline static AllocStorage allocStorage;
-
 		[[nodiscard]] static alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			return allocStorage.alloc.allocate(defaultAllocateAlignment, size, flags);
 		}
-		[[nodiscard]] static alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
+		[[nodiscard]] static alloc_result allocateAligned(
+			const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			return allocStorage.alloc.allocate(alignment, size, flags);
 		}
-		static Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept {
-			return allocStorage.alloc.deallocate(ptr);
-		}
-		static binded_alloc_composer& getGlobalAlloc() noexcept {
-			return allocStorage;
-		}
+		static Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept { return allocStorage.alloc.deallocate(ptr); }
+		static binded_alloc_composer& getGlobalAlloc() noexcept { return allocStorage; }
 	};
-
 	template<typename ByteAlloc>
 		requires(IsAllocatorC<ByteAlloc>)
 	struct MakeAllocator {
 	public:
-
-		template<typename Type>
-		struct Alloc : public AllocatorTraits<Alloc<Type>, Type> {
+		template<typename Type> struct Alloc : public AllocatorTraits<Alloc<Type>, Type> {
 		public:
-			constexpr static inline Bool isMeshable = ByteAlloc::isMeshable;
+			constexpr inline static Bool isMeshable = ByteAlloc::isMeshable;
 			using alloc_result = AllocResult<Type>;
 			using pointer = Type*;
-			template<typename OtherType>
-			using rebind = Alloc<OtherType>;
+			template<typename OtherType> using rebind = Alloc<OtherType>;
 
 		public:
 			[[nodiscard]] constexpr static alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
@@ -3030,7 +2613,8 @@ namespace natl {
 
 				return result;
 			}
-			[[nodiscard]] constexpr static alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
+			[[nodiscard]] constexpr static alloc_result allocateAligned(
+				const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 				alloc_result result;
 				result.mSize = 0;
 				result.mPtr = nullptr;
@@ -3053,7 +2637,6 @@ namespace natl {
 				}
 				return result;
 			}
-
 			constexpr static Bool deallocate(pointer ptr, [[maybe_unused]] const Size number = 0) noexcept {
 				if (!ptr) {
 					return false;
@@ -3067,51 +2650,45 @@ namespace natl {
 					return ByteAlloc::deallocate(bytePtr);
 				}
 			}
-
-			static Bool meshMoveProtect(Type* donor, Size donorSize) noexcept requires(isMeshable) {
+			static Bool meshMoveProtect(Type* donor, Size donorSize) noexcept
+				requires(isMeshable)
+			{
 				return ByteAlloc::meshMoveProtect(reinterpret_cast<Byte*>(donor), donorSize);
 			}
-			static Bool meshMoveUnprotect(Type* donor, Size donorSize) noexcept requires(isMeshable) {
+			static Bool meshMoveUnprotect(Type* donor, Size donorSize) noexcept
+				requires(isMeshable)
+			{
 				return ByteAlloc::meshMoveUnprotect(reinterpret_cast<Byte*>(donor), donorSize);
 			}
-			static Bool canMesh(Type* target, Size targetSize, Type* donor, Size donorSize) noexcept requires(isMeshable) {
+			static Bool canMesh(Type* target, Size targetSize, Type* donor, Size donorSize) noexcept
+				requires(isMeshable)
+			{
 				return ByteAlloc::canMesh(reinterpret_cast<Byte*>(target), targetSize, reinterpret_cast<Byte*>(donor), donorSize);
 			}
-			static void mesh(Type* target, Size targetSize, Type* donor, Size donorSize) noexcept requires(isMeshable) {
+			static void mesh(Type* target, Size targetSize, Type* donor, Size donorSize) noexcept
+				requires(isMeshable)
+			{
 				ByteAlloc::mesh(reinterpret_cast<Byte*>(target), targetSize, reinterpret_cast<Byte*>(donor), donorSize);
 			}
 		};
-
-		template<typename Type>
-		using alloc = Alloc<Type>;
+		template<typename Type> using alloc = Alloc<Type>;
 
 		using byte_alloc = alloc<Byte>;
 	};
-
 	template<typename RegionManager>
 		requires(IsAllocRegionManagerC<RegionManager>)
 	struct GlobalOsAlloc : public GlobalAllocator<BindAllocComposer<OsAllocRoot::alloc, RegionManager>> {
-		constexpr static inline Bool isMeshable = true;
-
-		static Bool meshMoveProtect(Byte* donor, Size donorSize) {
-			return osMemoryRemapProtect(donor, donorSize);
-		}
-		static Bool meshMoveUnprotect(Byte* donor, Size donorSize) {
-			return osMemoryRemapUnprotect(donor, donorSize);
-		}
+		constexpr inline static Bool isMeshable = true;
+		static Bool meshMoveProtect(Byte* donor, Size donorSize) { return osMemoryRemapProtect(donor, donorSize); }
+		static Bool meshMoveUnprotect(Byte* donor, Size donorSize) { return osMemoryRemapUnprotect(donor, donorSize); }
 		static Bool canMesh(Byte* target, Size targetSize, Byte* donor, Size donorSize) noexcept {
 			return bitCast<Size>(target) % natl::pageSize == 0 && bitCast<Size>(donor) % natl::pageSize == 0 && targetSize == donorSize;
 		}
-
-		static void mesh(Byte* target, Size targetSize, Byte* donor, Size) noexcept {
-			osMemoryRemap(target, donor, targetSize);
-		}
+		static void mesh(Byte* target, Size targetSize, Byte* donor, Size) noexcept { osMemoryRemap(target, donor, targetSize); }
 	};
-
 	template<typename RegionManager = NullAllocRegionManager<>>
 		requires(IsAllocRegionManagerC<RegionManager>)
 	using OsAlloctor = MakeAllocator<GlobalOsAlloc<RegionManager>>::byte_alloc;
-
 	struct PolymorphicAlloc {
 	public:
 		using alloc_result = ByteAllocResult;
@@ -3120,11 +2697,11 @@ namespace natl {
 		constexpr virtual Bool init() noexcept = 0;
 		constexpr virtual Bool deinit() noexcept = 0;
 		[[nodiscard]] constexpr virtual alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept = 0;
-		[[nodiscard]] constexpr virtual alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept = 0;
+		[[nodiscard]] constexpr virtual alloc_result allocateAligned(
+			const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept = 0;
 		[[nodiscard]] constexpr virtual Bool deallocate(pointer ptr, const Size number = 0) noexcept = 0;
 	};
-
-	template <typename BindedAllocComposer>
+	template<typename BindedAllocComposer>
 		requires(IsBindedAllocComposerC<BindedAllocComposer>)
 	struct BindedPolymorphicAlloc : PolymorphicAlloc {
 	public:
@@ -3145,18 +2722,16 @@ namespace natl {
 			} else {
 				natl::construct<binded_alloc_composer>(&alloc);
 			}
-		};
+		}
 		constexpr ~BindedPolymorphicAlloc() noexcept {
 			if (isConstantEvaluated()) {
 				natl::deconstruct<Bool>(&isAllocInit);
 			} else {
 				natl::deconstruct<binded_alloc_composer>(&alloc);
 			}
-		};
-
-		constexpr BindedPolymorphicAlloc operator=(BindedPolymorphicAlloc&& other) noexcept {
-			alloc = move(other.alloc);
 		}
+		constexpr BindedPolymorphicAlloc operator=(BindedPolymorphicAlloc&& other) noexcept { alloc = move(other.alloc); }
+
 	public:
 		constexpr Bool isInit() noexcept override {
 			if (isConstantEvaluated()) {
@@ -3197,7 +2772,8 @@ namespace natl {
 				return alloc.allocate(defaultAllocateAlignment, size, flags);
 			}
 		}
-		[[nodiscard]] constexpr alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept override {
+		[[nodiscard]] constexpr alloc_result allocateAligned(
+			const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept override {
 			if (isConstantEvaluated()) {
 				alloc_result result;
 				result.mPtr = constexprAllocate<Byte>(size);
@@ -3215,13 +2791,9 @@ namespace natl {
 				return alloc.deallocate(ptr);
 			}
 		}
-		binded_alloc_composer& getAlloc() noexcept {
-			return alloc;
-		}
+		binded_alloc_composer& getAlloc() noexcept { return alloc; }
 	};
-
-	template<typename Type>
-	struct PolymorphicAllocAdapater {
+	template<typename Type> struct PolymorphicAllocAdapater {
 	public:
 		using alloc_result = AllocResult<Type>;
 		using pointer = Type*;
@@ -3272,7 +2844,6 @@ namespace natl {
 				return alloc->deinit();
 			}
 		}
-
 		[[nodiscard]] constexpr alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			alloc_result result;
 			result.mSize = 0;
@@ -3293,7 +2864,8 @@ namespace natl {
 
 			return result;
 		}
-		[[nodiscard]] constexpr alloc_result allocateAligned(const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
+		[[nodiscard]] constexpr alloc_result allocateAligned(
+			const Size alignment, const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
 			alloc_result result;
 			result.mSize = 0;
 			result.mPtr = nullptr;
@@ -3329,20 +2901,14 @@ namespace natl {
 				return alloc->deallocate(bytePtr);
 			}
 		}
-
-		PolymorphicAlloc& getAlloc() noexcept {
-			return *alloc;
-		}
+		PolymorphicAlloc& getAlloc() noexcept { return *alloc; }
 	};
-
 	template<typename BindedAllocComposer>
 		requires(IsBindedAllocComposerC<BindedAllocComposer>)
 	[[nodiscard]] constexpr BindedPolymorphicAlloc<BindedAllocComposer> makePolymorphicAlloc() noexcept {
 		return BindedPolymorphicAlloc<BindedAllocComposer>();
 	}
-
-	template<typename Type>
-	[[nodiscard]] constexpr PolymorphicAllocAdapater<Type> adaptPolymorphicAlloc(PolymorphicAlloc& ployAlloc) noexcept {
+	template<typename Type> [[nodiscard]] constexpr PolymorphicAllocAdapater<Type> adaptPolymorphicAlloc(PolymorphicAlloc& ployAlloc) noexcept {
 		return PolymorphicAllocAdapater<Type>(ployAlloc);
 	}
-}
+} //namespace natl

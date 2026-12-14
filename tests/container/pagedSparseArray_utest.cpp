@@ -6,19 +6,14 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/container/pagedSparseArray.h>
-
-template<typename PagedSparseArrayType>
-struct PagedSparseArrayTestSuite : public natl::TestSuite<PagedSparseArrayTestSuite<PagedSparseArrayType>> {
+#include <natl/util/test.h>
+template<typename PagedSparseArrayType> struct PagedSparseArrayTestSuite : public natl::TestSuite<PagedSparseArrayTestSuite<PagedSparseArrayType>> {
 	using paged_sparse_array_type = PagedSparseArrayType;
 };
-
-template<typename test_suite_type = PagedSparseArrayTestSuite<natl::PagedSparseArray<natl::Size>>>
-struct PagedSparseArrayTestSuiteTests {
+template<typename test_suite_type = PagedSparseArrayTestSuite<natl::PagedSparseArray<natl::Size>>> struct PagedSparseArrayTestSuiteTests {
 	using paged_sparse_array_type = test_suite_type::paged_sparse_array_type;
 	using value_type = paged_sparse_array_type::value_type;
-
 	constexpr static void constructionTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -28,8 +23,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertFalse(array.isNotEmpty());
 		ts.assertEqual(array.begin(), array.end());
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(constructionTest);
-
+	NATL_REGISTER_TEST(constructionTest);
 	constexpr static void insertionTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -55,31 +49,29 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertEqual(value_type(20), *value5);
 		ts.assertEqual(value_type(30), *value10);
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(insertionTest);
-
+	NATL_REGISTER_TEST(insertionTest);
 	constexpr static void sparseInsertionTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
 		array.insert(1, value_type(10));
 		array.insert(100, value_type(20));
-		array.insert(1000, value_type(30));
-		array.insert(10000, value_type(40));
+		array.insert(1'000, value_type(30));
+		array.insert(10'000, value_type(40));
 
 		ts.assertEqual(4, array.size());
 
 		ts.assertEqual(value_type(10), *array.get(1));
 		ts.assertEqual(value_type(20), *array.get(100));
-		ts.assertEqual(value_type(30), *array.get(1000));
-		ts.assertEqual(value_type(40), *array.get(10000));
+		ts.assertEqual(value_type(30), *array.get(1'000));
+		ts.assertEqual(value_type(40), *array.get(10'000));
 
 		ts.assertFalse(array.get(0).hasValue());
 		ts.assertFalse(array.get(2).hasValue());
 		ts.assertFalse(array.get(99).hasValue());
 		ts.assertFalse(array.get(101).hasValue());
-		ts.assertFalse(array.get(9999).hasValue());
+		ts.assertFalse(array.get(9'999).hasValue());
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(sparseInsertionTest);
-
+	NATL_REGISTER_TEST(sparseInsertionTest);
 	constexpr static void pageBoundaryTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 		constexpr natl::Size pageSize = paged_sparse_array_type::pageSize;
@@ -98,8 +90,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertEqual(value_type(40), *array.get((pageSize * 2) - 1));
 		ts.assertEqual(value_type(50), *array.get(pageSize * 2));
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(pageBoundaryTest);
-
+	NATL_REGISTER_TEST(pageBoundaryTest);
 	constexpr static void getTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -107,7 +98,7 @@ struct PagedSparseArrayTestSuiteTests {
 
 		auto existingValue = array.get(4);
 		auto missingValue = array.get(5);
-		auto outOfRangeValue = array.get(10000);
+		auto outOfRangeValue = array.get(10'000);
 
 		ts.assertTrue(existingValue.hasValue());
 		ts.assertFalse(missingValue.hasValue());
@@ -119,8 +110,7 @@ struct PagedSparseArrayTestSuiteTests {
 
 		ts.assertEqual(value_type(80), *array.get(4));
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(getTest);
-
+	NATL_REGISTER_TEST(getTest);
 	constexpr static void constGetTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 		array.insert(7, value_type(70));
@@ -134,8 +124,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertFalse(missingValue.hasValue());
 		ts.assertEqual(value_type(70), *existingValue);
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(constGetTest);
-
+	NATL_REGISTER_TEST(constGetTest);
 	constexpr static void getIterTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -153,8 +142,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertEqual(value_type(30), *iter3);
 		ts.assertEqual(value_type(200), *iter20);
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(getIterTest);
-
+	NATL_REGISTER_TEST(getIterTest);
 	constexpr static void overwriteTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -164,8 +152,7 @@ struct PagedSparseArrayTestSuiteTests {
 		array.insert(5, value_type(20));
 		ts.assertEqual(value_type(20), *array.get(5));
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(overwriteTest);
-
+	NATL_REGISTER_TEST(overwriteTest);
 	constexpr static void eraseTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -182,20 +169,19 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertFalse(array.erase(4));
 		ts.assertEqual(2, array.size());
 
-		ts.assertFalse(array.erase(10000));
+		ts.assertFalse(array.erase(10'000));
 		ts.assertEqual(2, array.size());
 
 		ts.assertEqual(value_type(20), *array.get(2));
 		ts.assertEqual(value_type(60), *array.get(6));
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(eraseTest);
-
+	NATL_REGISTER_TEST(eraseTest);
 	constexpr static void clearTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
 		array.insert(1, value_type(10));
 		array.insert(100, value_type(20));
-		array.insert(1000, value_type(30));
+		array.insert(1'000, value_type(30));
 
 		ts.assertEqual(3, array.size());
 
@@ -206,8 +192,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertTrue(array.isEmpty());
 		ts.assertFalse(array.isNotEmpty());
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(clearTest);
-
+	NATL_REGISTER_TEST(clearTest);
 	constexpr static void iteratorTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -227,8 +212,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertEqual(4, count);
 		ts.assertEqual(value_type(100), sum);
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(iteratorTest);
-
+	NATL_REGISTER_TEST(iteratorTest);
 	constexpr static void iteratorOrderTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -249,8 +233,7 @@ struct PagedSparseArrayTestSuiteTests {
 		++iter;
 		ts.assertEqual(iter, array.end());
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(iteratorOrderTest);
-
+	NATL_REGISTER_TEST(iteratorOrderTest);
 	constexpr static void iteratorAcrossPagesTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 		constexpr natl::Size pageSize = paged_sparse_array_type::pageSize;
@@ -272,8 +255,7 @@ struct PagedSparseArrayTestSuiteTests {
 		++iter;
 		ts.assertEqual(iter, array.end());
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(iteratorAcrossPagesTest);
-
+	NATL_REGISTER_TEST(iteratorAcrossPagesTest);
 	constexpr static void iteratorModificationTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -289,8 +271,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertEqual(value_type(40), *array.get(5));
 		ts.assertEqual(value_type(60), *array.get(10));
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(iteratorModificationTest);
-
+	NATL_REGISTER_TEST(iteratorModificationTest);
 	constexpr static void constIteratorTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -311,8 +292,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertEqual(3, count);
 		ts.assertEqual(value_type(60), sum);
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(constIteratorTest);
-
+	NATL_REGISTER_TEST(constIteratorTest);
 	constexpr static void eraseDuringSparseStateTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -332,8 +312,7 @@ struct PagedSparseArrayTestSuiteTests {
 		++iter;
 		ts.assertEqual(iter, array.end());
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(eraseDuringSparseStateTest);
-
+	NATL_REGISTER_TEST(eraseDuringSparseStateTest);
 	constexpr static void copyConstructionTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -346,8 +325,7 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertEqual(value_type(10), *copiedArray.get(1));
 		ts.assertEqual(value_type(20), *copiedArray.get(20));
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(copyConstructionTest);
-
+	NATL_REGISTER_TEST(copyConstructionTest);
 	constexpr static void moveConstructionTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
@@ -359,12 +337,11 @@ struct PagedSparseArrayTestSuiteTests {
 		ts.assertEqual(value_type(10), *movedArray.get(1));
 		ts.assertEqual(value_type(20), *movedArray.get(20));
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(moveConstructionTest);
-
+	NATL_REGISTER_TEST(moveConstructionTest);
 	constexpr static void largeScaleStressTest(test_suite_type& ts) noexcept {
 		paged_sparse_array_type array;
 
-		constexpr natl::Size operationCount = 100000;
+		constexpr natl::Size operationCount = 100'000;
 		constexpr natl::Size pageSize = paged_sparse_array_type::pageSize;
 
 		for (natl::Size i = 0; i < operationCount; i++) {
@@ -435,10 +412,7 @@ struct PagedSparseArrayTestSuiteTests {
 			array.insert(baseIndex + pageSize - 1, value_type(baseIndex + pageSize - 1));
 
 			ts.assertEqual(value_type(baseIndex), *array.get(baseIndex));
-			ts.assertEqual(
-				value_type(baseIndex + pageSize - 1),
-				*array.get(baseIndex + pageSize - 1)
-			);
+			ts.assertEqual(value_type(baseIndex + pageSize - 1), *array.get(baseIndex + pageSize - 1));
 		}
 
 		for (natl::Size i = 0; i < operationCount; i += 3) {
@@ -446,7 +420,7 @@ struct PagedSparseArrayTestSuiteTests {
 		}
 
 		for (natl::Size i = 0; i < operationCount; i += 3) {
-			array.insert(i * 3, value_type(i + 12345));
+			array.insert(i * 3, value_type(i + 12'345));
 		}
 
 		for (natl::Size i = 0; i < operationCount; i++) {
@@ -476,15 +450,11 @@ struct PagedSparseArrayTestSuiteTests {
 	}
 	NATL_REGISTER_TEST(largeScaleStressTest);
 };
-
 struct PagedSparseArrayTestSuiteDefault : public PagedSparseArrayTestSuite<natl::PagedSparseArray<natl::Size>> {};
 NATL_REGISTER_TESTS(PagedSparseArrayTestSuiteDefault, PagedSparseArrayTestSuiteTests);
-
 struct PagedSparseArrayTestSuitePageSize8 : public PagedSparseArrayTestSuite<natl::PagedSparseArray<natl::Size, 8>> {};
 NATL_REGISTER_TESTS(PagedSparseArrayTestSuitePageSize8, PagedSparseArrayTestSuiteTests);
-
 struct SmallPagedSparseArrayTestSuite : public PagedSparseArrayTestSuite<natl::SmallPagedSparseArray<natl::Size, 8, 8>> {};
 NATL_REGISTER_TESTS(SmallPagedSparseArrayTestSuite, PagedSparseArrayTestSuiteTests);
 
 NATL_TESTS_MAIN();
-

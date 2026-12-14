@@ -10,23 +10,23 @@
 //@end_non_modules
 
 //own
+#include "../container/flatHashMap.h"
+#include "../container/flatHashSet.h"
+#include "../container/persistentHashMap.h"
 #include "allocator.h"
 #include "iteration.h"
-#include "../container/persistentHashMap.h"
-#include "../container/flatHashSet.h"
-#include "../container/flatHashMap.h"
-#include "../container/persistentHashMap.h"
-
 namespace natl {
-	//execution session 
+	//execution session
 	struct ExecutionSession {
 	public:
 		using global_tracker_map = PersistentHashMap<ExecutionSessionString, GlobalTracker>;
+
 	public:
 		ExecutionSessionString name;
 		global_tracker_map globalTrackerMap;
 		UninitializedValue<jmp_buf> jumpBuffer;
 		Option<ExecutionSessionErrorInfo> errorInfo;
+
 	public:
 		ExecutionSession(const ExecutionSessionString& nameIn) : name(nameIn), globalTrackerMap(), jumpBuffer() {}
 		ExecutionSession(ExecutionSession&&) noexcept = delete;
@@ -34,25 +34,18 @@ namespace natl {
 		ExecutionSession& operator=(const ExecutionSession&) noexcept = delete;
 		ExecutionSession& operator=(ExecutionSession&&) noexcept = delete;
 	};
-
 	struct ExecutionSessionStorage {
-		constexpr static inline Size smallBufferSize = 16;
-
+		constexpr inline static Size smallBufferSize = 16;
 		struct Node {
 			Array<UninitializedValue<ExecutionSession>, smallBufferSize> executionSessions;
 			Node* next;
 		};
-
 		Size count;
 		Node root;
 		Node* head;
-
 		ExecutionSessionStorage() : count(0), root(), head() {}
 	};
-
 	thread_local ExecutionSessionStorage executionSessionStorage;
-
-
 	DynArray<GlobalTracker*, ExecutionSessionAlloc> getOrderedGlobalTrakers(ExecutionSession& executionSession) noexcept {
 		DynArray<GlobalTracker*, ExecutionSessionAlloc> output;
 		output.resize(executionSession.globalTrackerMap.size());
@@ -61,19 +54,21 @@ namespace natl {
 		}
 		return output;
 	}
-
 	ObserverPtr<ExecutionSession> pushExecutionSession(const ConstAsciiStringView& name) noexcept {
 		ExecutionSession* currentExecutionSession = nullptr;
 		if (executionSessionStorage.count == 0) {
 			executionSessionStorage.head = &executionSessionStorage.root;
-		} 
+		}
 
 		if (executionSessionStorage.count != 0) {
-			currentExecutionSession = executionSessionStorage.head->executionSessions[executionSessionStorage.count % ExecutionSessionStorage::smallBufferSize].valueAsPtr();
+			currentExecutionSession =
+				executionSessionStorage.head->executionSessions[executionSessionStorage.count % ExecutionSessionStorage::smallBufferSize]
+					.valueAsPtr();
 		}
 
 		if (executionSessionStorage.count != 0 && executionSessionStorage.count % ExecutionSessionStorage::smallBufferSize == 0) {
-			AllocResult<ExecutionSessionStorage::Node> newNodeAlloc = ExecutionSessionAlloc::template rebind<ExecutionSessionStorage::Node>::allocate(1);
+			AllocResult<ExecutionSessionStorage::Node> newNodeAlloc =
+				ExecutionSessionAlloc::template rebind<ExecutionSessionStorage::Node>::allocate(1);
 			ExecutionSessionStorage::Node* newNode = newNodeAlloc.mPtr;
 			natl::construct<ExecutionSessionStorage::Node>(newNode);
 			executionSessionStorage.head->next = newNode;
@@ -97,7 +92,7 @@ namespace natl {
 					newGlobalTracker.name = globalTracker->name;
 					executionSession.globalTrackerMap.insert(globalTracker->name, move(newGlobalTracker));
 					index++;
-					
+
 					if (globalTracker->top) {
 						globalTracker->top->setGlobalTracker(globalTracker);
 					}
@@ -107,17 +102,16 @@ namespace natl {
 
 		return ObserverPtr<ExecutionSession>(&executionSession);
 	}
-
 	Bool hasExecutionSessions() noexcept {
 		return executionSessionStorage.count != 0;
 	}
-
 	PopExecutionSessionError popExecutionSession(const ConstAsciiStringView& name) noexcept {
 		if (!hasExecutionSessions()) {
 			return PopExecutionSessionError::noExecutionSession;
 		}
 
-		UninitializedValue<ExecutionSession>& uExecutionSession = executionSessionStorage.head->executionSessions[(executionSessionStorage.count - 1) % ExecutionSessionStorage::smallBufferSize];
+		UninitializedValue<ExecutionSession>& uExecutionSession =
+			executionSessionStorage.head->executionSessions[(executionSessionStorage.count - 1) % ExecutionSessionStorage::smallBufferSize];
 		ExecutionSession& executionSession = uExecutionSession.valueAsRef();
 		if (executionSession.name != name) {
 			return PopExecutionSessionError::wrongName;
@@ -133,8 +127,8 @@ namespace natl {
 		uExecutionSession.deconstruct();
 		executionSessionStorage.count--;
 
-		if (executionSessionStorage.count > ExecutionSessionStorage::smallBufferSize
-			&& executionSessionStorage.count % ExecutionSessionStorage::smallBufferSize) {
+		if (executionSessionStorage.count > ExecutionSessionStorage::smallBufferSize &&
+			executionSessionStorage.count % ExecutionSessionStorage::smallBufferSize) {
 			ExecutionSessionAlloc::template rebind<ExecutionSessionStorage::Node>::deallocate(executionSessionStorage.head, 1);
 
 			ExecutionSessionStorage::Node* node = &executionSessionStorage.root;
@@ -147,7 +141,7 @@ namespace natl {
 				}
 			}
 		}
-		
+
 		Expect<ObserverPtr<ExecutionSession>, NoExecutionSessionError> topExecutionSessionExpect = getTopExecutionSession();
 		if (topExecutionSessionExpect.hasValue()) {
 			for (auto [globalTrackerName, globalTracker] : topExecutionSessionExpect.value()->globalTrackerMap) {
@@ -162,23 +156,20 @@ namespace natl {
 
 		return PopExecutionSessionError::none;
 	}
-
 	Expect<ObserverPtr<ExecutionSession>, NoExecutionSessionError> getTopExecutionSession() noexcept {
 		if (!hasExecutionSessions()) {
-			return unexpected(NoExecutionSessionError{});
+			return unexpected(NoExecutionSessionError {});
 		}
 		const Size index = (executionSessionStorage.count - 1) % ExecutionSessionStorage::smallBufferSize;
 		ExecutionSession* executionSession = executionSessionStorage.head->executionSessions[index].valueAsPtr();
 		return ObserverPtr<ExecutionSession>(executionSession);
 	}
-
 	JumpBuffer& getExecutionSessionJumpBuffer(ObserverPtr<ExecutionSession> executionSession) noexcept {
 		return executionSession->jumpBuffer.valueAsRef();
 	}
-
 	thread_local Bool executionSessionErrorHandlingFlag = false;
-	RaiseExecutionSessionErrorFlag raiseExecutionSessionError(const ExecutionSessionErrorCode& errorCode,
-		const ExecutionSessionString& errorMessage, const ExecutionSessionErrorValue& errorValue) noexcept {
+	RaiseExecutionSessionErrorFlag raiseExecutionSessionError(const ExecutionSessionErrorCode& errorCode, const ExecutionSessionString& errorMessage,
+		const ExecutionSessionErrorValue& errorValue) noexcept {
 		if (!hasExecutionSessions()) {
 			return RaiseExecutionSessionErrorFlag::noExecutionSession;
 		}
@@ -192,7 +183,6 @@ namespace natl {
 		executionSessionErrorHandlingFlag = true;
 		longjmp(executionSession->jumpBuffer.value(), errorCode);
 	}
-
 	Expect<ObserverPtr<ExecutionSessionErrorInfo>, GetExecutionSessionErrorFlag> getExecutionSessionError() noexcept {
 		if (!hasExecutionSessions()) {
 			return unexpected(GetExecutionSessionErrorFlag::noExecutionSession);
@@ -216,9 +206,9 @@ namespace natl {
 	Bool isExecutionSessionErrorHandling() noexcept {
 		return executionSessionErrorHandlingFlag;
 	}
-
 	//global traker
-	Expect<ObserverPtr<GlobalTracker>, RegisterGlobalTrakerError> registerGlobalTraker(const ConstAsciiStringView& name, GlobalTracker&& globalTraker) noexcept {
+	Expect<ObserverPtr<GlobalTracker>, RegisterGlobalTrakerError> registerGlobalTraker(
+		const ConstAsciiStringView& name, GlobalTracker&& globalTraker) noexcept {
 		if (globalTraker.newFunc.isEmpty()) {
 			return unexpected(RegisterGlobalTrakerError::noNewFunc);
 		}
@@ -251,7 +241,6 @@ namespace natl {
 
 		return ObserverPtr<GlobalTracker>(globalTrackerLocation);
 	}
-
 	Bool hasGlobalTraker(const ConstAsciiStringView& name) noexcept {
 		if (!hasExecutionSessions()) {
 			return false;
@@ -264,7 +253,6 @@ namespace natl {
 
 		return executionSessionExpect.value()->globalTrackerMap.contains(name);
 	}
-
 	Bool allExecutionSessionsDontHaveGlobalTraker(const ConstAsciiStringView& name) noexcept {
 		if (executionSessionStorage.count == 0) {
 			return true;
@@ -282,7 +270,6 @@ namespace natl {
 
 		return true;
 	}
-
 	RegisterGlobalTrakerError registerGlobalTrakerToAll(const ConstAsciiStringView& name, GlobalTracker&& globalTraker) noexcept {
 		if (globalTraker.newFunc.isEmpty()) {
 			return RegisterGlobalTrakerError::noNewFunc;
@@ -315,7 +302,6 @@ namespace natl {
 
 		return RegisterGlobalTrakerError::none;
 	}
-
 	Expect<ObserverPtr<GlobalTracker>, GetGlobalTrackerError> getGlobalTraker(const ConstAsciiStringView& name) noexcept {
 		if (!hasExecutionSessions()) {
 			return unexpected(GetGlobalTrackerError::noExecutionSession);
@@ -333,31 +319,26 @@ namespace natl {
 		GlobalTracker* globalTracker = nameAndGlobalTracker.value().valueAsPtr();
 		return ObserverPtr<GlobalTracker>(globalTracker);
 	}
-
 	Bool isGlobalTrackerName(GlobalTracker* globalTraker, const ConstAsciiStringView& name) noexcept {
 		if (globalTraker == nullptr) {
 			return false;
 		}
 		return name == globalTraker->name;
 	}
-
 	// Allocator //
 	struct AllocationInfo {
 		void* ptr;
 		Size size;
-
 		template<typename Hasher>
 			requires(IsHasherC<Hasher>)
 		constexpr void hashAppend(Hasher& hasher) const noexcept {
 			hasher.hashAppend(bitCast<Size>(ptr));
 		}
-
 		constexpr Bool operator==(const AllocationInfo rhs) const {
 			const AllocationInfo& lhs = *this;
 			return lhs.ptr == rhs.ptr;
 		}
 	};
-
 	struct TrackedAllocator {
 	public:
 		using allocation_set = FlatHashSetAlloc<AllocationInfo, ExecutionSessionAlloc>;
@@ -370,7 +351,6 @@ namespace natl {
 		ui64 numberOfUntracks;
 		allocation_set allocationSet;
 	};
-
 	struct AllocationTrakerStorage {
 	public:
 		using allocator_map = PersistentHashMapAlloc<TrackedAllocatorId, TrackedAllocator, ExecutionSessionAlloc>;
@@ -379,10 +359,8 @@ namespace natl {
 		ui64 numberOfTracks;
 		ui64 numberOfUntracks;
 		allocator_map allocatorMap;
-		AllocationTrakerStorage() : numberOfTracks(0)
-			, numberOfUntracks(0), allocatorMap() {}
+		AllocationTrakerStorage() : numberOfTracks(0), numberOfUntracks(0), allocatorMap() {}
 	};
-
 	void destoryGlobalAllocationTraker(GlobalTracker& globalTracker) {
 		OptionPtr<AllocationTrakerStorage> storageOption = globalTracker.getStoredAs<AllocationTrakerStorage>();
 		if (storageOption.doesNotHaveValue()) {
@@ -396,10 +374,8 @@ namespace natl {
 		for (auto [id, trackedAllocator] : allocationTrakerStorage.allocatorMap) {
 			trackedAllocators.pushBack(&trackedAllocator);
 		}
-		sort(trackedAllocators.begin(), trackedAllocators.end()
-			, [](TrackedAllocator* lhs, TrackedAllocator* rhs) -> Bool {
-				return lhs->id < rhs->id;
-			});
+		sort(trackedAllocators.begin(), trackedAllocators.end(),
+			[](TrackedAllocator* lhs, TrackedAllocator* rhs) -> Bool { return lhs->id < rhs->id; });
 
 		for (TrackedAllocator* trackedAllocator : trackedAllocators) {
 			auto foundAllocator = allocationTrakerStorage.allocatorMap.findIter(trackedAllocator->id);
@@ -416,16 +392,11 @@ namespace natl {
 			}
 		}
 	}
-
 	GlobalTracker createAllocationGlobalTraker() {
-		return GlobalTracker(false,
-			makeGlobalTrackerStorage<AllocationTrakerStorage>(),
-			[](ObserverPtr<GlobalTracker>) -> GlobalTracker {
-				return move(createAllocationGlobalTraker());
-			},
-			[](GlobalTracker& gt) -> void {
-				destoryGlobalAllocationTraker(gt);
-			},
+		return GlobalTracker(
+			false, makeGlobalTrackerStorage<AllocationTrakerStorage>(),
+			[](ObserverPtr<GlobalTracker>) -> GlobalTracker { return move(createAllocationGlobalTraker()); },
+			[](GlobalTracker& gt) -> void { destoryGlobalAllocationTraker(gt); },
 			[](GlobalTracker& top) -> void {
 				OptionPtr<AllocationTrakerStorage> storageOption = top.getStoredAs<AllocationTrakerStorage>();
 				if (not storageOption.hasValue()) {
@@ -437,10 +408,8 @@ namespace natl {
 						trackedAllocator.top.get()->setTrackedAllocator(&trackedAllocator);
 					}
 				}
-			}
-		);
+			});
 	}
-
 	Expect<ObserverPtr<GlobalTracker>, RegisterGlobalTrakerError> registerAllocationGlobalTraker(
 		const ConstAsciiStringView& name, OptionPtr<TopGlobalTracker> top) noexcept {
 		GlobalTracker gt = createAllocationGlobalTraker();
@@ -451,10 +420,9 @@ namespace natl {
 		}
 		return registrationResult;
 	}
-
-	TrackAllocatorResult trackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker,
-		TrackedAllocatorDeallocateFunc deallocateFunc, OptionPtr<TopTrackedAllocator> topTrackedAllocator) noexcept {
-		TrackAllocatorResult result{};
+	TrackAllocatorResult trackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker, TrackedAllocatorDeallocateFunc deallocateFunc,
+		OptionPtr<TopTrackedAllocator> topTrackedAllocator) noexcept {
+		TrackAllocatorResult result {};
 
 		if (allocationGlobalTraker == nullptr) {
 			result.error = TrackAllocatorError::nullAllocationGlobalTracker;
@@ -486,9 +454,8 @@ namespace natl {
 		topTrackedAllocator.get()->setTrackedAllocator(result.trackedAllocator.get());
 		return result;
 	}
-
-	UntrackAllocatorError untrackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker,
-		ObserverPtr<TrackedAllocator> trackedAllocator) noexcept {
+	UntrackAllocatorError untrackAllocator(
+		ObserverPtr<GlobalTracker> allocationGlobalTraker, ObserverPtr<TrackedAllocator> trackedAllocator) noexcept {
 		if (allocationGlobalTraker == nullptr) {
 			return UntrackAllocatorError::nullAllocationGlobalTracker;
 		}
@@ -523,13 +490,12 @@ namespace natl {
 
 		return UntrackAllocatorError::none;
 	}
-
 	TrackAllocationError trackAllocation(ObserverPtr<TrackedAllocator> trackedAllocator, void* ptr, const Size size) noexcept {
 		if (trackedAllocator == nullptr) {
 			return TrackAllocationError::nullTrackedAllocator;
 		}
 
-		SetInsertResult insertResult = trackedAllocator->allocationSet.insert(AllocationInfo{ ptr, size });
+		SetInsertResult insertResult = trackedAllocator->allocationSet.insert(AllocationInfo {ptr, size});
 		if (insertResult.insertFailed()) {
 			return TrackAllocationError::alreadyExist;
 		}
@@ -537,13 +503,12 @@ namespace natl {
 
 		return TrackAllocationError::none;
 	}
-
 	UntrackAllocationError untrackAllocation(ObserverPtr<TrackedAllocator> trackedAllocator, void* ptr, const natl::Size size) noexcept {
 		if (trackedAllocator == nullptr) {
 			return UntrackAllocationError::nullTrackedAllocator;
 		}
 
-		auto findAllocation = trackedAllocator->allocationSet.findIter(AllocationInfo{ ptr, 0 });
+		auto findAllocation = trackedAllocator->allocationSet.findIter(AllocationInfo {ptr, 0});
 		if (findAllocation == trackedAllocator->allocationSet.end()) {
 			return UntrackAllocationError::notFound;
 		}
@@ -552,8 +517,7 @@ namespace natl {
 
 		return UntrackAllocationError::none;
 	}
-
-	thread_local TopGlobalTracker allocationGlobalTrackerTop{};
+	thread_local TopGlobalTracker allocationGlobalTrackerTop {};
 	Bool isAllocationTrackingEnabled() noexcept {
 		return allocationGlobalTrackerTop.getGlobalTracker() != nullptr;
 	}
@@ -561,11 +525,11 @@ namespace natl {
 		if (isAllocationTrackingEnabled()) {
 			return true;
 		}
-		Expect<ObserverPtr<GlobalTracker>, RegisterGlobalTrakerError> expectAllocationTracker
-			= registerAllocationGlobalTraker("natl::AllocationTracker", &allocationGlobalTrackerTop);
+		Expect<ObserverPtr<GlobalTracker>, RegisterGlobalTrakerError> expectAllocationTracker =
+			registerAllocationGlobalTraker("natl::AllocationTracker", &allocationGlobalTrackerTop);
 		return expectAllocationTracker.hasValue();
 	}
 	OptionPtr<GlobalTracker> getAllocationGlobalTracker() noexcept {
 		return allocationGlobalTrackerTop.getGlobalTracker();
 	}
-}
+} //namespace natl

@@ -1,16 +1,15 @@
-#pragma once 
+#pragma once
 
 //own
-#include "../util/allocator.h"
-#include "../util/limits.h"
 #include "../util/algorithm.h"
-#include "../util/dataMovement.h"
-#include "../util/memory.h"
-#include "../util/stringConvert.h"
-#include "../util/numerics.h"
+#include "../util/allocator.h"
 #include "../util/bits.h"
+#include "../util/dataMovement.h"
+#include "../util/limits.h"
+#include "../util/memory.h"
+#include "../util/numerics.h"
 #include "../util/option.h"
-
+#include "../util/stringConvert.h"
 //@export
 namespace natl {
 	using ColonySkipFieldType = Bool;
@@ -18,14 +17,13 @@ namespace natl {
 		Size minGroupSize;
 		Size maxGroupSize;
 		constexpr ColonyLimits() noexcept = default;
-		constexpr ColonyLimits(const Size minGroupSizeIn, const Size maxGroupSizeIn) noexcept : 
-			minGroupSize(minGroupSizeIn), maxGroupSize(maxGroupSizeIn) {}
+		constexpr ColonyLimits(const Size minGroupSizeIn, const Size maxGroupSizeIn) noexcept
+			: minGroupSize(minGroupSizeIn), maxGroupSize(maxGroupSizeIn) {}
 	};
-
-	template<typename DataType>
-	struct ColonyBlock {
+	template<typename DataType> struct ColonyBlock {
 	public:
 		using SkipFieldType = ColonySkipFieldType;
+
 	public:
 		Size index;
 		Size colonyBlockSize;
@@ -37,18 +35,12 @@ namespace natl {
 		Size emptySkipFieldStartIndex;
 		SkipFieldType* emptySkipFieldStartPos;
 
-
 		DataType* data;
 		Byte* blockByteStorage;
 		Size byteSize;
-
-		constexpr Bool isFull() noexcept {
-			return colonyBlockSize == colonyBlockCapacity;
-		}
+		constexpr Bool isFull() noexcept { return colonyBlockSize == colonyBlockCapacity; }
 	};
-
-	template<typename DataType, typename Alloc>
-	struct ColonyIterator {
+	template<typename DataType, typename Alloc> struct ColonyIterator {
 	public:
 		using iterator = ColonyIterator;
 		using iterator_category = BidirectionalIteratorTag;
@@ -67,56 +59,67 @@ namespace natl {
 		using colony_block = ColonyBlock<RemoveConctVolatile<DataType>>;
 		using SkipFieldType = ColonySkipFieldType;
 		using const_iterator = ColonyIterator<const DataType, Alloc>;
+
 	public:
 		mutable colony_block* colonyBlock;
 		natl::i64 skipFieldIndex;
 		mutable SkipFieldType* skipFieldPos;
+
 	public:
 		//construtor
 		constexpr ColonyIterator() noexcept = default;
-		constexpr ColonyIterator(colony_block* colonyBlockIn, const natl::i64 skipFieldIndexIn, SkipFieldType* skipFieldPosIn) noexcept :
-			colonyBlock(colonyBlockIn), skipFieldIndex(skipFieldIndexIn), skipFieldPos(skipFieldPosIn) {}
-
-		//destructor 
+		constexpr ColonyIterator(colony_block* colonyBlockIn, const natl::i64 skipFieldIndexIn, SkipFieldType* skipFieldPosIn) noexcept
+			: colonyBlock(colonyBlockIn), skipFieldIndex(skipFieldIndexIn), skipFieldPos(skipFieldPosIn) {}
+		//destructor
 		constexpr ~ColonyIterator() noexcept = default;
 
 		//util
+
 	private:
 		constexpr iterator& self() noexcept { return *this; }
 		constexpr const iterator& self() const noexcept { return *this; }
+
 	public:
-		constexpr operator const_iterator() const noexcept requires(IsNotConst<DataType>) {
+		constexpr operator const_iterator() const noexcept
+			requires(IsNotConst<DataType>)
+		{
 			return const_iterator(colonyBlock, skipFieldIndex, skipFieldPos);
 		}
-
-		constexpr pointer getAddress() noexcept requires(IsNotConst<DataType>) { return &colonyBlock->data[skipFieldIndex]; }
+		constexpr pointer getAddress() noexcept
+			requires(IsNotConst<DataType>)
+		{
+			return &colonyBlock->data[skipFieldIndex];
+		}
 		constexpr const_pointer getAddress() const noexcept { return &colonyBlock->data[skipFieldIndex]; }
-
-		constexpr reference operator*() noexcept requires(IsNotConst<DataType>) { return colonyBlock->data[skipFieldIndex]; }
+		constexpr reference operator*() noexcept
+			requires(IsNotConst<DataType>)
+		{
+			return colonyBlock->data[skipFieldIndex];
+		}
 		constexpr const_reference operator*() const noexcept { return colonyBlock->data[skipFieldIndex]; }
-		constexpr pointer operator->() noexcept requires(IsNotConst<DataType>) { return &colonyBlock->data[skipFieldIndex]; }
+		constexpr pointer operator->() noexcept
+			requires(IsNotConst<DataType>)
+		{
+			return &colonyBlock->data[skipFieldIndex];
+		}
 		constexpr const_pointer operator->() const noexcept { return &colonyBlock->data[skipFieldIndex]; }
-
-		constexpr Bool operator==(const iterator rhs) const noexcept { 
+		constexpr Bool operator==(const iterator rhs) const noexcept {
 			return colonyBlock == rhs.colonyBlock && skipFieldIndex == rhs.skipFieldIndex;
 		}
-		constexpr Bool operator!= (const iterator rhs) const noexcept { 
-			return !(self() == rhs);
-		}
-		constexpr Bool operator<(const iterator rhs) const noexcept { 
+		constexpr Bool operator!=(const iterator rhs) const noexcept { return !(self() == rhs); }
+		constexpr Bool operator<(const iterator rhs) const noexcept {
 			return colonyBlock->index <= rhs.colonyBlock->index && skipFieldIndex < rhs.skipFieldIndex;
 		}
-		constexpr Bool operator<=(const iterator rhs) const noexcept { 
+		constexpr Bool operator<=(const iterator rhs) const noexcept {
 			return colonyBlock->index <= rhs.colonyBlock->index && skipFieldIndex <= rhs.skipFieldIndex;
 		}
-		constexpr Bool operator>(const iterator rhs) const noexcept { 
+		constexpr Bool operator>(const iterator rhs) const noexcept {
 			return colonyBlock->index >= rhs.colonyBlock->index && skipFieldIndex > rhs.skipFieldIndex;
 		}
-		constexpr Bool operator>=(const iterator rhs) const noexcept { 
+		constexpr Bool operator>=(const iterator rhs) const noexcept {
 			return colonyBlock->index >= rhs.colonyBlock->index && skipFieldIndex >= rhs.skipFieldIndex;
 		}
-
-		constexpr iterator& operator++() noexcept { 
+		constexpr iterator& operator++() noexcept {
 			while (true) {
 				skipFieldPos += 1;
 				skipFieldIndex += 1;
@@ -136,12 +139,12 @@ namespace natl {
 				}
 			}
 		}
-		constexpr iterator operator++(int) noexcept { 
-			iterator tempIt = self(); 
-			++self(); 
+		constexpr iterator operator++(int) noexcept {
+			iterator tempIt = self();
+			++self();
 			return tempIt;
 		}
-		constexpr iterator& operator--() noexcept { 
+		constexpr iterator& operator--() noexcept {
 			while (true) {
 				skipFieldIndex -= 1;
 				skipFieldPos -= 1;
@@ -161,16 +164,14 @@ namespace natl {
 				}
 			}
 		}
-		constexpr iterator operator--(int) noexcept { 
-			iterator tempIt = self(); 
+		constexpr iterator operator--(int) noexcept {
+			iterator tempIt = self();
 			--self();
-			return tempIt; 
+			return tempIt;
 		}
-
 
 	public:
 	};
-
 	template<typename DataType, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct Colony {
@@ -193,6 +194,7 @@ namespace natl {
 
 		using SkipFieldType = ColonySkipFieldType;
 		using colony_block = ColonyBlock<RemoveConctVolatile<DataType>>;
+
 	private:
 		Size colonySize;
 		Size colonyCapacity;
@@ -201,17 +203,15 @@ namespace natl {
 		Size internalGrowthFactor;
 		ColonyLimits internalColonyLimits;
 		Size index;
+
 	public:
 		//constructor
-		constexpr Colony() noexcept : 
-			colonySize(0), colonyCapacity(0), 
-			headColonyBlock(nullptr), tailColonyBlock(nullptr), 
-			internalGrowthFactor(0), internalColonyLimits(ColonyLimits(0, 0)), index(0) {}
-		constexpr Colony(const ColonyLimits colonyLimits) noexcept : 
-			colonySize(0), colonyCapacity(0), 
-			headColonyBlock(0), tailColonyBlock(nullptr),
-			internalGrowthFactor(0), internalColonyLimits(colonyLimits), index(0) {}
-
+		constexpr Colony() noexcept
+			: colonySize(0), colonyCapacity(0), headColonyBlock(nullptr), tailColonyBlock(nullptr), internalGrowthFactor(0),
+			  internalColonyLimits(ColonyLimits(0, 0)), index(0) {}
+		constexpr Colony(const ColonyLimits colonyLimits) noexcept
+			: colonySize(0), colonyCapacity(0), headColonyBlock(0), tailColonyBlock(nullptr), internalGrowthFactor(0),
+			  internalColonyLimits(colonyLimits), index(0) {}
 		constexpr Colony(const Colony& other) noexcept {
 			colonySize = other.colonySize;
 			colonyCapacity = other.colonyCapacity;
@@ -223,7 +223,7 @@ namespace natl {
 				headColonyBlock = nullptr;
 				tailColonyBlock = nullptr;
 				return;
-			} 
+			}
 
 			colony_block* copyColonyBlock = other.headColonyBlock;
 			colony_block* previousColonyBlock = nullptr;
@@ -241,7 +241,7 @@ namespace natl {
 					newColonyBlock->emptySkipFieldStartIndex = copyColonyBlock->emptySkipFieldStartIndex;
 					newColonyBlock->emptySkipFieldStartPos = &newColonyBlock->skipField[newColonyBlock->emptySkipFieldStartIndex];
 				}
-				
+
 				if (copyColonyBlock->previousColonyBlock == nullptr) {
 					headColonyBlock = newColonyBlock;
 				}
@@ -253,11 +253,9 @@ namespace natl {
 				if (previousColonyBlock) {
 					previousColonyBlock->nextColonyBlock = newColonyBlock;
 				}
-				
+
 				uninitializedCopy<SkipFieldType*, SkipFieldType*>(
-					copyColonyBlock->skipField, 
-					copyColonyBlock->skipField + copyColonyBlock->colonyBlockCapacity,
-					newColonyBlock->skipField);
+					copyColonyBlock->skipField, copyColonyBlock->skipField + copyColonyBlock->colonyBlockCapacity, newColonyBlock->skipField);
 
 				previousColonyBlock = newColonyBlock;
 				copyColonyBlock = copyColonyBlock->nextColonyBlock;
@@ -272,7 +270,6 @@ namespace natl {
 				natl::construct<DataType>(dstIter.getAddress(), *copyIter);
 			}
 		}
-
 		constexpr Colony(Colony&& other) noexcept {
 			colonySize = other.colonySize;
 			colonyCapacity = other.colonyCapacity;
@@ -305,9 +302,9 @@ namespace natl {
 				byte_allocator_type::deallocate(colonyBlock->blockByteStorage, colonyBlock->byteSize);
 			}
 		}
-	public:
 
-		//destructor 
+	public:
+		//destructor
 		constexpr ~Colony() noexcept {
 			colony_block* currentColonyBlock = headColonyBlock;
 			internalClear<false>();
@@ -316,20 +313,19 @@ namespace natl {
 				colony_block* nextColonyBlock = currentColonyBlock->nextColonyBlock;
 				destructColonyBlockMemory(currentColonyBlock);
 				currentColonyBlock = nextColonyBlock;
-			} 
+			}
 		}
-
 		constexpr colony_block* createColonyBlock() noexcept {
 			Size newColonyBlockCapacity;
 			if (tailColonyBlock == nullptr) {
 				newColonyBlockCapacity = internalColonyLimits.minGroupSize;
 			} else {
-				newColonyBlockCapacity = natl::min<size_type>(tailColonyBlock->colonyBlockCapacity * internalGrowthFactor, internalColonyLimits.maxGroupSize);
+				newColonyBlockCapacity =
+					natl::min<size_type>(tailColonyBlock->colonyBlockCapacity * internalGrowthFactor, internalColonyLimits.maxGroupSize);
 			}
 			return createColonyBlock(newColonyBlockCapacity);
 		}
-
-		//assignment 
+		//assignment
 		constexpr Colony& operator=(const Colony& other) noexcept {
 			deconstruct<Colony>(&self());
 			natl::construct(&self(), other);
@@ -340,7 +336,6 @@ namespace natl {
 			natl::construct(&self(), natl::move(other));
 			return self();
 		}
-
 		constexpr colony_block* createColonyBlock(const Size newColonyBlockCapacity) noexcept {
 			colony_block* newColonyBlock = nullptr;
 			if (isConstantEvaluated()) {
@@ -360,10 +355,9 @@ namespace natl {
 				defaultConstructAll<SkipFieldType>(newColonyBlock->skipField, newColonyBlockCapacity);
 			} else {
 				using byte_allocator_type = Alloc::template rebind<Byte>;
-				const Size storageByteSize =
-					(sizeof(colony_block) + alignof(colony_block)) +
-					((sizeof(SkipFieldType) * newColonyBlockCapacity) + alignof(SkipFieldType)) +
-					((sizeof(DataType) * newColonyBlockCapacity) + alignof(DataType));
+				const Size storageByteSize = (sizeof(colony_block) + alignof(colony_block)) +
+				                             ((sizeof(SkipFieldType) * newColonyBlockCapacity) + alignof(SkipFieldType)) +
+				                             ((sizeof(DataType) * newColonyBlockCapacity) + alignof(DataType));
 
 				Byte* byteStorage = byte_allocator_type::allocate(storageByteSize).mPtr;
 
@@ -409,11 +403,9 @@ namespace natl {
 			index += 1;
 			return newColonyBlock;
 		}
-
 		//util
 		constexpr Colony& self() noexcept { return *this; }
 		constexpr const Colony& self() const noexcept { return *this; }
-
 		// iterators
 		constexpr iterator begin() noexcept {
 			if (headColonyBlock) {
@@ -432,10 +424,7 @@ namespace natl {
 		constexpr iterator end() noexcept {
 			if (tailColonyBlock) {
 				Size colonyBlockCapacity = tailColonyBlock->colonyBlockCapacity;
-				return iterator(
-					tailColonyBlock, 
-					static_cast<difference_type>(colonyBlockCapacity), 
-					tailColonyBlock->skipField + colonyBlockCapacity);
+				return iterator(tailColonyBlock, static_cast<difference_type>(colonyBlockCapacity), tailColonyBlock->skipField + colonyBlockCapacity);
 			} else {
 				return iterator(nullptr, 0, nullptr);
 			}
@@ -444,14 +433,11 @@ namespace natl {
 			if (tailColonyBlock) {
 				Size colonyBlockCapacity = tailColonyBlock->colonyBlockCapacity;
 				return const_iterator(
-					tailColonyBlock, 
-					static_cast<difference_type>(colonyBlockCapacity),
-					tailColonyBlock->skipField + colonyBlockCapacity);
+					tailColonyBlock, static_cast<difference_type>(colonyBlockCapacity), tailColonyBlock->skipField + colonyBlockCapacity);
 			} else {
 				return const_iterator(nullptr, 0, nullptr);
 			}
 		}
-
 		constexpr reverse_iterator rbegin() noexcept {
 			if (headColonyBlock) {
 				return reverse_iterator(headColonyBlock, -1, headColonyBlock->skipField - 1);
@@ -469,10 +455,7 @@ namespace natl {
 		constexpr reverse_iterator rend() noexcept {
 			if (tailColonyBlock) {
 				Size skipFiledIndex = tailColonyBlock->colonyBlockCapacity - 1;
-				return iterator(
-					tailColonyBlock, 
-					static_cast<difference_type>(skipFiledIndex),
-					tailColonyBlock->skipField + skipFiledIndex);
+				return iterator(tailColonyBlock, static_cast<difference_type>(skipFiledIndex), tailColonyBlock->skipField + skipFiledIndex);
 			} else {
 				return iterator(nullptr, 0, nullptr);
 			}
@@ -481,20 +464,15 @@ namespace natl {
 			if (tailColonyBlock) {
 				Size skipFiledIndex = tailColonyBlock->colonyBlockCapacity - 1;
 				return const_reverse_iterator(
-					tailColonyBlock, 
-					static_cast<difference_type>(skipFiledIndex), 
-					tailColonyBlock->skipField + skipFiledIndex);
+					tailColonyBlock, static_cast<difference_type>(skipFiledIndex), tailColonyBlock->skipField + skipFiledIndex);
 			} else {
 				return const_reverse_iterator(nullptr, 0, nullptr);
 			}
 		}
-
 		constexpr const_iterator cbegin() const noexcept { return begin(); }
 		constexpr const_iterator cend() const noexcept { return end(); }
 		constexpr const_reverse_iterator crbegin() const noexcept { return rbegin(); }
 		constexpr const_reverse_iterator crend() const noexcept { return rend(); }
-	
-
 		//capacity
 		[[nodiscard]] constexpr Bool empty() const noexcept { return size() == 0; }
 		[[nodiscard]] constexpr Bool isEmpty() const noexcept { return empty(); }
@@ -505,10 +483,9 @@ namespace natl {
 		constexpr ColonyLimits colonyLimits() const noexcept { return internalColonyLimits; }
 		constexpr Size growthFactor() const noexcept { return internalGrowthFactor; }
 		constexpr static ColonyLimits hardColonyLimits() noexcept { return ColonyLimits(1, Limits<Size>::max()); }
-
 		constexpr void reserve(const size_type newCapacity) noexcept {
-			if (colonyCapacity >= newCapacity) [[likely]] { 
-				return; 
+			if (colonyCapacity >= newCapacity) [[likely]] {
+				return;
 			}
 			if (internalGrowthFactor == 0) [[unlikely]] {
 				internalGrowthFactor = 2;
@@ -559,9 +536,8 @@ namespace natl {
 				currentColonyBlock = nextColonyBlock;
 			}
 		}
-
-
 		//modifiers
+
 	private:
 		constexpr iterator colonyBlockInsertGetIter(colony_block* colonyBlock) noexcept {
 			colonyBlock->colonyBlockSize += 1;
@@ -572,8 +548,7 @@ namespace natl {
 			skipFieldPos = colonyBlock->skipField;
 			skipFieldIndex = 0;
 
-			if (colonyBlock->emptySkipFieldStartPos != nullptr &&
-				*colonyBlock->emptySkipFieldStartPos == false) {
+			if (colonyBlock->emptySkipFieldStartPos != nullptr && *colonyBlock->emptySkipFieldStartPos == false) {
 				skipFieldPos = colonyBlock->emptySkipFieldStartPos;
 				skipFieldIndex = colonyBlock->emptySkipFieldStartIndex;
 			}
@@ -590,12 +565,10 @@ namespace natl {
 				colonyBlock->emptySkipFieldStartPos = skipFieldPos + 1;
 			}
 
-			return iterator(colonyBlock, 
-				static_cast<difference_type>(skipFieldIndex),
-				skipFieldPos);
+			return iterator(colonyBlock, static_cast<difference_type>(skipFieldIndex), skipFieldPos);
 		}
 		constexpr iterator insertGetIter() noexcept {
-			reserve(colonySize + 1); 
+			reserve(colonySize + 1);
 			colonySize += 1;
 
 			colony_block* currentColonyBlock = headColonyBlock;
@@ -620,11 +593,13 @@ namespace natl {
 			natl::construct<value_type>(iter.getAddress(), natl::move(value));
 			return iter;
 		}
+
 	private:
 		constexpr iterator getNextElement(const_iterator iter) noexcept {
 			iter++;
 			return iterator(iter.colonyBlock, iter.skipFieldIndex, iter.skipFieldPos);
 		}
+
 	public:
 		constexpr iterator erase(const_iterator iter) noexcept {
 #ifdef NATL_IN_DEBUG
@@ -665,10 +640,13 @@ namespace natl {
 		}
 
 	private:
-		template<Bool ClearSkipFeild>
-		constexpr void internalClear() noexcept {
-			if (!ClearSkipFeild && !typeHasToBeDestructed<DataType>()) { return; }
-			if (isEmpty()) { return; }
+		template<Bool ClearSkipFeild> constexpr void internalClear() noexcept {
+			if (!ClearSkipFeild && !typeHasToBeDestructed<DataType>()) {
+				return;
+			}
+			if (isEmpty()) {
+				return;
+			}
 
 			iterator beingIter = begin();
 			iterator endIter = end();
@@ -695,10 +673,10 @@ namespace natl {
 				previous.skipFieldPos->setSkipCount(0);
 			}
 		}
+
 	public:
-		constexpr void clear() noexcept {
-			internalClear<true>();
-		}
+		constexpr void clear() noexcept { internalClear<true>(); }
+
 	public:
 		constexpr Option<iterator> getIteratorAtIndex(const size_type atIndex) noexcept {
 			if (atIndex >= colonyCapacity) {
@@ -713,10 +691,7 @@ namespace natl {
 			}
 
 			const size_type newIndex = atIndex - relativeIndex;
-			return iterator(
-				currentColonyBlock, 
-				static_cast<difference_type>(newIndex),
-				currentColonyBlock->skipField + newIndex);
+			return iterator(currentColonyBlock, static_cast<difference_type>(newIndex), currentColonyBlock->skipField + newIndex);
 		}
 		constexpr Option<iterator> getIteratorAtIndex(const size_type atIndex) const noexcept {
 			if (atIndex >= colonyCapacity) {
@@ -733,7 +708,6 @@ namespace natl {
 			const size_type newIndex = atIndex - relativeIndex;
 			return const_iterator(currentColonyBlock, newIndex, currentColonyBlock->skipField + newIndex);
 		}
-
 		constexpr Option<iterator> getIterator(const_pointer p) noexcept {
 			colony_block* currentColonyBlock = headColonyBlock;
 			while (currentColonyBlock) {
@@ -764,25 +738,21 @@ namespace natl {
 
 			return OptionEmpty();
 		}
-		constexpr Bool isActive(const_iterator iter) const noexcept {
-			return *iter.skipFieldPos == true;
-		}
-
-		//colony modifier operations 
-		constexpr void reshape(const ColonyLimits colonyLimits) noexcept {
-			reshape(colonyLimits, internalGrowthFactor);
-		}
+		constexpr Bool isActive(const_iterator iter) const noexcept { return *iter.skipFieldPos == true; }
+		//colony modifier operations
+		constexpr void reshape(const ColonyLimits colonyLimits) noexcept { reshape(colonyLimits, internalGrowthFactor); }
 		constexpr void reshape(const ColonyLimits colonyLimits, const Size inputGrowthFactor) noexcept {
 			if (headColonyBlock == nullptr) {
 				internalColonyLimits = colonyLimits;
 				return;
 			}
 
-			if (colonyLimits.minGroupSize == 0) { return; }
+			if (colonyLimits.minGroupSize == 0) {
+				return;
+			}
 
-			if (colonyLimits.minGroupSize == internalColonyLimits.minGroupSize &&
-				colonyLimits.maxGroupSize == internalColonyLimits.maxGroupSize) { 
-				return; 
+			if (colonyLimits.minGroupSize == internalColonyLimits.minGroupSize && colonyLimits.maxGroupSize == internalColonyLimits.maxGroupSize) {
+				return;
 			}
 
 			if (headColonyBlock->colonyBlockCapacity >= colonyLimits.minGroupSize &&
@@ -797,10 +767,10 @@ namespace natl {
 			internalGrowthFactor = inputGrowthFactor;
 
 			reserve(tempColony.capacity());
-			
+
 			for (DataType& value : tempColony) {
 				insert(natl::move(value));
 			}
 		}
 	};
-}
+} //namespace natl

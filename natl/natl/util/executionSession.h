@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 //@begin_non_modules
 //c
@@ -8,22 +8,21 @@
 //@end_non_modules
 
 //own
-#include "typeInfo.h"
-#include "uninitialized.h"
-#include "hash.h"
+#include "../container/any.h"
 #include "../container/array.h"
 #include "../container/functional.h"
-#include "../container/any.h"
 #include "../container/string.h"
+#include "../util/expect.h"
 #include "../util/observerPtr.h"
 #include "../util/option.h"
-#include "../util/expect.h"
+#include "hash.h"
+#include "typeInfo.h"
+#include "uninitialized.h"
 
-//disable set_jmp warnings 
+//disable set_jmp warnings
 #ifdef NATL_COMPILER_MSVC
-#pragma warning(disable : 4611)
+#pragma warning(disable : 4'611)
 #endif // NATL_COMPILER_MSVC
-
 //@export
 namespace natl {
 	using JumpBuffer = jmp_buf;
@@ -31,7 +30,6 @@ namespace natl {
 	using ExecutionSessionString = StringByteSize<32, ExecutionSessionAlloc>;
 	using ExecutionSessionErrorValue = AnyByteSize<64>;
 	using ExecutionSessionErrorCode = i32;
-
 	struct ExecutionSessionErrorInfo {
 		ExecutionSessionErrorCode errorCode;
 		ExecutionSessionString errorMessage;
@@ -40,7 +38,6 @@ namespace natl {
 
 	//execution session
 	struct ExecutionSession;
-
 	struct NoExecutionSessionError {};
 
 	enum struct PopExecutionSessionError {
@@ -48,7 +45,7 @@ namespace natl {
 		noExecutionSession,
 		wrongName,
 	};
-	
+
 	enum struct RaiseExecutionSessionErrorFlag {
 		none = 0,
 		noExecutionSession,
@@ -65,7 +62,6 @@ namespace natl {
 	Bool hasExecutionSessions() noexcept;
 	Expect<ObserverPtr<ExecutionSession>, NoExecutionSessionError> getTopExecutionSession() noexcept;
 	JumpBuffer& getExecutionSessionJumpBuffer(ObserverPtr<ExecutionSession> ExecutionSession) noexcept;
-
 	template<typename Type, typename... ConstructArgs>
 	constexpr ExecutionSessionErrorValue makeExecutionSessionError(ConstructArgs&&... constructArgs) noexcept {
 		return makeAnyByteSizeAlloc<64, ExecutionSessionAlloc, Type>(forward<ConstructArgs>(constructArgs)...);
@@ -73,29 +69,21 @@ namespace natl {
 	constexpr ExecutionSessionErrorValue makeEmptyExecutionSessionError() noexcept {
 		return makeAnyByteSizeAlloc<64, ExecutionSessionAlloc, Empty>();
 	}
-	RaiseExecutionSessionErrorFlag raiseExecutionSessionError(
-		const ExecutionSessionErrorCode& errorCode,
-		const ExecutionSessionString& errorMessage, 
+	RaiseExecutionSessionErrorFlag raiseExecutionSessionError(const ExecutionSessionErrorCode& errorCode, const ExecutionSessionString& errorMessage,
 		const ExecutionSessionErrorValue& errorValue = makeEmptyExecutionSessionError()) noexcept;
 	Expect<ObserverPtr<ExecutionSessionErrorInfo>, GetExecutionSessionErrorFlag> getExecutionSessionError() noexcept;
 	void executionSessionErrorHandled() noexcept;
 	Bool isExecutionSessionErrorHandling() noexcept;
 
 	struct GlobalTracker;
-
 	struct TopGlobalTracker {
 	public:
 		OptionPtr<GlobalTracker> globalTracker;
 
 	public:
-		constexpr OptionPtr<GlobalTracker> getGlobalTracker() noexcept {
-			return globalTracker;
-		}
-		constexpr void setGlobalTracker(GlobalTracker* globalTrackerIn) noexcept {
-			globalTracker = globalTrackerIn;
-		}
+		constexpr OptionPtr<GlobalTracker> getGlobalTracker() noexcept { return globalTracker; }
+		constexpr void setGlobalTracker(GlobalTracker* globalTrackerIn) noexcept { globalTracker = globalTrackerIn; }
 	};
-
 	//global traker
 	struct GlobalTracker {
 	public:
@@ -115,36 +103,20 @@ namespace natl {
 		OptionPtr<TopGlobalTracker> top;
 
 	public:
-		GlobalTracker(const Bool localContagiousIn,
-			const storage_type& storageIn,
-			new_func_type newFuncIn,
-			destroy_func_type destoryFuncIn,
-			new_top_func_type newTopFuncIn,
-			OptionPtr<TopGlobalTracker> topIn = nullptr) :
-			localContagious(localContagiousIn),
-			index(0), name(),
-			storage(storageIn),
-			newFunc(newFuncIn),
-			destroyFunc(destoryFuncIn),
-			newTopFunc(newTopFuncIn),
-			top(topIn) {}
-
+		GlobalTracker(const Bool localContagiousIn, const storage_type& storageIn, new_func_type newFuncIn, destroy_func_type destoryFuncIn,
+			new_top_func_type newTopFuncIn, OptionPtr<TopGlobalTracker> topIn = nullptr)
+			: localContagious(localContagiousIn), index(0), name(), storage(storageIn), newFunc(newFuncIn), destroyFunc(destoryFuncIn),
+			  newTopFunc(newTopFuncIn), top(topIn) {}
 		GlobalTracker(GlobalTracker&&) noexcept = default;
 		GlobalTracker(const GlobalTracker&) noexcept = default;
 		GlobalTracker& operator=(const GlobalTracker&) noexcept = default;
 		GlobalTracker& operator=(GlobalTracker&&) noexcept = default;
-
-		template<typename Type>
-		constexpr OptionPtr<Type> getStoredAs() noexcept {
-			return anyCast<Type>(storage);
-		}
+		template<typename Type> constexpr OptionPtr<Type> getStoredAs() noexcept { return anyCast<Type>(storage); }
 	};
-
 	template<typename Type, typename... ConstructArgs>
 	constexpr GlobalTracker::storage_type makeGlobalTrackerStorage(ConstructArgs&&... constructArgs) noexcept {
 		return makeAnyByteSizeAlloc<64, ExecutionSessionAlloc, Type>(forward<ConstructArgs>(constructArgs)...);
 	}
-
 
 	enum struct RegisterGlobalTrakerError {
 		none = 0,
@@ -167,7 +139,8 @@ namespace natl {
 
 	//global traker
 	Bool hasGlobalTraker(const ConstAsciiStringView& name) noexcept;
-	Expect<ObserverPtr<GlobalTracker>, RegisterGlobalTrakerError> registerGlobalTraker(const ConstAsciiStringView& name, GlobalTracker&& globalTraker) noexcept;
+	Expect<ObserverPtr<GlobalTracker>, RegisterGlobalTrakerError> registerGlobalTraker(
+		const ConstAsciiStringView& name, GlobalTracker&& globalTraker) noexcept;
 	Bool allExecutionSessionsDontHaveGlobalTraker(const ConstAsciiStringView& name) noexcept;
 	RegisterGlobalTrakerError registerGlobalTrakerToAll(const ConstAsciiStringView& name, GlobalTracker&& globalTraker) noexcept;
 	Expect<ObserverPtr<GlobalTracker>, GetGlobalTrackerError> getGlobalTraker(const ConstAsciiStringView& name) noexcept;
@@ -196,39 +169,28 @@ namespace natl {
 		allocaterNotFound,
 	};
 
-	using TrackedAllocatorDeallocateFunc = void(*)(void*, Size);
-
+	using TrackedAllocatorDeallocateFunc = void (*)(void*, Size);
 	struct TrackAllocatorResult {
 	public:
 		ObserverPtr<TrackedAllocator> trackedAllocator;
 		TrackAllocatorError error;
-	public:
-		inline Bool hasError() {
-			return error != TrackAllocatorError::none;
-		}
-		inline Bool hasTraker() {
-			return error == TrackAllocatorError::none;
-		}
-	};
 
+	public:
+		inline Bool hasError() { return error != TrackAllocatorError::none; }
+		inline Bool hasTraker() { return error == TrackAllocatorError::none; }
+	};
 	struct TopTrackedAllocator {
 	public:
 		OptionPtr<TrackedAllocator> trackedAllocator;
 
 	public:
-		constexpr OptionPtr<TrackedAllocator> getTrackedAllocator() noexcept {
-			return trackedAllocator;
-		}
-		constexpr void setTrackedAllocator(TrackedAllocator* trackedAllocatorIn) noexcept {
-			trackedAllocator = trackedAllocatorIn;
-		}
+		constexpr OptionPtr<TrackedAllocator> getTrackedAllocator() noexcept { return trackedAllocator; }
+		constexpr void setTrackedAllocator(TrackedAllocator* trackedAllocatorIn) noexcept { trackedAllocator = trackedAllocatorIn; }
 	};
-
-	TrackAllocatorResult trackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker,
-		TrackedAllocatorDeallocateFunc deallocateFunc, OptionPtr<TopTrackedAllocator> topTrackedAllocator = nullptr) noexcept;
-	UntrackAllocatorError untrackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker,
-		ObserverPtr<TrackedAllocator> trackedAllocator) noexcept;
-
+	TrackAllocatorResult trackAllocator(ObserverPtr<GlobalTracker> allocationGlobalTraker, TrackedAllocatorDeallocateFunc deallocateFunc,
+		OptionPtr<TopTrackedAllocator> topTrackedAllocator = nullptr) noexcept;
+	UntrackAllocatorError untrackAllocator(
+		ObserverPtr<GlobalTracker> allocationGlobalTraker, ObserverPtr<TrackedAllocator> trackedAllocator) noexcept;
 
 	enum struct TrackAllocationError {
 		none = 0,
@@ -247,4 +209,4 @@ namespace natl {
 	Bool isAllocationTrackingEnabled() noexcept;
 	Bool enableAllocationTracking() noexcept;
 	OptionPtr<GlobalTracker> getAllocationGlobalTracker() noexcept;
-}
+} //namespace natl

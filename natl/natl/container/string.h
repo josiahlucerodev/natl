@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 //@begin_non_modules
 //std
@@ -9,17 +9,16 @@
 //@end_non_modules
 
 //own
-#include "../util/bits.h"
-#include "../util/basicTypes.h"
-#include "../util/allocator.h"
-#include "../util/iterators.h"
-#include "../util/dataMovement.h"
 #include "../util/algorithm.h"
+#include "../util/allocator.h"
+#include "../util/basicTypes.h"
+#include "../util/bits.h"
+#include "../util/dataMovement.h"
+#include "../util/iterators.h"
 #include "../util/limits.h"
+#include "arrayView.h"
 #include "container.h"
 #include "stringView.h"
-#include "arrayView.h"
-
 //@export
 namespace natl {
 	struct BaseStringBaseMembersRef {
@@ -28,11 +27,7 @@ namespace natl {
 		Ascii* stringPtr;
 		Size stringCapacity;
 	};
-
-	template<typename CharType,
-		Size bufferSize, 
-		typename Alloc = DefaultAllocator,
-		Bool EnableDynAllocation = true, 
+	template<typename CharType, Size bufferSize, typename Alloc = DefaultAllocator, Bool EnableDynAllocation = true,
 		Bool EnableIncreasedSmallBufferSize = true>
 		requires(IsAllocatorC<Alloc>)
 	struct BaseString {
@@ -59,25 +54,24 @@ namespace natl {
 		using allocation_move_adapater = AllocationMoveAdapater<value_type, allocator_type>;
 
 		constexpr static Bool enableSmallString = true;
+
 	private:
 		using alloc_result = AllocResult<value_type>;
 
-		constexpr static Bool enableIncreasedSmallBufferSize = 
-			sizeof(BaseStringBaseMembersRef) + bufferSize <= 64
-			&& TypeByteSize<CharType> == 1 &&
-			EnableIncreasedSmallBufferSize;
+		constexpr static Bool enableIncreasedSmallBufferSize =
+			sizeof(BaseStringBaseMembersRef) + bufferSize <= 64 && TypeByteSize<CharType> == 1 && EnableIncreasedSmallBufferSize;
 		constexpr static Size increasedSmallBufferForCharSize = sizeof(size_type) - sizeof(ui8);
 		constexpr static Size standardSmallBufferSize = sizeof(size_type) - sizeof(ui8);
 		constexpr static Size increasedSizeToSmallBuffer = (enableIncreasedSmallBufferSize) ? increasedSmallBufferForCharSize : 0;
-	
+
 	public:
-		constexpr static Size smallBufferSize = ((sizeof(CharType*) + sizeof(size_type) + bufferSize) / sizeof(CharType)) + increasedSizeToSmallBuffer;
+		constexpr static Size smallBufferSize =
+			((sizeof(CharType*) + sizeof(size_type) + bufferSize) / sizeof(CharType)) + increasedSizeToSmallBuffer;
 		constexpr static Size nonSmallBufferSize = (sizeof(size_type) / sizeof(CharType)) - increasedSizeToSmallBuffer;
 
 		static const size_type npos = size_type(-1);
 
 		using ConstBaseStringView = BaseStringView<const value_type>;
-
 
 		/*
 		in increased small buffer state
@@ -92,11 +86,11 @@ namespace natl {
 			stringSizeAndSmallStringFlag format is
 			1 bit small string flag | (sizeof(size_type) * 8) - 1 bits is size storage 
 		*/
+
 	private:
 #ifdef NATL_COMPILER_MSVC
 #pragma warning(push)
-#pragma warning(disable: 4201)  // Disable "nonstandard extension used: nameless struct/union"
-
+#pragma warning(disable : 4'201) // Disable "nonstandard extension used: nameless struct/union"
 		union {
 			struct {
 				size_type stringSizeAndSmallStringFlag;
@@ -116,7 +110,6 @@ namespace natl {
 				[[maybe_unused]] value_type _u3[bufferSize];
 			};
 		};
-
 #pragma warning(pop)
 #else
 		struct {
@@ -127,39 +120,39 @@ namespace natl {
 		};
 #endif // NATL_COMPILER_MSVC
 
-		//small string 
+		//small string
+
 	private:
 		constexpr Bool isConstexprSmallString() const noexcept {
 			if (!isConstantEvaluated()) {
 				if constexpr (enableIncreasedSmallBufferSize) {
 					constexpr size_type increasedBufferMask = ~static_cast<size_type>(0xff);
-					if (isSmallString()
-						&& (stringSizeAndSmallStringFlag & increasedBufferMask) != 0
-						&& *(reinterpret_cast<const char*>(reinterpret_cast<const ui8*>(this) + sizeof(CharType))) == '\0') [[unlikely]] {
+					if (isSmallString() &&
+						(stringSizeAndSmallStringFlag & increasedBufferMask) != 0 &&
+						*(reinterpret_cast<const char*>(reinterpret_cast<const ui8*>(this) + sizeof(CharType))) == '\0') [[unlikely]] {
 						return true;
 					}
 				} else {
-					if (stringSizeAndSmallStringFlag != 0 
-						&& *(reinterpret_cast<const char*>(reinterpret_cast<const ui8*>(this) + sizeof(stringSizeAndSmallStringFlag))) == '\0') [[unlikely]] {
+					if (stringSizeAndSmallStringFlag != 0 &&
+						*(reinterpret_cast<const char*>(reinterpret_cast<const ui8*>(this) + sizeof(stringSizeAndSmallStringFlag))) == '\0')
+						[[unlikely]] {
 						return true;
 					}
 				}
-			} 
+			}
 			return false;
 		}
-		constexpr void setAsSmallString() noexcept { 
+		constexpr void setAsSmallString() noexcept {
 			if constexpr (enableSmallString) {
 				stringSizeAndSmallStringFlag = setNthBitToZero<size_type>(stringSizeAndSmallStringFlag, TypeBitSize<size_type> - 1);
 			}
 		}
-		constexpr void setAsNotSmallString() noexcept { 
-			if constexpr(enableSmallString) {
+		constexpr void setAsNotSmallString() noexcept {
+			if constexpr (enableSmallString) {
 				stringSizeAndSmallStringFlag = setNthBitToOne<size_type>(stringSizeAndSmallStringFlag, TypeBitSize<size_type> - 1);
 			}
 		}
-		constexpr static size_type getMask() noexcept {
-			return setNthBitToZero<size_type>(~size_type(0), TypeBitSize<size_type> - 1);
-		}
+		constexpr static size_type getMask() noexcept { return setNthBitToZero<size_type>(~size_type(0), TypeBitSize<size_type> - 1); }
 		constexpr void setSize(const size_type newSize) noexcept {
 			if constexpr (enableIncreasedSmallBufferSize) {
 				constexpr size_type increasedBufferMask = ~static_cast<size_type>(0xff);
@@ -170,17 +163,16 @@ namespace natl {
 				stringSizeAndSmallStringFlag = (stringSizeAndSmallStringFlag & ~getMask()) | newSize;
 			}
 		}
+
 	public:
-		constexpr Bool isSmallString() const noexcept { 
+		constexpr Bool isSmallString() const noexcept {
 			if constexpr (!enableSmallString) {
 				return false;
 			} else {
 				return !(stringSizeAndSmallStringFlag & ~getMask());
 			}
 		}
-		constexpr Bool isNotSmallString() const noexcept { 
-			return !isSmallString();
-		}
+		constexpr Bool isNotSmallString() const noexcept { return !isSmallString(); }
 		constexpr size_type smallStringCapacity() const noexcept {
 			if (isConstantEvaluated() || !enableSmallString) {
 				return bufferSize;
@@ -238,9 +230,7 @@ namespace natl {
 				}
 			}
 		}
-
-		constexpr size_type capacity() const noexcept { return isSmallString() ? smallStringCapacity() : stringCapacity; };
-
+		constexpr size_type capacity() const noexcept { return isSmallString() ? smallStringCapacity() : stringCapacity; }
 		constexpr size_type size() const noexcept {
 			if constexpr (enableIncreasedSmallBufferSize) {
 				constexpr size_type increasedBufferMask = static_cast<size_type>(0xff);
@@ -248,18 +238,14 @@ namespace natl {
 				const size_type mask = isSmallString() ? increasedBufferMask : standardMask;
 				return stringSizeAndSmallStringFlag & mask;
 			} else {
-				return stringSizeAndSmallStringFlag & getMask(); 
+				return stringSizeAndSmallStringFlag & getMask();
 			}
 		}
-		constexpr size_type length() const noexcept { return size(); };
-		constexpr size_type max_size() const noexcept { return getMask(); };
+		constexpr size_type length() const noexcept { return size(); }
+		constexpr size_type max_size() const noexcept { return getMask(); }
+		constexpr const_pointer data() const noexcept { return isSmallString() ? smallStringLocation() : stringPtr; }
+		constexpr pointer data() noexcept { return isSmallString() ? smallStringLocation() : stringPtr; }
 
-		constexpr const_pointer data() const noexcept {
-			return isSmallString() ? smallStringLocation() : stringPtr;
-		}
-		constexpr pointer data() noexcept {
-			return isSmallString() ? smallStringLocation() : stringPtr;
-		}
 	private:
 		constexpr void baseConstructorInit() noexcept {
 			stringSizeAndSmallStringFlag = 0;
@@ -271,10 +257,10 @@ namespace natl {
 		}
 		constexpr BaseString& self() noexcept { return *this; }
 		constexpr const BaseString& self() const noexcept { return *this; }
-	public:
-		//constructors 
-		constexpr BaseString() noexcept : stringSizeAndSmallStringFlag(0), stringPtr(0), stringCapacity(0), smallStringStorage{} {}
 
+	public:
+		//constructors
+		constexpr BaseString() noexcept : stringSizeAndSmallStringFlag(0), stringPtr(0), stringCapacity(0), smallStringStorage {} {}
 		constexpr BaseString(const BaseString& other) noexcept {
 			baseConstructorInit();
 			construct(other.data(), other.size());
@@ -283,14 +269,15 @@ namespace natl {
 			baseConstructorInit();
 			construct(forward<allocation_move_adapater>(other.getAlloctionMoveAdapater()));
 		}
-
 		template<Size OtherBufferSize, Bool OtherEnableDynAllocation, Bool OtherEnableIncreasedSmallBufferSize>
-		constexpr BaseString(const BaseString<CharType, OtherBufferSize, Alloc, OtherEnableDynAllocation, OtherEnableIncreasedSmallBufferSize>& other) noexcept {
+		constexpr BaseString(
+			const BaseString<CharType, OtherBufferSize, Alloc, OtherEnableDynAllocation, OtherEnableIncreasedSmallBufferSize>& other) noexcept {
 			baseConstructorInit();
 			construct(other.data(), other.size());
 		}
 		template<Size OtherBufferSize, Bool OtherEnableDynAllocation, Bool OtherEnableIncreasedSmallBufferSize>
-		constexpr BaseString(BaseString<CharType, OtherBufferSize, Alloc, OtherEnableDynAllocation, OtherEnableIncreasedSmallBufferSize>&& other) noexcept {
+		constexpr BaseString(
+			BaseString<CharType, OtherBufferSize, Alloc, OtherEnableDynAllocation, OtherEnableIncreasedSmallBufferSize>&& other) noexcept {
 			baseConstructorInit();
 			construct(forward<allocation_move_adapater>(other.getAlloctionMoveAdapater()));
 		}
@@ -302,12 +289,10 @@ namespace natl {
 			baseConstructorInit();
 			construct(str, count);
 		}
-
 		constexpr BaseString(const size_type count, const value_type character) noexcept {
 			baseConstructorInit();
 			construct(count, character);
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
 		constexpr BaseString(const StringViewLike& str) noexcept {
@@ -318,29 +303,32 @@ namespace natl {
 			baseConstructorInit();
 			construct(natl::move(allocationMoveAdapater));
 		}
-
-		constexpr BaseString(const Ascii* str, const size_type count) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString(const Ascii* str, const size_type count) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			baseConstructorInit();
 			construct(str, count);
 		}
-
-		constexpr BaseString(const Ascii* str) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString(const Ascii* str) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			baseConstructorInit();
 			construct(str);
 		}
-
-		constexpr BaseString(const size_type count, const Ascii character) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString(const size_type count, const Ascii character) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			baseConstructorInit();
 			construct(character, count);
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, Ascii>)
-		constexpr BaseString(const StringViewLike& str) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString(const StringViewLike& str) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			baseConstructorInit();
 			construct<StringViewLike>(str);
 		}
-
 		//destructor
 		constexpr ~BaseString() {
 			if constexpr (EnableDynAllocation) {
@@ -349,8 +337,8 @@ namespace natl {
 				}
 			}
 		}
-
 		//construct
+
 	private:
 		constexpr BaseString& construct(const_pointer otherPtr, const size_type& count) noexcept {
 			if (count == 0) {
@@ -399,9 +387,8 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		template<typename Iter>
-			requires(IsIterPtr<Iter>&& IsSameC<typename IteratorTraits<Iter>::value_type, value_type>)
+			requires(IsIterPtr<Iter> && IsSameC<typename IteratorTraits<Iter>::value_type, value_type>)
 		constexpr BaseString& construct(Iter first, Iter last) noexcept {
 			if constexpr (IsContiguousIteratorC<Iter>) {
 				const size_type count = iterDistance<Iter>(first, last);
@@ -414,7 +401,7 @@ namespace natl {
 				pushBack(*first);
 			}
 			return self();
-		}		
+		}
 		constexpr BaseString& construct(allocation_move_adapater&& allocationMoveAdapater) noexcept {
 			if (allocationMoveAdapater.isEmpty()) {
 				stringSizeAndSmallStringFlag = 0;
@@ -433,8 +420,9 @@ namespace natl {
 			allocationMoveAdapater.release();
 			return self();
 		}
-
-		constexpr BaseString& construct(const Ascii* str, const size_type count) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& construct(const Ascii* str, const size_type count) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			const size_type stringSize = count;
 			if (stringSize == 0) {
 				release();
@@ -449,8 +437,7 @@ namespace natl {
 			pointer stringDst = nullptr;
 			if (srcStringSize + 1 <= smallStringCapacity()) {
 				stringDst = smallStringLocation();
-			}
-			else {
+			} else {
 				factorReserve(srcStringSize);
 				stringDst = stringPtr;
 			}
@@ -463,16 +450,18 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
-		constexpr BaseString& construct(const Ascii* str) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& construct(const Ascii* str) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			if (str == nullptr) {
 				stringSizeAndSmallStringFlag = 0;
 				return self();
 			}
 			return assign(str, cstringLength(str));
 		}
-
-		constexpr BaseString& construct(const Ascii character, const size_type count = 1) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& construct(const Ascii character, const size_type count = 1) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			if (count == 0) {
 				stringSizeAndSmallStringFlag = 0;
 				return self();
@@ -494,10 +483,11 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, Ascii>)
-		constexpr BaseString& construct(const StringViewLike& stringView) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& construct(const StringViewLike& stringView) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			if (stringView.size() == 0) {
 				stringSizeAndSmallStringFlag = 0;
 				return self();
@@ -523,30 +513,25 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-	public:
 
-		//assignment 
-		constexpr BaseString& operator=(const BaseString& other) noexcept {
-			return assign(other.data(), other.size());
-		}
+	public:
+		//assignment
+		constexpr BaseString& operator=(const BaseString& other) noexcept { return assign(other.data(), other.size()); }
 		constexpr BaseString& operator=(BaseString&& other) noexcept {
 			return assign(forward<allocation_move_adapater>(other.getAlloctionMoveAdapater()));
 		}
-
 		template<Size OtherBufferSize, Bool OtherEnableDynAllocation, Bool OtherEnableIncreasedSmallBufferSize>
-		constexpr BaseString& operator=(const BaseString<CharType, OtherBufferSize, Alloc, OtherEnableDynAllocation, OtherEnableIncreasedSmallBufferSize>& other) noexcept {
+		constexpr BaseString& operator=(
+			const BaseString<CharType, OtherBufferSize, Alloc, OtherEnableDynAllocation, OtherEnableIncreasedSmallBufferSize>& other) noexcept {
 			return assign(other.data(), other.size());
 		}
 		template<Size OtherBufferSize, Bool OtherEnableDynAllocation, Bool OtherEnableIncreasedSmallBufferSize>
-		constexpr BaseString& operator=(BaseString<CharType, OtherBufferSize, Alloc, OtherEnableDynAllocation, OtherEnableIncreasedSmallBufferSize>&& other) noexcept {
+		constexpr BaseString& operator=(
+			BaseString<CharType, OtherBufferSize, Alloc, OtherEnableDynAllocation, OtherEnableIncreasedSmallBufferSize>&& other) noexcept {
 			return assign(forward<allocation_move_adapater>(other.getAlloctionMoveAdapater()));
 		}
-		constexpr BaseString& operator=(const_pointer str) noexcept {
-			return assign(str);
-		}
-		constexpr BaseString& operator=(const value_type character) noexcept {
-			return assign(character);
-		}
+		constexpr BaseString& operator=(const_pointer str) noexcept { return assign(str); }
+		constexpr BaseString& operator=(const value_type character) noexcept { return assign(character); }
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
 		constexpr BaseString& operator=(const StringViewLike& stringView) noexcept {
@@ -555,19 +540,23 @@ namespace natl {
 		constexpr BaseString& operator=(allocation_move_adapater&& allocationMoveAdapater) noexcept {
 			return assign(natl::move(allocationMoveAdapater));
 		}
-
-		constexpr BaseString& operator=(const Ascii* str) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& operator=(const Ascii* str) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return assign(str);
 		}
-		constexpr BaseString& operator=(const Ascii character) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& operator=(const Ascii character) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return assign(character);
 		}
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, Ascii>)
-		constexpr BaseString& operator=(const StringViewLike& stringView) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& operator=(const StringViewLike& stringView) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return assign<StringViewLike>(stringView);
 		}
-
 		constexpr BaseString& assign(const_pointer str, const size_type count) noexcept {
 			if (str == nullptr) {
 				release();
@@ -590,7 +579,6 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		constexpr BaseString& assign(const_pointer str) noexcept {
 			if (str == nullptr) {
 				release();
@@ -600,7 +588,6 @@ namespace natl {
 
 			return assign(str, cstringLength(str));
 		}
-
 		constexpr BaseString& assign(const size_type count, value_type character) noexcept {
 			if (count == 0) {
 				release();
@@ -618,12 +605,11 @@ namespace natl {
 				pointer srcStringPtrLast = srcStringPtrFirst + count;
 				uninitializedFill<pointer, value_type>(srcStringPtrFirst, srcStringPtrLast, forward<value_type>(character));
 			}
-			
+
 			setSize(count);
 			addNullTerminater();
 			return self();
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
 		constexpr BaseString& assign(const StringViewLike& stringView) noexcept {
@@ -671,8 +657,9 @@ namespace natl {
 			allocationMoveAdapater.release();
 			return self();
 		}
-
-		constexpr BaseString& assign(const Ascii* str, const size_type count) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& assign(const Ascii* str, const size_type count) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			const size_type stringSize = count;
 			if (stringSize == 0) {
 				release();
@@ -687,8 +674,7 @@ namespace natl {
 			pointer stringDst = nullptr;
 			if (srcStringSize + 1 <= smallStringCapacity()) {
 				stringDst = smallStringLocation();
-			}
-			else {
+			} else {
 				factorReserve(srcStringSize);
 				stringDst = stringPtr;
 			}
@@ -701,8 +687,9 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
-		constexpr BaseString& assign(const Ascii* str) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& assign(const Ascii* str) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			if (str == nullptr) {
 				release();
 				stringSizeAndSmallStringFlag = 0;
@@ -710,8 +697,9 @@ namespace natl {
 			}
 			return assign(str, cstringLength(str));
 		}
-
-		constexpr BaseString& assign(const Ascii character, const size_type count = 1) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& assign(const Ascii character, const size_type count = 1) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			if (count == 0) {
 				release();
 				stringSizeAndSmallStringFlag = 0;
@@ -734,10 +722,11 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, Ascii>)
-		constexpr BaseString& assign(const StringViewLike& stringView) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& assign(const StringViewLike& stringView) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			if (stringView.size() == 0) {
 				release();
 				stringSizeAndSmallStringFlag = 0;
@@ -764,11 +753,12 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		[[nodiscard]] constexpr allocation_move_adapater getAlloctionMoveAdapater() noexcept {
 			const Bool stringIsSmallBuffer = isSmallString();
-			AllocationMoveAdapaterRequireCopy requireCopy = stringIsSmallBuffer ? AllocationMoveAdapaterRequireCopy::True : AllocationMoveAdapaterRequireCopy::False;
-			AllocationMoveAdapaterCanDealloc canBeDealloc = stringIsSmallBuffer ? AllocationMoveAdapaterCanDealloc::False : AllocationMoveAdapaterCanDealloc::True;
+			AllocationMoveAdapaterRequireCopy requireCopy =
+				stringIsSmallBuffer ? AllocationMoveAdapaterRequireCopy::True : AllocationMoveAdapaterRequireCopy::False;
+			AllocationMoveAdapaterCanDealloc canBeDealloc =
+				stringIsSmallBuffer ? AllocationMoveAdapaterCanDealloc::False : AllocationMoveAdapaterCanDealloc::True;
 			allocation_move_adapater allocationMoveAdapater(data(), size(), capacity(), requireCopy, canBeDealloc);
 			if (stringIsSmallBuffer) {
 				if constexpr (enableIncreasedSmallBufferSize) {
@@ -784,52 +774,29 @@ namespace natl {
 			}
 			return natl::move(allocationMoveAdapater);
 		}
-
 		//element access
-		constexpr reference at(const size_type index) noexcept { return data()[index]; };
-		constexpr const_reference at(const size_type index) const noexcept { return data()[index]; };
-
-		constexpr reference operator[] (const size_type index) { return at(index); }
-		constexpr const_reference operator[] (const size_type index) const { return at(index); }
-
+		constexpr reference at(const size_type index) noexcept { return data()[index]; }
+		constexpr const_reference at(const size_type index) const noexcept { return data()[index]; }
+		constexpr reference operator[](const size_type index) { return at(index); }
+		constexpr const_reference operator[](const size_type index) const { return at(index); }
 		constexpr size_type frontIndex() const noexcept { return 0; }
 		constexpr size_type backIndex() const noexcept { return size() - 1; }
-
 		constexpr reference front() noexcept { return at(frontIndex()); }
 		constexpr const_reference front() const noexcept { return at(frontIndex()); }
-
 		constexpr reference back() noexcept { return at(backIndex()); }
 		constexpr const_reference back() const noexcept { return at(backIndex()); }
-
 		constexpr const_pointer c_str() const noexcept { return data(); }
-
-		constexpr operator BaseStringView<value_type>() noexcept {
-			return BaseStringView<value_type>(data(), size());
-		}
-		constexpr operator ConstBaseStringView() const noexcept {
-			return ConstBaseStringView(data(), size());
-		}
-
-		constexpr BaseStringView<value_type> toStringView() noexcept {
-			return BaseStringView<value_type>(data(), size());
-		}
-		constexpr ConstBaseStringView toStringView() const noexcept {
-			return ConstBaseStringView(data(), size());
-		}
-
-		constexpr ArrayView<value_type> toArrayView() noexcept {
-			return ArrayView<value_type>(data(), size());
-		}
-		constexpr ArrayView<const value_type> toArrayView() const noexcept {
-			return ArrayView<const value_type>(data(), size());
-		}
-
-		//iterators 
+		constexpr operator BaseStringView<value_type>() noexcept { return BaseStringView<value_type>(data(), size()); }
+		constexpr operator ConstBaseStringView() const noexcept { return ConstBaseStringView(data(), size()); }
+		constexpr BaseStringView<value_type> toStringView() noexcept { return BaseStringView<value_type>(data(), size()); }
+		constexpr ConstBaseStringView toStringView() const noexcept { return ConstBaseStringView(data(), size()); }
+		constexpr ArrayView<value_type> toArrayView() noexcept { return ArrayView<value_type>(data(), size()); }
+		constexpr ArrayView<const value_type> toArrayView() const noexcept { return ArrayView<const value_type>(data(), size()); }
+		//iterators
 		constexpr pointer beginPtr() noexcept { return data(); }
 		constexpr const_pointer beginPtr() const noexcept { return data(); }
 		constexpr pointer endPtr() noexcept { return data() + size(); }
 		constexpr const_pointer endPtr() const noexcept { return data() + size(); }
-
 		constexpr iterator begin() noexcept { return iterator(beginPtr(), beginPtr(), endPtr()); }
 		constexpr const_iterator begin() const noexcept { return const_iterator(beginPtr(), beginPtr(), endPtr()); }
 		constexpr const_iterator cbegin() const noexcept { return const_iterator(beginPtr(), beginPtr(), endPtr()); }
@@ -842,9 +809,8 @@ namespace natl {
 		constexpr reverse_iterator rend() noexcept { return reverse_iterator(begin()); }
 		constexpr const_reverse_iterator rend() const noexcept { return const_reverse_iterator(begin()); }
 		constexpr const_reverse_iterator crend() const noexcept { return const_reverse_iterator(begin()); }
+		//capactity
 
-
-		//capactity 
 	private:
 		constexpr void release() noexcept {
 			if (!isSmallString() && stringPtr) {
@@ -852,6 +818,7 @@ namespace natl {
 				stringPtr = nullptr;
 			}
 		}
+
 	public:
 		constexpr Bool empty() const noexcept { return size() == 0; }
 		constexpr Bool isEmpty() const noexcept { return empty(); }
@@ -861,7 +828,7 @@ namespace natl {
 		constexpr Bool reserveTest(size_type newCapacity) noexcept {
 			newCapacity += 1;
 			if (newCapacity <= capacity()) {
-				//Error if by default small string 
+				//Error if by default small string
 				return true;
 			} else if (newCapacity <= smallStringCapacity()) {
 				setAsSmallString();
@@ -869,20 +836,25 @@ namespace natl {
 			}
 			return false;
 		}
+
 	public:
 		constexpr void factorReserve(const size_type newCapacity) noexcept {
-			if (reserveTest(newCapacity)) { return; }
+			if (reserveTest(newCapacity)) {
+				return;
+			}
 			reserveExact(newCapacity * 2);
 		}
-
 		constexpr void reserve(const size_type newCapacity) noexcept {
-			if (reserveTest(newCapacity)) { return; }
+			if (reserveTest(newCapacity)) {
+				return;
+			}
 			reserveExact(newCapacity);
 		}
-
 		constexpr void reserveExact(size_type newCapacity) noexcept {
 			if constexpr (EnableDynAllocation) {
-				if (reserveTest(newCapacity)) { return; }
+				if (reserveTest(newCapacity)) {
+					return;
+				}
 				newCapacity += 1;
 
 				alloc_result newStringAlloc = typed_allocator_type::allocate(newCapacity);
@@ -895,7 +867,7 @@ namespace natl {
 
 				if (isNotSmallString() && stringPtr) {
 					typed_allocator_type::deallocate(stringPtr, capacity());
-				} 
+				}
 
 				stringPtr = newStringPtr;
 				stringCapacity = newCapacity;
@@ -928,7 +900,6 @@ namespace natl {
 				setAsSmallString();
 			}
 		}
-
 		constexpr void shrink_to_fit() {
 			size_type newCapacity = size() + 1;
 			const Bool sameSize = newCapacity == capacity();
@@ -943,9 +914,9 @@ namespace natl {
 
 				//small string can copy data into the memory location of the stringPtr and stringCapacity member variable
 				//need to make copy because they will be written to by the subsuquent uninitializedCopyNoOverlap
-				//volatile is used so the compiler does not optimize the temperary variables away if possable 
-				pointer volatile oldStringPtr = stringPtr;
-				size_type volatile oldCapacity = capacity();
+				//volatile is used so the compiler does not optimize the temperary variables away if possable
+				volatile pointer oldStringPtr = stringPtr;
+				volatile size_type oldCapacity = capacity();
 
 				pointer dstStringPtr = smallStringLocation();
 				const_pointer srcStringPtrFirst = stringPtr;
@@ -981,15 +952,17 @@ namespace natl {
 				stringCapacity = newCapacity;
 			}
 		}
-
 		//modifiers
+
 	private:
 		constexpr void addNullTerminater() noexcept { setEnd(0); }
+
 	public:
 		constexpr void clear() noexcept { setSize(0); }
-
 		constexpr BaseString& insert(const size_type index, const ConstBaseStringView& sv) noexcept {
-			if (sv.empty()) { return self(); }
+			if (sv.empty()) {
+				return self();
+			}
 			const size_type newSize = size() + sv.size();
 			factorReserve(newSize);
 
@@ -1008,7 +981,6 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		constexpr BaseString& insert(const size_type index, const size_type count, const value_type character) noexcept {
 			const size_type newSize = size() + count;
 			factorReserve(newSize);
@@ -1027,20 +999,15 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
-		constexpr BaseString& insert(const size_type index, const_pointer str) noexcept {
-			return insert(index, ConstBaseStringView(str));
-		}
+		constexpr BaseString& insert(const size_type index, const_pointer str) noexcept { return insert(index, ConstBaseStringView(str)); }
 		constexpr BaseString& insert(const size_type index, const_pointer str, const size_type count) noexcept {
 			return insert(index, ConstBaseStringView(str, min<size_type>(cstringLength(str), count)));
 		}
-		constexpr BaseString& insert(const size_type index, const BaseString& str) noexcept {
-			return insert(index, str.toStringView());
-		}
-		constexpr BaseString& insert(size_type index, const BaseString& str, const size_type s_index, const size_type count = 0xFFFFFFFFFFFFFFFF) noexcept {
+		constexpr BaseString& insert(const size_type index, const BaseString& str) noexcept { return insert(index, str.toStringView()); }
+		constexpr BaseString& insert(
+			size_type index, const BaseString& str, const size_type s_index, const size_type count = 0xFFFFFFFFFFFFFFFF) noexcept {
 			return insert(index, str.substrView(s_index, count));
 		}
-
 		constexpr iterator insert(const_iterator pos, const value_type character) noexcept {
 			const size_type index = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos);
 			insert(index, character, 1);
@@ -1051,7 +1018,6 @@ namespace natl {
 			insert(index, character, count);
 			return iterator(data() + index);
 		}
-		
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type> && !IsSameC<StringViewLike, ConstBaseStringView>)
 		constexpr BaseString& insert(const size_type index, const StringViewLike& stringView) noexcept {
@@ -1059,10 +1025,10 @@ namespace natl {
 		}
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
-		constexpr BaseString& insert(const size_type index, const StringViewLike& stringView, size_type t_index, size_type count = 0xFFFFFFFFFFFFFFFF) noexcept {
+		constexpr BaseString& insert(
+			const size_type index, const StringViewLike& stringView, size_type t_index, size_type count = 0xFFFFFFFFFFFFFFFF) noexcept {
 			return insert(index, ConstBaseStringView(stringView.data() + t_index, min<size_type>(stringView.size(), count)));
 		}
-
 		constexpr BaseString& erase(const size_type index, const size_type count = 0xFFFFFFFFFFFFFFFF) noexcept {
 			const size_type newCount = min<size_type>(count, size() - index);
 			pointer dstStringPtr = data() + index;
@@ -1072,9 +1038,9 @@ namespace natl {
 			setSize(size() - newCount);
 			addNullTerminater();
 			return self();
-		};
+		}
 		constexpr BaseString& erase(const_iterator position) noexcept {
-			pointer dstStringPtr = data() + (&*position-data());
+			pointer dstStringPtr = data() + (&*position - data());
 			const_pointer srcStringPtrFirst = dstStringPtr + 1;
 			const_pointer srcStringPtrLast = endPtr();
 			uninitializedCopy<const_pointer, pointer>(srcStringPtrFirst, srcStringPtrLast, dstStringPtr);
@@ -1084,7 +1050,7 @@ namespace natl {
 		}
 		constexpr iterator erase(const_iterator first, const_iterator last) noexcept {
 			const size_type count = iterDistance<typename const_iterator::pointer>(&*first, &*last);
-			pointer dstStringPtr = data() + (&*first-data());
+			pointer dstStringPtr = data() + (&*first - data());
 			const_pointer srcStringPtrFirst = dstStringPtr + count;
 			const_pointer srcStringPtrLast = endPtr();
 			uninitializedCopy<const_pointer, pointer>(srcStringPtrFirst, srcStringPtrLast, dstStringPtr);
@@ -1092,7 +1058,6 @@ namespace natl {
 			addNullTerminater();
 			return iterator(dstStringPtr);
 		}
-
 		constexpr void pushBack(const value_type character) noexcept {
 			const size_type newSize = size() + 1;
 			factorReserve(newSize);
@@ -1104,7 +1069,6 @@ namespace natl {
 			setSize(size() - 1);
 			addNullTerminater();
 		}
-
 		constexpr BaseString& append(size_type count, const value_type character) noexcept {
 			const size_type newSize = size() + count;
 			factorReserve(newSize);
@@ -1147,7 +1111,6 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		constexpr BaseString& append(const_pointer str) noexcept {
 			const size_type count = cstringLength(str);
 			const size_type newSize = size() + count;
@@ -1162,14 +1125,11 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		constexpr BaseString& append(const value_type character) noexcept {
 			pushBack(character);
 			return self();
 		}
-
-		template<typename InputIt>
-		constexpr BaseString& append(InputIt first, InputIt last) noexcept {
+		template<typename InputIt> constexpr BaseString& append(InputIt first, InputIt last) noexcept {
 			const size_type newSize = size() + iterDistance<InputIt>(first, last);
 			factorReserve(newSize);
 
@@ -1180,7 +1140,6 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
 		constexpr BaseString& append(const StringViewLike& stringView) noexcept {
@@ -1197,7 +1156,6 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
 		constexpr BaseString& append(const StringViewLike& stringView, size_type pos, size_type count = 0xFFFFFFFFFFFFFFFF) noexcept {
@@ -1214,8 +1172,9 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
-		constexpr BaseString& append(const Ascii* str) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& append(const Ascii* str) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			const size_type count = cstringLength(str);
 			const size_type newSize = size() + count;
 			factorReserve(newSize);
@@ -1232,12 +1191,15 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-		constexpr BaseString& append(const Ascii character) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& append(const Ascii character) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			pushBack(character);
 			return self();
 		}
-
-		constexpr BaseString& append(const size_type count, const Ascii character) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& append(const size_type count, const Ascii character) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			const size_type newSize = size() + count;
 			factorReserve(newSize);
 
@@ -1251,14 +1213,16 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
-		constexpr BaseString& append(const Ascii* str, const size_type count) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& append(const Ascii* str, const size_type count) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return append(BaseStringView<const Ascii>(str, count));
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, Ascii>)
-		constexpr BaseString& append(const StringViewLike& stringView) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& append(const StringViewLike& stringView) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			const size_type count = stringView.size();
 			const size_type newSize = size() + count;
 			factorReserve(newSize);
@@ -1275,16 +1239,9 @@ namespace natl {
 			addNullTerminater();
 			return self();
 		}
-
-		constexpr BaseString& operator+=(const BaseString& rhs) noexcept {
-			return append(rhs);
-		}
-		constexpr BaseString& operator+=(const_pointer rhs) noexcept {
-			return append(rhs);
-		}
-		constexpr BaseString& operator+=(const value_type rhs) noexcept {
-			return append(rhs);
-		}
+		constexpr BaseString& operator+=(const BaseString& rhs) noexcept { return append(rhs); }
+		constexpr BaseString& operator+=(const_pointer rhs) noexcept { return append(rhs); }
+		constexpr BaseString& operator+=(const value_type rhs) noexcept { return append(rhs); }
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, value_type>)
 		constexpr BaseString& operator+=(const StringLike& rhs) noexcept {
@@ -1295,20 +1252,26 @@ namespace natl {
 		constexpr BaseString& operator+=(const StringLike& rhs) noexcept {
 			return append(rhs);
 		}
-		constexpr BaseString& operator+=(const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& operator+=(const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return append(rhs);
 		}
-		constexpr BaseString& operator+=(const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& operator+=(const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return append(rhs);
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		constexpr BaseString& operator+=(const StringLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr BaseString& operator+=(const StringLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return append(rhs);
 		}
-
 		template<typename SrcCharType>
-		constexpr BaseString& replace(const size_type pos, const size_type count, const BaseStringView<const SrcCharType>& sv, const size_type pos2, const size_type count2 = npos) {
+		constexpr BaseString& replace(const size_type pos, const size_type count, const BaseStringView<const SrcCharType>& sv, const size_type pos2,
+			const size_type count2 = npos) {
 			const size_type index = min<size_type>(size(), pos);
 			const size_type srcIndex = min<size_type>(sv.size(), pos2);
 			const size_type srcCount = min<size_type>(sv.size() - srcIndex, count2);
@@ -1326,7 +1289,7 @@ namespace natl {
 
 				setSize(newSize);
 				addNullTerminater();
-			} 
+			}
 
 			if constexpr (IsSameC<Decay<value_type>, Utf32> && IsSameC<SrcCharType, Ascii>) {
 				pointer dstStringPtr = data() + index;
@@ -1342,7 +1305,6 @@ namespace natl {
 
 			return self();
 		}
-
 		template<typename SrcCharType>
 		constexpr BaseString& replace(const size_type pos, const size_type count, const size_type count2, SrcCharType ch) {
 			const size_type index = min<size_type>(size(), pos);
@@ -1375,65 +1337,53 @@ namespace natl {
 
 			return self();
 		}
-
 		constexpr BaseString& replace(const size_type pos, const size_type count, const BaseString& str) noexcept {
 			return replace<value_type>(pos, count, str.toStringView(), 0, npos);
 		}
-
 		constexpr BaseString& replace(const_iterator first, const_iterator last, const BaseString& str) noexcept {
 			const size_type count = iterDistance<typename const_iterator::pointer>(&*first, &*last);
 			const size_type pos = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*last);
 			return replace<value_type>(pos, count, str.toStringView(), 0, npos);
 		}
-
-		constexpr BaseString& replace(const size_type pos, size_type count, const BaseString& str, const size_type pos2, size_type count2 = npos) noexcept {
+		constexpr BaseString& replace(
+			const size_type pos, size_type count, const BaseString& str, const size_type pos2, size_type count2 = npos) noexcept {
 			return replace<value_type>(pos, count, str.toStringView(), pos2, count2);
 		}
-
 		constexpr BaseString& replace(size_type pos, size_type count, const_pointer cstr, size_type count2) noexcept {
 			return replace<value_type>(pos, count, ConstBaseStringView(cstr), 0, count2);
 		}
-
 		constexpr BaseString& replace(const_iterator first, const_iterator last, const_pointer cstr, size_type count2) noexcept {
 			const size_type count = iterDistance<typename const_iterator::pointer>(&*first, &*last);
 			const size_type pos = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*last);
 			return replace<value_type>(pos, count, ConstBaseStringView(cstr), 0, count2);
 		}
-
 		constexpr BaseString& replace(size_type pos, size_type count, const_pointer cstr) noexcept {
 			return replace<value_type>(pos, count, ConstBaseStringView(cstr), 0, npos);
 		}
-
 		constexpr BaseString& replace(const_iterator first, const_iterator last, const_pointer cstr) noexcept {
 			const size_type count = iterDistance<typename const_iterator::pointer>(&*first, &*last);
 			const size_type pos = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*last);
 			return replace<value_type>(pos, count, ConstBaseStringView(cstr), 0, npos);
 		}
-
 		constexpr BaseString& replace(size_type pos, size_type count, size_type count2, const value_type character) noexcept {
 			return replace<value_type>(pos, count, count2, character);
 		}
-
 		constexpr BaseString& replace(const_iterator first, const_iterator last, size_type count2, const value_type character) noexcept {
 			const size_type count = iterDistance<typename const_iterator::pointer>(&*first, &*last);
 			const size_type pos = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*last);
 			return replace<value_type>(pos, count, count2, character);
 		}
-
-		template<typename InputIt>
-		constexpr BaseString& replace(const_iterator first, const_iterator last, InputIt first2, InputIt last2) noexcept {
+		template<typename InputIt> constexpr BaseString& replace(const_iterator first, const_iterator last, InputIt first2, InputIt last2) noexcept {
 			const size_type count = iterDistance<typename const_iterator::pointer>(&*first, &*last);
 			const size_type pos = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*last);
 			const size_type count2 = iterDistance<typename const_iterator::pointer>(&*first2, &*last2);
 			return replace<value_type>(pos, count, ConstBaseStringView(&*last, count2), 0, npos);
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
 		constexpr BaseString& replace(size_type pos, size_type count, const StringViewLike& stringView) noexcept {
 			return replace<value_type>(pos, count, ConstBaseStringView(stringView.data(), stringView.size()), 0, npos);
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
 		constexpr BaseString& replace(const_iterator first, const_iterator last, const StringViewLike& stringView) noexcept {
@@ -1441,17 +1391,13 @@ namespace natl {
 			const size_type pos = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*last);
 			return replace<value_type>(pos, count, ConstBaseStringView(stringView.data(), stringView.size()), 0, npos);
 		}
-
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type>)
-		constexpr BaseString& replace(size_type pos, size_type count, const StringViewLike& stringView, size_type pos2, size_type count2 = npos) noexcept {
+		constexpr BaseString& replace(
+			size_type pos, size_type count, const StringViewLike& stringView, size_type pos2, size_type count2 = npos) noexcept {
 			return replace<value_type>(pos, count, ConstBaseStringView(stringView.data(), stringView.size()), pos2, count2);
 		}
-
-		constexpr void resize(const size_type count) noexcept {
-			resize(count, value_type{});
-		}
-
+		constexpr void resize(const size_type count) noexcept { resize(count, value_type {}); }
 		constexpr void resize(const size_type count, const value_type character) noexcept {
 			if (count < size()) {
 				setSize(count);
@@ -1467,24 +1413,16 @@ namespace natl {
 				addNullTerminater();
 			}
 		}
-
-		constexpr void swap(BaseString& other) noexcept {
-			natl::swap<BaseString>(self(), other);
-		}
-
+		constexpr void swap(BaseString& other) noexcept { natl::swap<BaseString>(self(), other); }
 		//Search
-		constexpr size_type find(const BaseString& v, size_type pos = 0) const noexcept {
-			return toStringView().find(v.toStringView(), pos);
-		}
+		constexpr size_type find(const BaseString& v, size_type pos = 0) const noexcept { return toStringView().find(v.toStringView(), pos); }
 		constexpr size_type find(const value_type ch, size_type pos = 0) const noexcept {
 			return toStringView().find(ConstBaseStringView(addressof<value_type>(ch), 1), pos);
 		}
 		constexpr size_type find(const_pointer s, const size_type pos, const size_type count) const noexcept {
 			return toStringView().find(ConstBaseStringView(s, count), pos);
 		}
-		constexpr size_type find(const_pointer s, const size_type pos = 0) const noexcept {
-			return toStringView().find(ConstBaseStringView(s), pos);
-		}
+		constexpr size_type find(const_pointer s, const size_type pos = 0) const noexcept { return toStringView().find(ConstBaseStringView(s), pos); }
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const value_type> && !IsSameC<StringViewLike, ConstBaseStringView>)
 		constexpr size_type find(const StringViewLike& sv, const size_type pos = 0) noexcept {
@@ -1495,96 +1433,87 @@ namespace natl {
 		constexpr size_type find(const StringLike& sv, const size_type pos = 0) noexcept {
 			return toStringView().find(static_cast<ConstBaseStringView>(sv), pos);
 		}
-
-		constexpr size_type find(Ascii ch, const size_type pos = 0) const noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type find(Ascii ch, const size_type pos = 0) const noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().find(BaseStringView<const Ascii>(addressof<Ascii>(ch), 1), pos);
 		}
-		constexpr size_type find(const Ascii* s, const size_type pos, const size_type count) const noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type find(const Ascii* s, const size_type pos, const size_type count) const noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().find(BaseStringView<const Ascii>(s, count), pos);
 		}
-		constexpr size_type find(const Ascii* s, const size_type pos = 0) const noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type find(const Ascii* s, const size_type pos = 0) const noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().find(BaseStringView<const Ascii>(s), pos);
 		}
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, Ascii>)
-		constexpr size_type find(const StringViewLike& sv, const size_type pos = 0) const noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type find(const StringViewLike& sv, const size_type pos = 0) const noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().find(BaseStringView<const Ascii>(sv.data(), sv.size()), pos);
 		}
 		template<typename StringLike>
 			requires(IsConvertibleC<StringLike, ConstBaseStringView> && !IsStringViewLike<StringLike, Ascii>)
-		constexpr size_type find(const StringLike& sv, const size_type pos = 0) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type find(const StringLike& sv, const size_type pos = 0) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().find(static_cast<ConstBaseStringView>(sv), pos);
 		}
-
-		constexpr size_type rfind(const BaseString& v, size_type pos = npos) const noexcept {
-			return toStringView().rfind(v.toStringView(), pos);
-		};
+		constexpr size_type rfind(const BaseString& v, size_type pos = npos) const noexcept { return toStringView().rfind(v.toStringView(), pos); }
 		constexpr size_type rfind(value_type ch, size_type pos = npos) const noexcept {
 			return toStringView().rfind(ConstBaseStringView(addressof<value_type>(ch), 1), pos);
 		}
 		constexpr size_type rfind(const_pointer s, size_type pos, size_type count) const {
 			return toStringView().rfind(ConstBaseStringView(s, count), pos);
 		}
-		constexpr size_type rfind(const_pointer s, const size_type pos = npos) const {
-			return toStringView().rfind(ConstBaseStringView(s), pos);
-		}
+		constexpr size_type rfind(const_pointer s, const size_type pos = npos) const { return toStringView().rfind(ConstBaseStringView(s), pos); }
 		template<typename StringLike>
 			requires(IsConvertibleC<StringLike, ConstBaseStringView> && !IsStringViewLike<StringLike, value_type>)
 		constexpr size_type rfind(const StringLike& sv, const size_type pos = npos) noexcept {
 			return toStringView().rfind(static_cast<ConstBaseStringView>(sv), pos);
 		}
-
-		constexpr size_type rfind(Ascii ch, const size_type pos = npos) const noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type rfind(Ascii ch, const size_type pos = npos) const noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().rfind(BaseStringView<const Ascii>(addressof<Ascii>(ch), 1), pos);
 		}
-		constexpr size_type rfind(const Ascii* s, const size_type pos, const size_type count) const noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type rfind(const Ascii* s, const size_type pos, const size_type count) const noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().rfind(BaseStringView<const Ascii>(s, count), pos);
 		}
-		constexpr size_type rfind(const Ascii* s, const size_type pos = npos) const noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type rfind(const Ascii* s, const size_type pos = npos) const noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().rfind(BaseStringView<const Ascii>(s), pos);
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		constexpr size_type rfind(const StringLike& sv, const size_type pos = npos) const noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type rfind(const StringLike& sv, const size_type pos = npos) const noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().rfind(BaseStringView<const Ascii>(sv.data(), sv.size()), pos);
 		}
 		template<typename StringLike>
 			requires(IsConvertibleC<StringLike, ConstBaseStringView> && !IsStringViewLike<StringLike, Ascii>)
-		constexpr size_type rfind(const StringLike& sv, const size_type pos = npos) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		constexpr size_type rfind(const StringLike& sv, const size_type pos = npos) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return toStringView().rfind(static_cast<ConstBaseStringView>(sv), pos);
 		}
-
 		//operations
-		constexpr Bool starts_with(const BaseStringView<value_type>& sv) const noexcept {
-			return toStringView().starts_with(sv);
-		}
-		constexpr Bool starts_with(const value_type ch) const noexcept {
-			return toStringView().starts_with(ch);
-		}
-		constexpr Bool starts_with(const_pointer s) const noexcept {
-			return toStringView().starts_with(s);
-		}
-
-		constexpr Bool ends_with(const BaseStringView<value_type>& sv) const noexcept {
-			return toStringView().ends_with(sv);
-		}
-		constexpr Bool ends_with(const value_type ch) const noexcept {
-			return toStringView().ends_with(ch);
-		}
-		constexpr Bool ends_with(const_pointer s) const noexcept {
-			return toStringView().ends_with(s);
-		}
-
-		constexpr Bool contains(const BaseStringView<value_type>& sv) const noexcept {
-			return find(sv) != npos;
-		}
-		constexpr Bool contains(const value_type ch) const noexcept {
-			return find(ch) != npos;
-		}
-		constexpr Bool contains(const_pointer s) const {
-			return find(s) != npos;
-		}
-
+		constexpr Bool starts_with(const BaseStringView<value_type>& sv) const noexcept { return toStringView().starts_with(sv); }
+		constexpr Bool starts_with(const value_type ch) const noexcept { return toStringView().starts_with(ch); }
+		constexpr Bool starts_with(const_pointer s) const noexcept { return toStringView().starts_with(s); }
+		constexpr Bool ends_with(const BaseStringView<value_type>& sv) const noexcept { return toStringView().ends_with(sv); }
+		constexpr Bool ends_with(const value_type ch) const noexcept { return toStringView().ends_with(ch); }
+		constexpr Bool ends_with(const_pointer s) const noexcept { return toStringView().ends_with(s); }
+		constexpr Bool contains(const BaseStringView<value_type>& sv) const noexcept { return find(sv) != npos; }
+		constexpr Bool contains(const value_type ch) const noexcept { return find(ch) != npos; }
+		constexpr Bool contains(const_pointer s) const { return find(s) != npos; }
 		constexpr ConstBaseStringView substrView(size_type pos = 0, size_type count = npos) const& noexcept {
 			if (pos > size()) {
 				return ConstBaseStringView(nullptr, 0);
@@ -1592,21 +1521,15 @@ namespace natl {
 				return ConstBaseStringView(data() + pos, min<size_type>(size() - pos, count));
 			}
 		}
-		constexpr BaseString substrView(size_type pos = 0, size_type count = npos)&& {
+		constexpr BaseString substrView(size_type pos = 0, size_type count = npos) && {
 			if (pos > size()) {
 				return BaseStringView<value_type>(nullptr, 0);
 			} else {
 				return BaseStringView<value_type>(data() + pos, min<size_type>(size() - pos, count));
 			}
 		}
-
-		constexpr BaseString substr(size_type pos = 0, size_type count = npos) const& noexcept {
-			return BaseString(substrView(pos, count));
-		}
-		constexpr BaseString substr(size_type pos = 0, size_type count = npos)&& {
-			return BaseString(substrView(pos, count));
-		}
-
+		constexpr BaseString substr(size_type pos = 0, size_type count = npos) const& noexcept { return BaseString(substrView(pos, count)); }
+		constexpr BaseString substr(size_type pos = 0, size_type count = npos) && { return BaseString(substrView(pos, count)); }
 		//cat operators
 		friend constexpr BaseString operator+(const BaseString& lhs, const BaseString& rhs) noexcept {
 			BaseString temp;
@@ -1651,7 +1574,9 @@ namespace natl {
 			temp.append(rhsSringView);
 			return temp;
 		}
-		friend constexpr BaseString operator+(const BaseString& lhs, const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr BaseString operator+(const BaseString& lhs, const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			BaseStringView<const Ascii> rhsSringView = BaseStringView<const Ascii>(rhs);
 
 			BaseString temp;
@@ -1660,7 +1585,9 @@ namespace natl {
 			temp.append(rhsSringView);
 			return temp;
 		}
-		friend constexpr BaseString operator+(const BaseString& lhs, const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr BaseString operator+(const BaseString& lhs, const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			BaseString temp;
 			temp.factorReserve(lhs.size() + 1);
 			temp.append(lhs.toStringView());
@@ -1669,25 +1596,19 @@ namespace natl {
 		}
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, Ascii>)
-		friend constexpr BaseString operator+(const BaseString& lhs, const StringViewLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr BaseString operator+(const BaseString& lhs, const StringViewLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			BaseString temp;
 			temp.factorReserve(lhs.size() + rhs.size());
 			temp.append(lhs.toStringView());
 			temp.append<StringViewLike>(rhs);
 			return temp;
 		}
-
-
-		//compare operators 
-		friend constexpr Bool operator==(const BaseString& lhs, const BaseString& rhs) noexcept {
-			return lhs.toStringView() == rhs.toStringView();
-		}
-		friend constexpr Bool operator==(const BaseString& lhs, const_pointer rhs) noexcept {
-			return lhs.toStringView() == rhs;
-		}
-		friend constexpr Bool operator==(const BaseString& lhs, const value_type rhs) noexcept {
-			return lhs.toStringView() == rhs;
-		}
+		//compare operators
+		friend constexpr Bool operator==(const BaseString& lhs, const BaseString& rhs) noexcept { return lhs.toStringView() == rhs.toStringView(); }
+		friend constexpr Bool operator==(const BaseString& lhs, const_pointer rhs) noexcept { return lhs.toStringView() == rhs; }
+		friend constexpr Bool operator==(const BaseString& lhs, const value_type rhs) noexcept { return lhs.toStringView() == rhs; }
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, value_type>)
 		friend constexpr Bool operator==(const BaseString& lhs, const StringLike& rhs) noexcept {
@@ -1698,27 +1619,26 @@ namespace natl {
 		friend constexpr Bool operator==(const BaseString& lhs, const StringLike& rhs) noexcept {
 			return lhs.toStringView() == rhs;
 		}
-		friend constexpr Bool operator==(const BaseString& lhs, const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator==(const BaseString& lhs, const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() == rhs;
 		}
-		friend constexpr Bool operator==(const BaseString& lhs, const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator==(const BaseString& lhs, const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() == rhs;
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		friend constexpr Bool operator==(const BaseString& lhs, const StringLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator==(const BaseString& lhs, const StringLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() == rhs;
 		}
-
-		friend constexpr Bool operator!=(const BaseString& lhs, const BaseString& rhs) noexcept {
-			return lhs.toStringView() != rhs.toStringView();
-		}
-		friend constexpr Bool operator!=(const BaseString& lhs, const_pointer rhs) noexcept {
-			return lhs.toStringView() != rhs;
-		}
-		friend constexpr Bool operator!=(const BaseString& lhs, const value_type rhs) noexcept {
-			return lhs.toStringView() != rhs;
-		}
+		friend constexpr Bool operator!=(const BaseString& lhs, const BaseString& rhs) noexcept { return lhs.toStringView() != rhs.toStringView(); }
+		friend constexpr Bool operator!=(const BaseString& lhs, const_pointer rhs) noexcept { return lhs.toStringView() != rhs; }
+		friend constexpr Bool operator!=(const BaseString& lhs, const value_type rhs) noexcept { return lhs.toStringView() != rhs; }
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, value_type>)
 		friend constexpr Bool operator!=(const BaseString& lhs, const StringLike& rhs) noexcept {
@@ -1729,27 +1649,26 @@ namespace natl {
 		friend constexpr Bool operator!=(const BaseString& lhs, const StringLike& rhs) noexcept {
 			return lhs.toStringView() != rhs;
 		}
-		friend constexpr Bool operator!=(const BaseString& lhs, const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator!=(const BaseString& lhs, const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() != rhs;
 		}
-		friend constexpr Bool operator!=(const BaseString& lhs, const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator!=(const BaseString& lhs, const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() != rhs;
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		friend constexpr Bool operator!=(const BaseString& lhs, const StringLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator!=(const BaseString& lhs, const StringLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() != rhs;
 		}
-
-		friend constexpr Bool operator<(const BaseString& lhs, const BaseString& rhs) noexcept {
-			return lhs.toStringView() < rhs.toStringView();
-		}
-		friend constexpr Bool operator<(const BaseString& lhs, const_pointer rhs) noexcept {
-			return lhs.toStringView() < rhs;
-		}
-		friend constexpr Bool operator<(const BaseString& lhs, const value_type rhs) noexcept {
-			return lhs.toStringView() < rhs;
-		}
+		friend constexpr Bool operator<(const BaseString& lhs, const BaseString& rhs) noexcept { return lhs.toStringView() < rhs.toStringView(); }
+		friend constexpr Bool operator<(const BaseString& lhs, const_pointer rhs) noexcept { return lhs.toStringView() < rhs; }
+		friend constexpr Bool operator<(const BaseString& lhs, const value_type rhs) noexcept { return lhs.toStringView() < rhs; }
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, value_type>)
 		friend constexpr Bool operator<(const BaseString& lhs, const StringLike& rhs) noexcept {
@@ -1760,27 +1679,26 @@ namespace natl {
 		friend constexpr Bool operator<(const BaseString& lhs, const StringLike& rhs) noexcept {
 			return lhs.toStringView() < rhs;
 		}
-		friend constexpr Bool operator<(const BaseString& lhs, const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator<(const BaseString& lhs, const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() < rhs;
 		}
-		friend constexpr Bool operator<(const BaseString& lhs, const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator<(const BaseString& lhs, const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() < rhs;
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		friend constexpr Bool operator<(const BaseString& lhs, const StringLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator<(const BaseString& lhs, const StringLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() < rhs;
 		}
-
-		friend constexpr Bool operator<=(const BaseString& lhs, const BaseString& rhs) noexcept {
-			return lhs.toStringView() <= rhs.toStringView();
-		}
-		friend constexpr Bool operator<=(const BaseString& lhs, const_pointer rhs) noexcept {
-			return lhs.toStringView() <= rhs;
-		}
-		friend constexpr Bool operator<=(const BaseString& lhs, const value_type rhs) noexcept {
-			return lhs.toStringView() <= rhs;
-		}
+		friend constexpr Bool operator<=(const BaseString& lhs, const BaseString& rhs) noexcept { return lhs.toStringView() <= rhs.toStringView(); }
+		friend constexpr Bool operator<=(const BaseString& lhs, const_pointer rhs) noexcept { return lhs.toStringView() <= rhs; }
+		friend constexpr Bool operator<=(const BaseString& lhs, const value_type rhs) noexcept { return lhs.toStringView() <= rhs; }
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, value_type>)
 		friend constexpr Bool operator<=(const BaseString& lhs, const StringLike& rhs) noexcept {
@@ -1791,27 +1709,26 @@ namespace natl {
 		friend constexpr Bool operator<=(const BaseString& lhs, const StringLike& rhs) noexcept {
 			return lhs.toStringView() <= rhs;
 		}
-		friend constexpr Bool operator<=(const BaseString& lhs, const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator<=(const BaseString& lhs, const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() <= rhs;
 		}
-		friend constexpr Bool operator<=(const BaseString& lhs, const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator<=(const BaseString& lhs, const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() <= rhs;
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		friend constexpr Bool operator<=(const BaseString& lhs, const StringLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator<=(const BaseString& lhs, const StringLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() <= rhs;
 		}
-
-		friend constexpr Bool operator>(const BaseString& lhs, const BaseString& rhs) noexcept {
-			return lhs.toStringView() > rhs.toStringView();
-		}
-		friend constexpr Bool operator>(const BaseString& lhs, const_pointer rhs) noexcept {
-			return lhs.toStringView() > rhs;
-		}
-		friend constexpr Bool operator>(const BaseString& lhs, const value_type rhs) noexcept {
-			return lhs.toStringView() > rhs;
-		}
+		friend constexpr Bool operator>(const BaseString& lhs, const BaseString& rhs) noexcept { return lhs.toStringView() > rhs.toStringView(); }
+		friend constexpr Bool operator>(const BaseString& lhs, const_pointer rhs) noexcept { return lhs.toStringView() > rhs; }
+		friend constexpr Bool operator>(const BaseString& lhs, const value_type rhs) noexcept { return lhs.toStringView() > rhs; }
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, value_type>)
 		friend constexpr Bool operator>(const BaseString& lhs, const StringLike& rhs) noexcept {
@@ -1822,27 +1739,26 @@ namespace natl {
 		friend constexpr Bool operator>(const BaseString& lhs, const StringLike& rhs) noexcept {
 			return lhs.toStringView() > rhs;
 		}
-		friend constexpr Bool operator>(const BaseString& lhs, const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator>(const BaseString& lhs, const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() > rhs;
 		}
-		friend constexpr Bool operator>(const BaseString& lhs, const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator>(const BaseString& lhs, const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() > rhs;
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		friend constexpr Bool operator>(const BaseString& lhs, const StringLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator>(const BaseString& lhs, const StringLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() > rhs;
 		}
-
-		friend constexpr Bool operator>=(const BaseString& lhs, const BaseString& rhs) noexcept {
-			return lhs.toStringView() >= rhs.toStringView();
-		}
-		friend constexpr Bool operator>=(const BaseString& lhs, const_pointer rhs) noexcept {
-			return lhs.toStringView() >= rhs;
-		}
-		friend constexpr Bool operator>=(const BaseString& lhs, const value_type rhs) noexcept {
-			return lhs.toStringView() >= rhs;
-		}
+		friend constexpr Bool operator>=(const BaseString& lhs, const BaseString& rhs) noexcept { return lhs.toStringView() >= rhs.toStringView(); }
+		friend constexpr Bool operator>=(const BaseString& lhs, const_pointer rhs) noexcept { return lhs.toStringView() >= rhs; }
+		friend constexpr Bool operator>=(const BaseString& lhs, const value_type rhs) noexcept { return lhs.toStringView() >= rhs; }
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, value_type>)
 		friend constexpr Bool operator>=(const BaseString& lhs, const StringLike& rhs) noexcept {
@@ -1853,27 +1769,28 @@ namespace natl {
 		friend constexpr Bool operator>=(const BaseString& lhs, const StringLike& rhs) noexcept {
 			return lhs.toStringView() >= rhs;
 		}
-		friend constexpr Bool operator>=(const BaseString& lhs, const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator>=(const BaseString& lhs, const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() >= rhs;
 		}
-		friend constexpr Bool operator>=(const BaseString& lhs, const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator>=(const BaseString& lhs, const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() >= rhs;
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		friend constexpr Bool operator>=(const BaseString& lhs, const StringLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr Bool operator>=(const BaseString& lhs, const StringLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() >= rhs;
 		}
-
 		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const BaseString& rhs) noexcept {
 			return lhs.toStringView() <=> rhs.toStringView();
 		}
-		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const_pointer rhs) noexcept {
-			return lhs.toStringView() <=> rhs;
-		}
-		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const value_type rhs) noexcept {
-			return lhs.toStringView() <=> rhs;
-		}
+		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const_pointer rhs) noexcept { return lhs.toStringView() <=> rhs; }
+		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const value_type rhs) noexcept { return lhs.toStringView() <=> rhs; }
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, value_type>)
 		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const StringLike& rhs) noexcept {
@@ -1884,32 +1801,31 @@ namespace natl {
 		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const StringLike& rhs) noexcept {
 			return lhs.toStringView() <=> rhs;
 		}
-		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const Ascii* rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const Ascii* rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() <=> rhs;
 		}
-		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const Ascii rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const Ascii rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() <=> rhs;
 		}
 		template<typename StringLike>
 			requires(IsStringViewLike<StringLike, Ascii>)
-		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const StringLike& rhs) noexcept requires(IsSameC<Decay<value_type>, Utf32>) {
+		friend constexpr StrongOrdering operator<=>(const BaseString& lhs, const StringLike& rhs) noexcept
+			requires(IsSameC<Decay<value_type>, Utf32>)
+		{
 			return lhs.toStringView() <=> rhs;
 		}
-
-		//operations 
+		//operations
 		constexpr BaseString& reverse() noexcept {
 			natl::reverse<iterator>(begin(), end());
 			return self();
 		}
-
 		//hash
-		constexpr size_type hash() const noexcept {
-			return fnv1aHash(data(), size());
-		}
-		constexpr static size_type staticHash(const BaseString& stringView) noexcept {
-			return fnv1aHash(stringView.data(), stringView.size());
-		}
-
+		constexpr size_type hash() const noexcept { return fnv1aHash(data(), size()); }
+		constexpr static size_type staticHash(const BaseString& stringView) noexcept { return fnv1aHash(stringView.data(), stringView.size()); }
 		//set
 		constexpr void setEnd(value_type value) noexcept {
 			if (isConstantEvaluated()) {
@@ -1919,7 +1835,6 @@ namespace natl {
 			}
 		}
 	};
-
 	template<typename DataType, Size ByteSize, typename Alloc = DefaultAllocator>
 		requires(ByteSize >= 32 && IsAllocatorC<Alloc>)
 	using BaseStringByteSize = BaseString<DataType, (ByteSize - sizeof(BaseStringBaseMembersRef)) / sizeof(DataType), Alloc>;
@@ -1931,7 +1846,6 @@ namespace natl {
 	template<Size ByteSize, typename Alloc = DefaultAllocator>
 		requires(ByteSize >= 32 && IsAllocatorC<Alloc>)
 	using AsciiStringByteSize = StringByteSize<ByteSize, Alloc>;
-
 
 	using String32 = BaseStringByteSize<Ascii, 32>;
 	static_assert(sizeof(String32) == 32, "natl: String32 should be 32 bytes");
@@ -1948,16 +1862,17 @@ namespace natl {
 	using String256 = BaseStringByteSize<Ascii, 256>;
 	static_assert(sizeof(String256) == 256, "natl: String256 should be 256 bytes");
 
-	using AsciiString32 = String32; 
-	using AsciiString64 = String64; 
-	using AsciiString96 = String96; 
-	using AsciiString128 = String128; 
-	using AsciiString256 = String256; 
+	using AsciiString32 = String32;
+	using AsciiString64 = String64;
+	using AsciiString96 = String96;
+	using AsciiString128 = String128;
+	using AsciiString256 = String256;
 
 	using Utf32String32 = BaseStringByteSize<Utf32, 32>;
 	static_assert(sizeof(Utf32String32) == 32, "natl: Utf32String32 should be 32 bytes");
 
-	using Utf32String64 = BaseStringByteSize<Utf32, 64>;;
+	using Utf32String64 = BaseStringByteSize<Utf32, 64>;
+	;
 	static_assert(sizeof(Utf32String64) == 64, "natl: Utf32String64 should be 64 bytes");
 
 	using Utf32String96 = BaseStringByteSize<Utf32, 96>;
@@ -1975,112 +1890,97 @@ namespace natl {
 	using String = String32;
 	using AsciiString = String32;
 	using Utf32String = Utf32String64;
-
 	//@export
 	namespace literals {
-		constexpr String32 operator ""_string(const Ascii* str, StdSize len) noexcept {
+		constexpr String32 operator""_string(const Ascii* str, StdSize len) noexcept {
 			return String32(str, static_cast<Size>(len));
 		}
-		constexpr String32 operator ""_string_32(const Ascii* str, StdSize len) noexcept {
+		constexpr String32 operator""_string_32(const Ascii* str, StdSize len) noexcept {
 			return String32(str, static_cast<Size>(len));
 		}
-		constexpr String64 operator ""_string_64(const Ascii* str, StdSize len) noexcept {
+		constexpr String64 operator""_string_64(const Ascii* str, StdSize len) noexcept {
 			return String64(str, static_cast<Size>(len));
 		}
-		constexpr String96 operator ""_string_96(const Ascii* str, StdSize len) noexcept {
+		constexpr String96 operator""_string_96(const Ascii* str, StdSize len) noexcept {
 			return String96(str, static_cast<Size>(len));
 		}
-		constexpr String128 operator ""_string_128(const Ascii* str, StdSize len) noexcept {
+		constexpr String128 operator""_string_128(const Ascii* str, StdSize len) noexcept {
 			return String128(str, static_cast<Size>(len));
 		}
-		constexpr String256 operator ""_string_256(const Ascii* str, StdSize len) noexcept {
+		constexpr String256 operator""_string_256(const Ascii* str, StdSize len) noexcept {
 			return String256(str, static_cast<Size>(len));
 		}
-
-		constexpr AsciiString32 operator ""_assci_string(const Ascii* str, StdSize len) noexcept {
+		constexpr AsciiString32 operator""_assci_string(const Ascii* str, StdSize len) noexcept {
 			return AsciiString32(str, static_cast<Size>(len));
 		}
-		constexpr AsciiString32 operator ""_assci_string_32(const Ascii* str, StdSize len) noexcept {
+		constexpr AsciiString32 operator""_assci_string_32(const Ascii* str, StdSize len) noexcept {
 			return AsciiString32(str, static_cast<Size>(len));
 		}
-		constexpr AsciiString64 operator ""_assci_string_64(const Ascii* str, StdSize len) noexcept {
+		constexpr AsciiString64 operator""_assci_string_64(const Ascii* str, StdSize len) noexcept {
 			return AsciiString64(str, static_cast<Size>(len));
 		}
-		constexpr AsciiString96 operator ""_assci_string_96(const Ascii* str, StdSize len) noexcept {
+		constexpr AsciiString96 operator""_assci_string_96(const Ascii* str, StdSize len) noexcept {
 			return AsciiString96(str, static_cast<Size>(len));
 		}
-		constexpr AsciiString128 operator ""_assci_string_128(const Ascii* str, StdSize len) noexcept {
+		constexpr AsciiString128 operator""_assci_string_128(const Ascii* str, StdSize len) noexcept {
 			return AsciiString128(str, static_cast<Size>(len));
 		}
-		constexpr AsciiString256 operator ""_assci_string_256(const Ascii* str, StdSize len) noexcept {
+		constexpr AsciiString256 operator""_assci_string_256(const Ascii* str, StdSize len) noexcept {
 			return AsciiString256(str, static_cast<Size>(len));
 		}
-
-
-		constexpr Utf32String operator ""_utf32_string(const char32_t* str, StdSize len) noexcept {
+		constexpr Utf32String operator""_utf32_string(const char32_t* str, StdSize len) noexcept {
 			return Utf32String(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String32 operator ""_utf32_string_32(const char32_t* str, StdSize len) noexcept {
+		constexpr Utf32String32 operator""_utf32_string_32(const char32_t* str, StdSize len) noexcept {
 			return Utf32String32(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String64 operator ""_utf32_string_64(const char32_t* str, StdSize len) noexcept {
+		constexpr Utf32String64 operator""_utf32_string_64(const char32_t* str, StdSize len) noexcept {
 			return Utf32String64(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String128 operator ""_utf32_string_128(const char32_t* str, StdSize len) noexcept {
+		constexpr Utf32String128 operator""_utf32_string_128(const char32_t* str, StdSize len) noexcept {
 			return Utf32String128(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String256 operator ""_utf32_string_256(const char32_t* str, StdSize len) noexcept {
+		constexpr Utf32String256 operator""_utf32_string_256(const char32_t* str, StdSize len) noexcept {
 			return Utf32String256(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String512 operator ""_utf32_string_512(const char32_t* str, StdSize len) noexcept {
+		constexpr Utf32String512 operator""_utf32_string_512(const char32_t* str, StdSize len) noexcept {
 			return Utf32String512(str, static_cast<Size>(len));
 		}
-
-		constexpr Utf32String operator ""_utf32_string(const Ascii* str, StdSize len) noexcept {
+		constexpr Utf32String operator""_utf32_string(const Ascii* str, StdSize len) noexcept {
 			return Utf32String(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String32 operator ""_utf32_string_32(const Ascii* str, StdSize len) noexcept {
+		constexpr Utf32String32 operator""_utf32_string_32(const Ascii* str, StdSize len) noexcept {
 			return Utf32String32(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String64 operator ""_utf32_string_64(const Ascii* str, StdSize len) noexcept {
+		constexpr Utf32String64 operator""_utf32_string_64(const Ascii* str, StdSize len) noexcept {
 			return Utf32String64(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String128 operator ""_utf32_string_128(const Ascii* str, StdSize len) noexcept {
+		constexpr Utf32String128 operator""_utf32_string_128(const Ascii* str, StdSize len) noexcept {
 			return Utf32String128(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String256 operator ""_utf32_string_256(const Ascii* str, StdSize len) noexcept {
+		constexpr Utf32String256 operator""_utf32_string_256(const Ascii* str, StdSize len) noexcept {
 			return Utf32String256(str, static_cast<Size>(len));
 		}
-		constexpr Utf32String512 operator ""_utf32_string_512(const Ascii* str, StdSize len) noexcept {
+		constexpr Utf32String512 operator""_utf32_string_512(const Ascii* str, StdSize len) noexcept {
 			return Utf32String512(str, static_cast<Size>(len));
 		}
-	}
-
+	} //namespace literals
 	template<typename CharType, Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
-	struct IsTriviallyCompareableV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> 
-		: FalseType {};
-
+	struct IsTriviallyCompareableV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> : FalseType {};
 	template<typename CharType, Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
-	struct IsTriviallyRelocatableV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>>
-		: TrueType {};
+	struct IsTriviallyRelocatableV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> : TrueType {};
 	template<typename CharType, Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
-	struct IsTriviallyConstructibleV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>>
-		: TrueType {};
+	struct IsTriviallyConstructibleV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> : TrueType {};
 	template<typename CharType, Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
-	struct IsTriviallyDestructibleV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>>
-		: FalseType {};
-
+	struct IsTriviallyDestructibleV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> : FalseType {};
 	template<typename CharType, Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
 	struct IsTriviallyConstRefConstructibleV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>>
 		: FalseType {};
 	template<typename CharType, Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
-	struct IsTriviallyMoveConstructibleV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>>
-		: FalseType {};
-
+	struct IsTriviallyMoveConstructibleV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> : FalseType {};
 	template<typename CharType, Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
-	struct IsTriviallyConstRefAssignableV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>>
-		: FalseType {};
+	struct IsTriviallyConstRefAssignableV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> : FalseType {
+	};
 	template<typename CharType, Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
-	struct IsTriviallyMoveAssignableV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>>
-		: FalseType {};
-}
+	struct IsTriviallyMoveAssignableV<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> : FalseType {};
+} //namespace natl

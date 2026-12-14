@@ -6,13 +6,10 @@
 //@end_non_modules
 
 //natl
-#include <natl/util/test.h>
 #include <natl/container/functionCache.h>
-
+#include <natl/util/test.h>
 struct FunctionCacheTestSuite : public natl::TestSuite<FunctionCacheTestSuite> {};
-
-template<typename test_suite_type = FunctionCacheTestSuite>
-struct FunctionCacheTestSuiteTests {
+template<typename test_suite_type = FunctionCacheTestSuite> struct FunctionCacheTestSuiteTests {
 	constexpr static void cacheTest(test_suite_type& ts) noexcept {
 		natl::FunctionCache<natl::Size(natl::Size)> functionCache([](natl::Size a) -> natl::Size { return 4 + a; });
 		functionCache.bindArguments(2);
@@ -24,7 +21,6 @@ struct FunctionCacheTestSuiteTests {
 		ts.assertEqual(8, functionCache2.invoke());
 	}
 	NATL_REGISTER_TEST(cacheTest);
-
 	constexpr static natl::Size recursiveFibonacci(const natl::Size number) noexcept {
 		if (number == 0 || number == 1) {
 			return number;
@@ -36,11 +32,9 @@ struct FunctionCacheTestSuiteTests {
 		if (number == 0 || number == 1) {
 			return number;
 		} else {
-			return natl::callFunctionCached(recursiveFibonacciCached, number - 1)
-				+ natl::callFunctionCached(recursiveFibonacciCached, number - 2);
+			return natl::callFunctionCached(recursiveFibonacciCached, number - 1) + natl::callFunctionCached(recursiveFibonacciCached, number - 2);
 		}
 	}
-
 	constexpr static void callCacheTest(test_suite_type& ts) noexcept {
 		natl::Size amount = 20;
 		if (natl::isConstantEvaluated()) {
@@ -52,7 +46,6 @@ struct FunctionCacheTestSuiteTests {
 	}
 	NATL_REGISTER_TEST(callCacheTest);
 };
-
 NATL_REGISTER_STD_TESTS(FunctionCacheTestSuite);
 
 NATL_TESTS_MAIN();
