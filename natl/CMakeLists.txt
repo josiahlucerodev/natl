@@ -47,10 +47,10 @@ if(NOT NACTEMPLATE_NO_MODULES AND NOT NATL_NO_MODULES)
 	add_library(natlModules)
 	
 	#OPTIONS
-	set_target_properties(natlModules PROPERTIES UNITY_BUILD ON)
+	set_target_properties(natlModules PROPERTIES UNITY_BUILD OFF)
 	set_target_properties(natlModules PROPERTIES CXX_STANDARD 20)
-	set_target_properties(${TestNameModules} PROPERTIES CXX_STANDARD_REQUIRED On)
-	set_target_properties(natlModules PROPERTIES CXX_MODULE_STD 1)
+	set_target_properties(natlModules PROPERTIES CXX_STANDARD_REQUIRED On)
+	set_target_properties(natlModules PROPERTIES CXX_MODULE_STD OFF)
 
 	if(NACTEMPLATE_WARNINGS)
 		ENABLE_WARNINGS(natlModules TRUE)

@@ -19,7 +19,7 @@ struct OsAllocTestSuite : public natl::TestSuite<OsAllocTestSuite> {};
 template<typename test_suite_type = OsAllocTestSuite>
 struct OsAllocTestSuiteTests {
 	using alloc_type = os_alloc;
-	
+
 	static void zeroedTest(test_suite_type& ts) noexcept {
 		natl::ByteAllocResult allocResult = alloc_type::allocate(natl::pageSize, natl::AllocateFlags::zeroed);
 		ts.assertNotNull(allocResult.mPtr);
@@ -124,7 +124,7 @@ struct FreeListAllocTestSuiteTests {
 	static void manyAllocsTest(test_suite_type& ts) noexcept {
 		constexpr natl::Size allocCount = 10;
 		constexpr natl::Size actionCount = allocCount * 256;
-		
+
 		natl::Array<alloc_type, allocCount> allocs;
 		natl::Array<natl::DynArray<natl::ByteAllocResult>, allocCount> allocResults;
 
@@ -410,16 +410,16 @@ struct PolymorphicAllocTestSuiteTests {
 		natl::Size m2;
 	};
 	constexpr static natl::Size allocSize = sizeof(TestStruct);
-	using binded_alloc_composer = natl::BindAllocComposer<natl::SlabBitmapAllocRoot<allocSize, os_alloc>::alloc, region_manager>;
+	using binded_alloc_composer = natl::BindAllocComposer<natl::SlabBitmapAllocRoot<allocSize, os_alloc>::template alloc, region_manager>;
 
 	constexpr static void singalAllocTest(test_suite_type& ts) noexcept {
 		auto alloc = natl::makePolymorphicAlloc<binded_alloc_composer>();
 		alloc.init();
-		
+
 		natl::ByteAllocResult allocResult = alloc.allocate(allocSize);
 		ts.assertEqual(allocSize, allocResult.mSize);
 		ts.assertNotNull(allocResult.mPtr);
-		
+
 		ts.assertTrue(alloc.deallocate(allocResult.mPtr, allocResult.mSize));
 
 		alloc.deinit();
@@ -458,7 +458,7 @@ struct MonotonicAllocTestSuiteTests {
 
 		using stack_alloc = natl::LocalAllocator<bindedStackComposer>;
 		using binded_alloc_composer = natl::BindAllocComposer<natl::MonotonicAllocRoot<stack_alloc>::alloc, natl::NullAllocRegionManager<natl::pageSize64k>>;
-		
+
 		binded_alloc_composer alloc{};
 		ts.assertTrue(alloc.init());
 
@@ -478,7 +478,7 @@ struct MonotonicAllocTestSuiteTests {
 		using alloc_result = natl::AllocResult<natl::Size>;
 		natl::reconstruct(&bindedStackComposer);
 		ts.assertTrue(bindedStackComposer.init());
-		
+
 		using stack_alloc = natl::LocalAllocator<bindedStackComposer>;
 		using binded_alloc_composer = natl::BindAllocComposer<natl::MonotonicAllocRoot<stack_alloc>::alloc, natl::NullAllocRegionManager<natl::pageSize64k>>;
 		static binded_alloc_composer monotonicAlloc;
@@ -517,7 +517,7 @@ struct GroupAllocTestSuiteTests {
 
 	using alloc_type = natl::BindAllocComposer<
 		typename natl::GroupAllocComposer<256, os_alloc,
-				natl::SlabBitmapAllocRoot<blockSize, os_alloc>::alloc,
+				natl::SlabBitmapAllocRoot<blockSize, os_alloc>::template alloc,
 				natl::StandardRNG
 		>::alloc,
 		region_manager

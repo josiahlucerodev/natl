@@ -66,7 +66,7 @@ struct PriorityQueueTestSuiteTests {
 		}
 		ts.assertEqual(count, 0);
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(tests);
+	NATL_REGISTER_TEST(tests);
 };
 
 

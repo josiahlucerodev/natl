@@ -25,6 +25,7 @@
 #include "lexicographicalCompare.h"
 #include "limits.h"
 #include "main.h"
+#include "match.h"
 #include "memory.h"
 #include "mixin.h"
 #include "numerics.h"

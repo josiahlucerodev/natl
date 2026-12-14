@@ -13,6 +13,7 @@ natl/container/flatHashSet.h
 natl/container/functional.h
 natl/container/functionCache.h
 natl/container/heapArray.h
+natl/container/pagedSparseArray.h
 natl/container/partitioner.h
 natl/container/persistentHashMap.h
 natl/container/persistentHashSet.h
@@ -98,6 +99,7 @@ natl/util/iterators.h
 natl/util/lexicographicalCompare.h
 natl/util/limits.h
 natl/util/main.h
+natl/util/match.h
 natl/util/memory.h
 natl/util/mixin.h
 natl/util/numerics.h
@@ -153,6 +155,7 @@ modules/natl/container/flatHashSet.ixx
 modules/natl/container/functional.ixx
 modules/natl/container/functionCache.ixx
 modules/natl/container/heapArray.ixx
+modules/natl/container/pagedSparseArray.ixx
 modules/natl/container/partitioner.ixx
 modules/natl/container/persistentHashMap.ixx
 modules/natl/container/persistentHashSet.ixx
@@ -238,6 +241,7 @@ modules/natl/util/iterators.ixx
 modules/natl/util/lexicographicalCompare.ixx
 modules/natl/util/limits.ixx
 modules/natl/util/main.ixx
+modules/natl/util/match.ixx
 modules/natl/util/memory.ixx
 modules/natl/util/mixin.ixx
 modules/natl/util/numerics.ixx

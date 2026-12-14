@@ -10,6 +10,7 @@
 #include "allocator.h"
 #include "memory.h"
 #include "pointer.h"
+#include "uninitialized.h"
 #include "../units/standard.h"
 #include "random.h"
 #include "../math/satruatedArithmetic.h"
@@ -88,7 +89,7 @@ namespace natl {
 		{ AllocRegionManager::addAllocs(declval<Byte*>(), declval<typename AllocRegionManager::allocs_container>()) };
 	};
 
-	//@export 
+	//@export
 	template <Bool vThreadLocal>
 	struct AllocRegionManagerThreadId {};
 
@@ -162,8 +163,8 @@ namespace natl {
 			return true;
 		}
 		static void initRegion(Byte* regionPtr, alloc_root* allocRootIn) noexcept {}
-		static alloc_root* getRootAlloc(Byte* regionPtr) noexcept { 
-			return nullptr; 
+		static alloc_root* getRootAlloc(Byte* regionPtr) noexcept {
+			return nullptr;
 		}
 
 		static alloc_root* findAlloc(Byte* regionPtr) noexcept {
@@ -206,7 +207,7 @@ namespace natl {
 			Byte* metaDataPtr = regionPtr;
 			metaDataPtr += sizeof(Size); // Tag
 			if (threadLocal) {
-				metaDataPtr += sizeof(AllocThreadId); // Thread Id 
+				metaDataPtr += sizeof(AllocThreadId); // Thread Id
 			}
 			metaDataPtr += sizeof(Size); // Alloc Count
 			return metaDataPtr;
@@ -245,7 +246,7 @@ namespace natl {
 			Byte* metaDataPtr = regionPtr;
 			metaDataPtr += sizeof(Size); // Tag
 			if (threadLocal) {
-				metaDataPtr += sizeof(AllocThreadId); // Thread Id 
+				metaDataPtr += sizeof(AllocThreadId); // Thread Id
 			}
 			Byte* ptrToallocCountLocation = metaDataPtr;
 			Size* allocCount = reinterpret_cast<Size*>(ptrToallocCountLocation);
@@ -256,7 +257,7 @@ namespace natl {
 			Size allocSlotsByteSize = metaDataSize;
 			allocSlotsByteSize -= sizeof(Size);  // Tag
 			if (threadLocal) {
-				allocSlotsByteSize -= sizeof(AllocThreadId); // Thread Id 
+				allocSlotsByteSize -= sizeof(AllocThreadId); // Thread Id
 			}
 			allocSlotsByteSize -= sizeof(Size); // Alloc Count
 			return allocSlotsByteSize / (sizeof(Size) + sizeof(alloc_root*));
@@ -416,7 +417,7 @@ namespace natl {
 		}
 	};
 
-	//@export 
+	//@export
 	namespace impl {
 		using TestAllocRegionManager = InlineAllocRegionManager<4096, true, true, 128, BaseAllocRoot>;
 	}
@@ -551,7 +552,7 @@ namespace natl {
 			};
 			static_assert(sizeof(GroupNode) <= vAllocBlockSize);
 			static_assert(alloc_array::staticSize > 0);
-			
+
 			using group_node_alloc = support_alloc::template rebind<GroupNode>;
 
 		private:
@@ -686,8 +687,8 @@ namespace natl {
 			}
 		public:
 			ByteAllocResult allocate(const Size alignment, const Size size, const AllocateFlags flags) noexcept {
-				//Try allocate multiple times with different allocs 
-				//Second attempt should only occur if first alloc is not full and has enough remaining capacity 
+				//Try allocate multiple times with different allocs
+				//Second attempt should only occur if first alloc is not full and has enough remaining capacity
 				//but is unable to allocate because of memory fragmentation or overhead (alignment, metadata, etc)
 				for (Size i = 0; i < 2; i++) {
 					Option<ByteAllocResult> resultOption = onceAllocate(alignment, size, flags, false);
@@ -940,7 +941,7 @@ namespace natl {
 		using alloc = Alloc<AllocRegionManager>;
 	};
 
-	//@export 
+	//@export
 	namespace impl {
 		template<typename PowerAllocComposerElement>
 		concept IsPowerAllocComposerElementC = requires() {
@@ -1915,7 +1916,7 @@ namespace natl {
 
 				mask_type targetNotFreeMask = getNotFreeMask(result.mTargetAlloc->getFreeMask());
 				mask_type donorNotFreeMask = getNotFreeMask(result.mDonorAlloc->getFreeMask());
-				
+
 				for (Size maskIndex = 0; maskIndex < targetNotFreeMask.size(); maskIndex++) {
 					if ((targetNotFreeMask[maskIndex] & donorNotFreeMask[maskIndex]) != 0) {
 						return result;
@@ -2015,7 +2016,7 @@ namespace natl {
 			Byte* mRegion;
 			Byte* mMemory;
 			Size mFreeCapacity;
-			BlockMetaData* mFreeBlock; // circular doubly linked list 
+			BlockMetaData* mFreeBlock; // circular doubly linked list
 			Size mAllocCount;
 
 		private:
@@ -2305,7 +2306,7 @@ namespace natl {
 						if (donorBlock->mIsFree == false) {
 							// Target and Donor header start at same index
 							if (rTargetStart == rDonorStart && targetBlock->mIsFree == true) {
-								//Target block and Donor block are equal in size 
+								//Target block and Donor block are equal in size
 								Bool targetDonorEqual = targetBlock->mSize == rDonorSize;
 								//Target block can fit Donor block plus block meta data header
 								Bool targetFitDonorAndHeader = targetBlock->mSize >= rDonorSize + blockMetaDataSize;
@@ -2486,7 +2487,7 @@ namespace natl {
 			mask_type mNotFreeMask;
 
 		public:
-			Alloc() noexcept 
+			Alloc() noexcept
 				: mFreeCount(0)
 				, mRegion(nullptr)
 				, mMemory(nullptr)
@@ -2969,7 +2970,7 @@ namespace natl {
 
 		struct AllocStorage {
 			binded_alloc_composer alloc;
-			
+
 			AllocStorage() noexcept {
 				alloc.init();
 			}
@@ -3091,7 +3092,7 @@ namespace natl {
 		requires(IsAllocRegionManagerC<RegionManager>)
 	struct GlobalOsAlloc : public GlobalAllocator<BindAllocComposer<OsAllocRoot::alloc, RegionManager>> {
 		constexpr static inline Bool isMeshable = true;
-		
+
 		static Bool meshMoveProtect(Byte* donor, Size donorSize) {
 			return osMemoryRemapProtect(donor, donorSize);
 		}

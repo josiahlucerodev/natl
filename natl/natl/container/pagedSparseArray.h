@@ -2,9 +2,11 @@
 
 //own
 #include "../util/option.h"
+#include "../util/uninitialized.h"
 #include "../util/bits.h"
 #include "../container/bitArray.h"
 #include "../container/dynArray.h"
+#include "../container/smallDynArray.h"
 #include "../container/array.h"
 
 //@export

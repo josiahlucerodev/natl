@@ -23,7 +23,7 @@ struct DynArrayTestSuiteTests {
 			smallDynArray.pushBack(i);
 		}
 		natl::DynArray<natl::Size> dynArray = smallDynArray.getAlloctionMoveAdapater();
-		
+
 		for (natl::Size i : natl::Repeat(count)) {
 			dynArray.pushBack(i);
 		}
@@ -37,7 +37,7 @@ struct DynArrayTestSuiteTests {
 			ts.assertEqual(i, dynArray.at(count + i));
 		}
 	}
-	NATL_REGISTER_TEST_CONSTEXPR(tests);
+	NATL_REGISTER_TEST(tests);
 };
 
 NATL_REGISTER_STD_TESTS(DynArrayTestSuite);
