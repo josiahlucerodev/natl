@@ -10,8 +10,10 @@
 #include <natl/util/bits.h>
 #include <natl/util/test.h>
 struct BitsTestSuite : public natl::TestSuite<BitsTestSuite> {};
-template<typename test_suite_type = BitsTestSuite> struct BitsTestSuiteTests {
-	template<typename NumericType> constexpr static void numericPopcountTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
+template<typename test_suite_type = BitsTestSuite>
+struct BitsTestSuiteTests {
+	template<typename NumericType>
+	constexpr static void numericPopcountTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
 		ts.trace(numericName, " popcount");
 		ts.assertEqual(NumericType(0), NumericType(natl::popcount(NumericType(0))));
 
@@ -41,7 +43,8 @@ template<typename test_suite_type = BitsTestSuite> struct BitsTestSuiteTests {
 		numericPopcountTests<natl::f64>(ts, "f64");
 	}
 	NATL_REGISTER_TEST_CONSTEXPR(popcountTests);
-	template<typename NumericType> constexpr static void numericBitscanForwardTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
+	template<typename NumericType>
+	constexpr static void numericBitscanForwardTests(test_suite_type& ts, natl::ConstStringView numericName) noexcept {
 		ts.trace(numericName, " bitscan forward");
 		ts.assertFalse(natl::bitscanForwardResult(NumericType(0)).result);
 

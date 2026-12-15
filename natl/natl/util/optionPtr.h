@@ -4,7 +4,8 @@
 #include "basicTypes.h"
 //@export
 namespace natl {
-	template<typename DataType> struct OptionPtr {
+	template<typename DataType>
+	struct OptionPtr {
 	public:
 		using value_type = DataType;
 

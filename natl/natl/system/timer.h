@@ -15,7 +15,8 @@
 #include "../util/strongType.h"
 //@export
 namespace natl {
-	template<typename DataType, typename Tag> struct Timepoint {
+	template<typename DataType, typename Tag>
+	struct Timepoint {
 	public:
 		using tag_type = Tag;
 		using value_type = DataType;

@@ -9,7 +9,8 @@
 #include <natl/util/option.h>
 #include <natl/util/test.h>
 struct OptionTestSuite : public natl::TestSuite<OptionTestSuite> {};
-template<typename test_suite_type = OptionTestSuite> struct OptionTestSuiteTests {
+template<typename test_suite_type = OptionTestSuite>
+struct OptionTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		using namespace natl::literals;
 		natl::Option<natl::Size> number1;

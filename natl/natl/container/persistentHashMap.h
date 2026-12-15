@@ -321,7 +321,8 @@ namespace natl {
 		: impl::MapBaseFormatImpl<impl::BasePersistentHashMap<PoolType, DynArrayType, KeyType, ValueType, Hash, Compare>,
 			  MakeFormatter<KeyType, CharType>, MakeFormatter<ValueType, CharType>> {
 		using hash_map_type = impl::BasePersistentHashMap<PoolType, DynArrayType, KeyType, ValueType, Hash, Compare>;
-		template<typename... TemplateFlags> struct WithTemplateFlagsFunctionImplT {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlagsFunctionImplT {
 			using template_flags = TypePack<TemplateFlags...>;
 
 			using unreduced_key_template_flags = TypePackFilter<IsKeyFormatTemplateFlagV, template_flags>;

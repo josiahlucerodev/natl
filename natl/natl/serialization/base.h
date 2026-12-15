@@ -24,16 +24,20 @@ namespace natl {
 	}
 
 	//serialize error
-	template<typename Type> struct Serialize;
+	template<typename Type>
+	struct Serialize;
 
-	template<typename Serializer> using StandardSerializeError = Serializer::serialize_error_handler;
+	template<typename Serializer>
+	using StandardSerializeError = Serializer::serialize_error_handler;
 
 	template<typename Serializer, typename Type>
 	constexpr inline Bool IsStandardSerializeError = IsSameC<typename Decay<Serializer>::serialize_error_handler, Type>;
-	template<typename Serializer, typename Type> struct IsStandardSerializeErrorV : BoolConstant<IsStandardSerializeError<Serializer, Type>> {};
+	template<typename Serializer, typename Type>
+	struct IsStandardSerializeErrorV : BoolConstant<IsStandardSerializeError<Serializer, Type>> {};
 	template<typename Serializer, typename Type>
 	concept IsStandardSerializeErrorC = IsStandardSerializeError<Serializer, Type>;
-	template<typename Serializer, typename ErrorType> struct SerializeError {
+	template<typename Serializer, typename ErrorType>
+	struct SerializeError {
 		using serializer = Serializer;
 		using error_type = ErrorType;
 		using serialize_error_handler = Serializer::serialize_error_handler;
@@ -43,13 +47,18 @@ namespace natl {
 		constexpr Bool hasMessage() noexcept { return errorHandler.hasMessage(); }
 		constexpr SerializeError& addSource(const ConstAsciiStringView& name) noexcept { errorHandler.addSource(name); }
 	};
-	template<typename Type> struct IsSerializeErrorV : FalseType {};
-	template<typename Type> constexpr inline Bool IsSerializeError = IsSerializeErrorV<Type>::value;
+	template<typename Type>
+	struct IsSerializeErrorV : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeError = IsSerializeErrorV<Type>::value;
 	template<typename Type>
 	concept IsSerializeErrorC = IsSerializeError<Type>;
-	template<typename Serializer, typename ErrorType> struct IsSerializeErrorV<SerializeError<Serializer, ErrorType>> : TrueType {};
-	template<typename Serializer, typename Type> using SerializeErrorOf = typename Serialize<Decay<Type>>::template error_type<Serializer>;
-	template<typename Serializer, typename Type> using SerializeExpect = Expect<Type, SerializeErrorOf<Serializer, Type>>;
+	template<typename Serializer, typename ErrorType>
+	struct IsSerializeErrorV<SerializeError<Serializer, ErrorType>> : TrueType {};
+	template<typename Serializer, typename Type>
+	using SerializeErrorOf = typename Serialize<Decay<Type>>::template error_type<Serializer>;
+	template<typename Serializer, typename Type>
+	using SerializeExpect = Expect<Type, SerializeErrorOf<Serializer, Type>>;
 
 	enum struct SerializeErrorFlag {
 		none = 0,
@@ -182,10 +191,18 @@ namespace natl {
 		constexpr DummySerializeErrorHandler(const ConstAsciiStringView&, const SerializeErrorLocation&, const SerializeErrorFlag&) noexcept {}
 		constexpr Bool hasMessage() const noexcept { return false; }
 		constexpr DummySerializeErrorHandler& addSource(const ConstAsciiStringView&) noexcept { return *this; }
-		template<typename DynStringType> constexpr void getMessageTo(DynStringType&) const noexcept {}
-		template<typename DynStringType> constexpr DynStringType getMessage() const noexcept { return DynStringType(); }
-		template<typename DynStringType> constexpr void getErrorMessageTo(DynStringType&) const noexcept {}
-		template<typename DynStringType> constexpr DynStringType getErrorMessage() const noexcept { return DynStringType(); }
+		template<typename DynStringType>
+		constexpr void getMessageTo(DynStringType&) const noexcept {}
+		template<typename DynStringType>
+		constexpr DynStringType getMessage() const noexcept {
+			return DynStringType();
+		}
+		template<typename DynStringType>
+		constexpr void getErrorMessageTo(DynStringType&) const noexcept {}
+		template<typename DynStringType>
+		constexpr DynStringType getErrorMessage() const noexcept {
+			return DynStringType();
+		}
 	};
 	struct DummySerializer {
 		using allocator_type = DefaultAllocator;
@@ -204,14 +221,18 @@ namespace natl {
 		typename Serialize<Decay<Type>>::as_type;
 		typename Serialize<Decay<Type>>::template error_type<DummySerializer>;
 	};
-	template<typename Type> struct IsSerializableV : BoolConstant<IsSerializableC<Type>> {};
-	template<typename Type> constexpr Bool IsSerializable = IsSerializableV<Type>::value;
+	template<typename Type>
+	struct IsSerializableV : BoolConstant<IsSerializableC<Type>> {};
+	template<typename Type>
+	constexpr Bool IsSerializable = IsSerializableV<Type>::value;
 
 	template<typename SerializeType>
 		requires(IsSerializableC<SerializeType>)
 	using SerializeTypeOf = Serialize<SerializeType>::as_type;
-	template<typename Type> struct IsSerializeTypeV : FalseType {};
-	template<typename Type> constexpr inline Bool IsSerializeType = IsSerializeTypeV<Type>::value;
+	template<typename Type>
+	struct IsSerializeTypeV : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeType = IsSerializeTypeV<Type>::value;
 	template<typename Type>
 	concept IsSerializeTypeC = IsSerializeType<Type>;
 
@@ -228,8 +249,10 @@ namespace natl {
 		{ errorHandler.template getErrorMessageTo<DummyString>(declref<DummyString>()) } -> IsSameC<void>;
 		{ errorHandler.template getErrorMessage<DummyString>() } -> IsConvertibleC<DummyString>;
 	};
-	template<typename Type> constexpr inline Bool IsSerializeErrorHandler = IsSerializeErrorHandlerC<Type>;
-	template<typename Type> struct IsSerializeErrorHandlerV : BoolConstant<IsSerializeErrorHandlerC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeErrorHandler = IsSerializeErrorHandlerC<Type>;
+	template<typename Type>
+	struct IsSerializeErrorHandlerV : BoolConstant<IsSerializeErrorHandlerC<Type>> {};
 	static_assert(IsSerializeErrorHandlerC<DummySerializeErrorHandler>);
 
 	//serialize name
@@ -237,22 +260,31 @@ namespace natl {
 	concept HasRegularSerializeNameC = IsSerializableC<Type> && requires() {
 		{ Serialize<Decay<Type>>::name } -> ConvertibleTo<ConstAsciiStringView>;
 	};
-	template<typename Type> constexpr inline Bool HasRegularSerializeName = HasRegularSerializeNameC<Type>;
-	template<typename Type> struct HasRegularSerializeNameV : BoolConstant<HasRegularSerializeNameC<Type>> {};
-	template<typename Type> constexpr inline ConstAsciiStringView RegularSerializeName = Serialize<Type>::name;
-	template<typename Type> struct OverrideSerializeNameV {
+	template<typename Type>
+	constexpr inline Bool HasRegularSerializeName = HasRegularSerializeNameC<Type>;
+	template<typename Type>
+	struct HasRegularSerializeNameV : BoolConstant<HasRegularSerializeNameC<Type>> {};
+	template<typename Type>
+	constexpr inline ConstAsciiStringView RegularSerializeName = Serialize<Type>::name;
+	template<typename Type>
+	struct OverrideSerializeNameV {
 		using not_specialized = void;
 	};
 	template<typename Type>
 	concept HasOverrideSerializeNameC = !requires() { typename OverrideSerializeNameV<Type>::not_specialized; };
-	template<typename Type> constexpr inline Bool HasOverrideSerializeName = HasOverrideSerializeNameC<Type>;
-	template<typename Type> struct HasOverrideSerializeNameV : BoolConstant<HasOverrideSerializeNameC<Type>> {};
-	template<typename Type> constexpr inline ConstAsciiStringView OverrideSerializeName = OverrideSerializeNameV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool HasOverrideSerializeName = HasOverrideSerializeNameC<Type>;
+	template<typename Type>
+	struct HasOverrideSerializeNameV : BoolConstant<HasOverrideSerializeNameC<Type>> {};
+	template<typename Type>
+	constexpr inline ConstAsciiStringView OverrideSerializeName = OverrideSerializeNameV<Type>::value;
 
 	template<typename Type>
 	concept HasSerializeNameC = HasRegularSerializeNameC<Type> || HasOverrideSerializeNameC<Type>;
-	template<typename Type> constexpr inline Bool HasSerializeName = HasSerializeNameC<Type>;
-	template<typename Type> struct HasSerializeNameV : BoolConstant<HasSerializeNameC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool HasSerializeName = HasSerializeNameC<Type>;
+	template<typename Type>
+	struct HasSerializeNameV : BoolConstant<HasSerializeNameC<Type>> {};
 	template<typename Type>
 		requires(HasSerializeNameC<Type>)
 	struct SerializeNameV {
@@ -265,13 +297,18 @@ namespace natl {
 		}
 		constexpr inline static ConstAsciiStringView value = getName();
 	};
-	template<typename Type> constexpr inline ConstAsciiStringView SerializeName = SerializeNameV<Type>::value;
-	template<typename Type> struct IsEnumBaseSerializeTypeV : FalseType {};
-	template<typename Type> constexpr inline Bool IsEnumBaseSerializeType = IsEnumBaseSerializeTypeV<Type>::value;
+	template<typename Type>
+	constexpr inline ConstAsciiStringView SerializeName = SerializeNameV<Type>::value;
+	template<typename Type>
+	struct IsEnumBaseSerializeTypeV : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsEnumBaseSerializeType = IsEnumBaseSerializeTypeV<Type>::value;
 	template<typename Type>
 	concept IsEnumBaseSerializeTypeC = IsEnumBaseSerializeType<Type>;
-	template<typename Type> struct IsVariantIndexSerializeTypeV : FalseType {};
-	template<typename Type> constexpr inline Bool IsVariantIndexSerializeType = IsVariantIndexSerializeTypeV<Type>::value;
+	template<typename Type>
+	struct IsVariantIndexSerializeTypeV : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsVariantIndexSerializeType = IsVariantIndexSerializeTypeV<Type>::value;
 	template<typename Type>
 	concept IsVariantIndexSerializeTypeC = IsVariantIndexSerializeType<Type>;
 	//components
@@ -326,58 +363,88 @@ namespace natl {
 		//using serialize_type = SerializeTypeOf<Type>;
 		constexpr inline static Size index = Index;
 	};
-	template<typename Type> struct IsSerializeGlobalComponentV : FalseType {};
-	template<typename Type> struct IsSerializeGlobalComponentV<SerializeGlobalComponent<Type>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeGlobalComponent = IsSerializeGlobalComponentV<Type>::value;
+	template<typename Type>
+	struct IsSerializeGlobalComponentV : FalseType {};
+	template<typename Type>
+	struct IsSerializeGlobalComponentV<SerializeGlobalComponent<Type>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeGlobalComponent = IsSerializeGlobalComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeGlobalComponentC = IsSerializeGlobalComponent<Type>;
-	template<typename Type> struct IsSerializeOptionalComponentV : FalseType {};
-	template<typename Type> struct IsSerializeOptionalComponentV<SerializeOptionalComponent<Type>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeOptionalComponent = IsSerializeOptionalComponentV<Type>::value;
+	template<typename Type>
+	struct IsSerializeOptionalComponentV : FalseType {};
+	template<typename Type>
+	struct IsSerializeOptionalComponentV<SerializeOptionalComponent<Type>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeOptionalComponent = IsSerializeOptionalComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeOptionalComponentC = IsSerializeOptionalComponent<Type>;
-	template<typename Type> struct IsSerializeFixedArrayComponentV : FalseType {};
-	template<typename Type> struct IsSerializeFixedArrayComponentV<SerializeFArrayComponent<Type>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeFixedArrayComponent = IsSerializeFixedArrayComponentV<Type>::value;
+	template<typename Type>
+	struct IsSerializeFixedArrayComponentV : FalseType {};
+	template<typename Type>
+	struct IsSerializeFixedArrayComponentV<SerializeFArrayComponent<Type>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeFixedArrayComponent = IsSerializeFixedArrayComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeFixedArrayComponentC = IsSerializeFixedArrayComponent<Type>;
-	template<typename Type> struct IsSerializeArrayComponentV : FalseType {};
-	template<typename Type> struct IsSerializeArrayComponentV<SerializeArrayComponent<Type>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeArrayComponent = IsSerializeArrayComponentV<Type>::value;
+	template<typename Type>
+	struct IsSerializeArrayComponentV : FalseType {};
+	template<typename Type>
+	struct IsSerializeArrayComponentV<SerializeArrayComponent<Type>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeArrayComponent = IsSerializeArrayComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeArrayComponentC = IsSerializeArrayComponent<Type>;
-	template<typename Type> struct IsSerializeDicKeyComponentV : FalseType {};
-	template<typename Type> struct IsSerializeDicKeyComponentV<SerializeDicKeyComponent<Type>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeDicKeyComponent = IsSerializeDicKeyComponentV<Type>::value;
+	template<typename Type>
+	struct IsSerializeDicKeyComponentV : FalseType {};
+	template<typename Type>
+	struct IsSerializeDicKeyComponentV<SerializeDicKeyComponent<Type>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeDicKeyComponent = IsSerializeDicKeyComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeDicKeyComponentC = IsSerializeDicKeyComponent<Type>;
-	template<typename Type> struct IsSerializeDicValueComponentV : FalseType {};
-	template<typename Type> struct IsSerializeDicValueComponentV<SerializeDicValueComponent<Type>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeDicValueComponent = IsSerializeDicValueComponentV<Type>::value;
+	template<typename Type>
+	struct IsSerializeDicValueComponentV : FalseType {};
+	template<typename Type>
+	struct IsSerializeDicValueComponentV<SerializeDicValueComponent<Type>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeDicValueComponent = IsSerializeDicValueComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeDicValueComponentC = IsSerializeDicValueComponent<Type>;
-	template<typename Type> struct IsSerializeStructComponentV : FalseType {};
+	template<typename Type>
+	struct IsSerializeStructComponentV : FalseType {};
 	template<typename StructType, typename MemberType, Size Index>
 	struct IsSerializeStructComponentV<SerializeStructComponent<StructType, MemberType, Index>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeStructComponent = IsSerializeStructComponentV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool IsSerializeStructComponent = IsSerializeStructComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeStructComponentC = IsSerializeStructComponent<Type>;
-	template<typename Type> struct IsSerializeVariantComponentV : FalseType {};
+	template<typename Type>
+	struct IsSerializeVariantComponentV : FalseType {};
 	template<typename VariantType, typename ElementType, Size Index>
 	struct IsSerializeVariantComponentV<SerializeVariantComponent<VariantType, ElementType, Index>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeVariantComponent = IsSerializeVariantComponentV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool IsSerializeVariantComponent = IsSerializeVariantComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeVariantComponentC = IsSerializeVariantComponent<Type>;
-	template<typename Type> struct IsSerializeComponentV : FalseType {};
-	template<typename Type> constexpr inline Bool IsSerializeComponent = IsSerializeComponentV<Type>::value;
+	template<typename Type>
+	struct IsSerializeComponentV : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeComponent = IsSerializeComponentV<Type>::value;
 	template<typename Type>
 	concept IsSerializeComponentC = IsSerializeComponent<Type>;
-	template<typename Type> struct IsSerializeComponentV<SerializeGlobalComponent<Type>> : TrueType {};
-	template<typename Type> struct IsSerializeComponentV<SerializeOptionalComponent<Type>> : TrueType {};
-	template<typename Type> struct IsSerializeComponentV<SerializeFArrayComponent<Type>> : TrueType {};
-	template<typename Type> struct IsSerializeComponentV<SerializeArrayComponent<Type>> : TrueType {};
-	template<typename Type> struct IsSerializeComponentV<SerializeDicKeyComponent<Type>> : TrueType {};
-	template<typename Type> struct IsSerializeComponentV<SerializeDicValueComponent<Type>> : TrueType {};
+	template<typename Type>
+	struct IsSerializeComponentV<SerializeGlobalComponent<Type>> : TrueType {};
+	template<typename Type>
+	struct IsSerializeComponentV<SerializeOptionalComponent<Type>> : TrueType {};
+	template<typename Type>
+	struct IsSerializeComponentV<SerializeFArrayComponent<Type>> : TrueType {};
+	template<typename Type>
+	struct IsSerializeComponentV<SerializeArrayComponent<Type>> : TrueType {};
+	template<typename Type>
+	struct IsSerializeComponentV<SerializeDicKeyComponent<Type>> : TrueType {};
+	template<typename Type>
+	struct IsSerializeComponentV<SerializeDicValueComponent<Type>> : TrueType {};
 	template<typename StructType, typename MemberType, Size Index>
 	struct IsSerializeComponentV<SerializeStructComponent<StructType, MemberType, Index>> : TrueType {};
 	template<typename VariantType, typename ElementType, Size Index>
@@ -459,36 +526,64 @@ namespace natl {
 		using id_number_type = IdNumberType;
 	};
 	//type traits
-	template<> struct IsEnumBaseSerializeTypeV<SerializeI8> : TrueType {};
-	template<> struct IsEnumBaseSerializeTypeV<SerializeI16> : TrueType {};
-	template<> struct IsEnumBaseSerializeTypeV<SerializeI32> : TrueType {};
-	template<> struct IsEnumBaseSerializeTypeV<SerializeI64> : TrueType {};
-	template<> struct IsEnumBaseSerializeTypeV<SerializeUI8> : TrueType {};
-	template<> struct IsEnumBaseSerializeTypeV<SerializeUI16> : TrueType {};
-	template<> struct IsEnumBaseSerializeTypeV<SerializeUI32> : TrueType {};
-	template<> struct IsEnumBaseSerializeTypeV<SerializeUI64> : TrueType {};
-	template<> struct IsVariantIndexSerializeTypeV<SerializeI8> : TrueType {};
-	template<> struct IsVariantIndexSerializeTypeV<SerializeI16> : TrueType {};
-	template<> struct IsVariantIndexSerializeTypeV<SerializeI32> : TrueType {};
-	template<> struct IsVariantIndexSerializeTypeV<SerializeI64> : TrueType {};
-	template<> struct IsVariantIndexSerializeTypeV<SerializeUI8> : TrueType {};
-	template<> struct IsVariantIndexSerializeTypeV<SerializeUI16> : TrueType {};
-	template<> struct IsVariantIndexSerializeTypeV<SerializeUI32> : TrueType {};
-	template<> struct IsVariantIndexSerializeTypeV<SerializeUI64> : TrueType {};
-	template<typename SerializeType> struct IsBasicSerializeTypeV : FalseType {};
-	template<typename SerializeType> constexpr inline Bool IsBasicSerializeType = IsBasicSerializeTypeV<SerializeType>::value;
+	template<>
+	struct IsEnumBaseSerializeTypeV<SerializeI8> : TrueType {};
+	template<>
+	struct IsEnumBaseSerializeTypeV<SerializeI16> : TrueType {};
+	template<>
+	struct IsEnumBaseSerializeTypeV<SerializeI32> : TrueType {};
+	template<>
+	struct IsEnumBaseSerializeTypeV<SerializeI64> : TrueType {};
+	template<>
+	struct IsEnumBaseSerializeTypeV<SerializeUI8> : TrueType {};
+	template<>
+	struct IsEnumBaseSerializeTypeV<SerializeUI16> : TrueType {};
+	template<>
+	struct IsEnumBaseSerializeTypeV<SerializeUI32> : TrueType {};
+	template<>
+	struct IsEnumBaseSerializeTypeV<SerializeUI64> : TrueType {};
+	template<>
+	struct IsVariantIndexSerializeTypeV<SerializeI8> : TrueType {};
+	template<>
+	struct IsVariantIndexSerializeTypeV<SerializeI16> : TrueType {};
+	template<>
+	struct IsVariantIndexSerializeTypeV<SerializeI32> : TrueType {};
+	template<>
+	struct IsVariantIndexSerializeTypeV<SerializeI64> : TrueType {};
+	template<>
+	struct IsVariantIndexSerializeTypeV<SerializeUI8> : TrueType {};
+	template<>
+	struct IsVariantIndexSerializeTypeV<SerializeUI16> : TrueType {};
+	template<>
+	struct IsVariantIndexSerializeTypeV<SerializeUI32> : TrueType {};
+	template<>
+	struct IsVariantIndexSerializeTypeV<SerializeUI64> : TrueType {};
+	template<typename SerializeType>
+	struct IsBasicSerializeTypeV : FalseType {};
+	template<typename SerializeType>
+	constexpr inline Bool IsBasicSerializeType = IsBasicSerializeTypeV<SerializeType>::value;
 	template<typename SerializeType>
 	concept IsBasicSerializeTypeC = IsBasicSerializeType<SerializeType>;
-	template<> struct IsBasicSerializeTypeV<SerializeI8> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeI16> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeI32> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeI64> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeUI8> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeUI16> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeUI32> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeUI64> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeF32> : TrueType {};
-	template<> struct IsBasicSerializeTypeV<SerializeF64> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeI8> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeI16> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeI32> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeI64> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeUI8> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeUI16> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeUI32> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeUI64> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeF32> : TrueType {};
+	template<>
+	struct IsBasicSerializeTypeV<SerializeF64> : TrueType {};
 
 	template<typename SerializeType>
 		requires(IsBasicSerializeTypeC<SerializeType>)
@@ -497,178 +592,282 @@ namespace natl {
 	template<typename SerializeType>
 		requires(IsBasicSerializeTypeC<SerializeType>)
 	using BasicSerializeTypeToType = BasicSerializeTypeToTypeT<SerializeType>::type;
-	template<> struct BasicSerializeTypeToTypeT<SerializeI8> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeI8> {
 		using type = i8;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeI16> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeI16> {
 		using type = i16;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeI32> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeI32> {
 		using type = i32;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeI64> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeI64> {
 		using type = i64;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeUI8> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeUI8> {
 		using type = ui8;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeUI16> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeUI16> {
 		using type = ui16;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeUI32> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeUI32> {
 		using type = ui32;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeUI64> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeUI64> {
 		using type = ui64;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeF32> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeF32> {
 		using type = f32;
 	};
-	template<> struct BasicSerializeTypeToTypeT<SerializeF64> {
+	template<>
+	struct BasicSerializeTypeToTypeT<SerializeF64> {
 		using type = f64;
 	};
-	template<> struct IsSerializeTypeV<SerializeI8> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeI16> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeI32> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeI64> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeUI8> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeUI16> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeUI32> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeUI64> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeF32> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeF64> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeBool> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeChar> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeStr> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeFile> : TrueType {};
-	template<> struct IsSerializeTypeV<SerializeBlob> : TrueType {};
-	template<typename Type> struct IsSerializeTypeV<SerializeOptional<Type>> : TrueType {};
-	template<typename BaseType> struct IsSerializeTypeV<SerializeEnum<BaseType>> : TrueType {};
-	template<typename ElementType, Size Number> struct IsSerializeTypeV<SerializeFixedArray<ElementType, Number>> : TrueType {};
-	template<typename ElementType> struct IsSerializeTypeV<SerializeArray<ElementType>> : TrueType {};
-	template<typename KeyType, typename ValueType> struct IsSerializeTypeV<SerializeDic<KeyType, ValueType>> : TrueType {};
-	template<typename... MemberTypes> struct IsSerializeTypeV<SerializeStruct<MemberTypes...>> : TrueType {};
-	template<typename IndexType, typename... Types> struct IsSerializeTypeV<SerializeVariant<IndexType, Types...>> : TrueType {};
-	template<typename IdNumberType> struct IsSerializeTypeV<SerializeJumpTable<IdNumberType>> : TrueType {};
-	template<typename Type> struct IsSerializeI8V : FalseType {};
-	template<> struct IsSerializeI8V<SerializeI8> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeI8 = IsSerializeI8V<Type>::value;
+	template<>
+	struct IsSerializeTypeV<SerializeI8> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeI16> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeI32> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeI64> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeUI8> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeUI16> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeUI32> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeUI64> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeF32> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeF64> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeBool> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeChar> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeStr> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeFile> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<SerializeBlob> : TrueType {};
+	template<typename Type>
+	struct IsSerializeTypeV<SerializeOptional<Type>> : TrueType {};
+	template<typename BaseType>
+	struct IsSerializeTypeV<SerializeEnum<BaseType>> : TrueType {};
+	template<typename ElementType, Size Number>
+	struct IsSerializeTypeV<SerializeFixedArray<ElementType, Number>> : TrueType {};
+	template<typename ElementType>
+	struct IsSerializeTypeV<SerializeArray<ElementType>> : TrueType {};
+	template<typename KeyType, typename ValueType>
+	struct IsSerializeTypeV<SerializeDic<KeyType, ValueType>> : TrueType {};
+	template<typename... MemberTypes>
+	struct IsSerializeTypeV<SerializeStruct<MemberTypes...>> : TrueType {};
+	template<typename IndexType, typename... Types>
+	struct IsSerializeTypeV<SerializeVariant<IndexType, Types...>> : TrueType {};
+	template<typename IdNumberType>
+	struct IsSerializeTypeV<SerializeJumpTable<IdNumberType>> : TrueType {};
+	template<typename Type>
+	struct IsSerializeI8V : FalseType {};
+	template<>
+	struct IsSerializeI8V<SerializeI8> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeI8 = IsSerializeI8V<Type>::value;
 	template<typename Type>
 	concept IsSerializeI8C = IsSerializeI8<Type>;
-	template<typename Type> struct IsSerializeI16V : FalseType {};
-	template<> struct IsSerializeI16V<SerializeI16> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeI16 = IsSerializeI16V<Type>::value;
+	template<typename Type>
+	struct IsSerializeI16V : FalseType {};
+	template<>
+	struct IsSerializeI16V<SerializeI16> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeI16 = IsSerializeI16V<Type>::value;
 	template<typename Type>
 	concept IsSerializeI16C = IsSerializeI16<Type>;
-	template<typename Type> struct IsSerializeI32V : FalseType {};
-	template<> struct IsSerializeI32V<SerializeI32> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeI32 = IsSerializeI32V<Type>::value;
+	template<typename Type>
+	struct IsSerializeI32V : FalseType {};
+	template<>
+	struct IsSerializeI32V<SerializeI32> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeI32 = IsSerializeI32V<Type>::value;
 	template<typename Type>
 	concept IsSerializeI32C = IsSerializeI32<Type>;
-	template<typename Type> struct IsSerializeI64V : FalseType {};
-	template<> struct IsSerializeI64V<SerializeI64> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeI64 = IsSerializeI64V<Type>::value;
+	template<typename Type>
+	struct IsSerializeI64V : FalseType {};
+	template<>
+	struct IsSerializeI64V<SerializeI64> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeI64 = IsSerializeI64V<Type>::value;
 	template<typename Type>
 	concept IsSerializeI64C = IsSerializeI64<Type>;
-	template<typename Type> struct IsSerializeUI8V : FalseType {};
-	template<> struct IsSerializeUI8V<SerializeUI8> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeUI8 = IsSerializeUI8V<Type>::value;
+	template<typename Type>
+	struct IsSerializeUI8V : FalseType {};
+	template<>
+	struct IsSerializeUI8V<SerializeUI8> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeUI8 = IsSerializeUI8V<Type>::value;
 	template<typename Type>
 	concept IsSerializeUI8C = IsSerializeUI8<Type>;
-	template<typename Type> struct IsSerializeUI16V : FalseType {};
-	template<> struct IsSerializeUI16V<SerializeUI16> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeUI16 = IsSerializeUI16V<Type>::value;
+	template<typename Type>
+	struct IsSerializeUI16V : FalseType {};
+	template<>
+	struct IsSerializeUI16V<SerializeUI16> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeUI16 = IsSerializeUI16V<Type>::value;
 	template<typename Type>
 	concept IsSerializeUI16C = IsSerializeUI16<Type>;
-	template<typename Type> struct IsSerializeUI32V : FalseType {};
-	template<> struct IsSerializeUI32V<SerializeUI32> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeUI32 = IsSerializeUI32V<Type>::value;
+	template<typename Type>
+	struct IsSerializeUI32V : FalseType {};
+	template<>
+	struct IsSerializeUI32V<SerializeUI32> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeUI32 = IsSerializeUI32V<Type>::value;
 	template<typename Type>
 	concept IsSerializeUI32C = IsSerializeUI32<Type>;
-	template<typename Type> struct IsSerializeUI64V : FalseType {};
-	template<> struct IsSerializeUI64V<SerializeUI64> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeUI64 = IsSerializeUI64V<Type>::value;
+	template<typename Type>
+	struct IsSerializeUI64V : FalseType {};
+	template<>
+	struct IsSerializeUI64V<SerializeUI64> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeUI64 = IsSerializeUI64V<Type>::value;
 	template<typename Type>
 	concept IsSerializeUI64C = IsSerializeUI64<Type>;
-	template<typename Type> struct IsSerializeF32V : FalseType {};
-	template<> struct IsSerializeF32V<SerializeF32> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeF32 = IsSerializeF32V<Type>::value;
+	template<typename Type>
+	struct IsSerializeF32V : FalseType {};
+	template<>
+	struct IsSerializeF32V<SerializeF32> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeF32 = IsSerializeF32V<Type>::value;
 	template<typename Type>
 	concept IsSerializeF32C = IsSerializeF32<Type>;
-	template<typename Type> struct IsSerializeF64V : FalseType {};
-	template<> struct IsSerializeF64V<SerializeF64> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeF64 = IsSerializeF64V<Type>::value;
+	template<typename Type>
+	struct IsSerializeF64V : FalseType {};
+	template<>
+	struct IsSerializeF64V<SerializeF64> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeF64 = IsSerializeF64V<Type>::value;
 	template<typename Type>
 	concept IsSerializeF64C = IsSerializeF64<Type>;
-	template<typename Type> struct IsSerializeBoolV : FalseType {};
-	template<> struct IsSerializeBoolV<SerializeBool> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeBool = IsSerializeBoolV<Type>::value;
+	template<typename Type>
+	struct IsSerializeBoolV : FalseType {};
+	template<>
+	struct IsSerializeBoolV<SerializeBool> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeBool = IsSerializeBoolV<Type>::value;
 	template<typename Type>
 	concept IsSerializeBoolC = IsSerializeBool<Type>;
-	template<typename Type> struct IsSerializeCharV : FalseType {};
-	template<> struct IsSerializeCharV<SerializeChar> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeChar = IsSerializeCharV<Type>::value;
+	template<typename Type>
+	struct IsSerializeCharV : FalseType {};
+	template<>
+	struct IsSerializeCharV<SerializeChar> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeChar = IsSerializeCharV<Type>::value;
 	template<typename Type>
 	concept IsSerializeCharC = IsSerializeChar<Type>;
-	template<typename Type> struct IsSerializeStrV : FalseType {};
-	template<> struct IsSerializeStrV<SerializeStr> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeStr = IsSerializeStrV<Type>::value;
+	template<typename Type>
+	struct IsSerializeStrV : FalseType {};
+	template<>
+	struct IsSerializeStrV<SerializeStr> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeStr = IsSerializeStrV<Type>::value;
 	template<typename Type>
 	concept IsSerializeStrC = IsSerializeStr<Type>;
-	template<typename Type> struct IsSerializeFileV : FalseType {};
-	template<> struct IsSerializeFileV<SerializeFile> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeFile = IsSerializeFileV<Type>::value;
+	template<typename Type>
+	struct IsSerializeFileV : FalseType {};
+	template<>
+	struct IsSerializeFileV<SerializeFile> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeFile = IsSerializeFileV<Type>::value;
 	template<typename Type>
 	concept IsSerializeFileC = IsSerializeFile<Type>;
-	template<typename Type> struct IsSerializeBlobV : FalseType {};
-	template<> struct IsSerializeBlobV<SerializeBlob> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeBlob = IsSerializeBlobV<Type>::value;
+	template<typename Type>
+	struct IsSerializeBlobV : FalseType {};
+	template<>
+	struct IsSerializeBlobV<SerializeBlob> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeBlob = IsSerializeBlobV<Type>::value;
 	template<typename Type>
 	concept IsSerializeBlobC = IsSerializeBlob<Type>;
-	template<typename Type> struct IsSerializeOptionalV : FalseType {};
-	template<typename SerializeType> struct IsSerializeOptionalV<SerializeOptional<SerializeType>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeOptional = IsSerializeOptionalV<Type>::value;
+	template<typename Type>
+	struct IsSerializeOptionalV : FalseType {};
+	template<typename SerializeType>
+	struct IsSerializeOptionalV<SerializeOptional<SerializeType>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeOptional = IsSerializeOptionalV<Type>::value;
 	template<typename Type>
 	concept IsSerializeOptionalC = IsSerializeOptional<Type>;
-	template<typename Type> struct IsSerializeEnumV : FalseType {};
-	template<typename BaseSerializeType> struct IsSerializeEnumV<SerializeEnum<BaseSerializeType>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeEnum = IsSerializeEnumV<Type>::value;
+	template<typename Type>
+	struct IsSerializeEnumV : FalseType {};
+	template<typename BaseSerializeType>
+	struct IsSerializeEnumV<SerializeEnum<BaseSerializeType>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeEnum = IsSerializeEnumV<Type>::value;
 	template<typename Type>
 	concept IsSerializeEnumC = IsSerializeEnum<Type>;
-	template<typename Type> struct IsSerializeArrayV : FalseType {};
-	template<typename ElementType> struct IsSerializeArrayV<SerializeArray<ElementType>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeArray = IsSerializeArrayV<Type>::value;
+	template<typename Type>
+	struct IsSerializeArrayV : FalseType {};
+	template<typename ElementType>
+	struct IsSerializeArrayV<SerializeArray<ElementType>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeArray = IsSerializeArrayV<Type>::value;
 	template<typename Type>
 	concept IsSerializeArrayC = IsSerializeArray<Type>;
-	template<typename Type> struct IsSerializeFixedArrayV : FalseType {};
-	template<typename ElementType, Size Number> struct IsSerializeFixedArrayV<SerializeFixedArray<ElementType, Number>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeFixedArray = IsSerializeFixedArrayV<Type>::value;
+	template<typename Type>
+	struct IsSerializeFixedArrayV : FalseType {};
+	template<typename ElementType, Size Number>
+	struct IsSerializeFixedArrayV<SerializeFixedArray<ElementType, Number>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeFixedArray = IsSerializeFixedArrayV<Type>::value;
 	template<typename Type>
 	concept IsSerializeFixedArrayC = IsSerializeFixedArray<Type>;
-	template<typename Type> struct IsSerializeDicV : FalseType {};
-	template<typename KeyType, typename ValueType> struct IsSerializeDicV<SerializeDic<KeyType, ValueType>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeDic = IsSerializeDicV<Type>::value;
+	template<typename Type>
+	struct IsSerializeDicV : FalseType {};
+	template<typename KeyType, typename ValueType>
+	struct IsSerializeDicV<SerializeDic<KeyType, ValueType>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeDic = IsSerializeDicV<Type>::value;
 	template<typename Type>
 	concept IsSerializeDicC = IsSerializeDic<Type>;
-	template<typename Type> struct IsSerializeStructV : FalseType {};
-	template<typename... MemberTypes> struct IsSerializeStructV<SerializeStruct<MemberTypes...>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeStruct = IsSerializeStructV<Type>::value;
+	template<typename Type>
+	struct IsSerializeStructV : FalseType {};
+	template<typename... MemberTypes>
+	struct IsSerializeStructV<SerializeStruct<MemberTypes...>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeStruct = IsSerializeStructV<Type>::value;
 	template<typename Type>
 	concept IsSerializeStructC = IsSerializeStruct<Type>;
-	template<typename Type> struct IsSerializeVariantV : FalseType {};
-	template<typename IndexType, typename... Types> struct IsSerializeVariantV<SerializeVariant<IndexType, Types...>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeVariant = IsSerializeVariantV<Type>::value;
+	template<typename Type>
+	struct IsSerializeVariantV : FalseType {};
+	template<typename IndexType, typename... Types>
+	struct IsSerializeVariantV<SerializeVariant<IndexType, Types...>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeVariant = IsSerializeVariantV<Type>::value;
 	template<typename Type>
 	concept IsSerializeVariantC = IsSerializeVariant<Type>;
-	template<typename Type> struct IsSerializeJumpTableV : FalseType {};
-	template<typename IdNumberType> struct IsSerializeJumpTableV<SerializeJumpTable<IdNumberType>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsSerializeJumpTable = IsSerializeJumpTableV<Type>::value;
+	template<typename Type>
+	struct IsSerializeJumpTableV : FalseType {};
+	template<typename IdNumberType>
+	struct IsSerializeJumpTableV<SerializeJumpTable<IdNumberType>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsSerializeJumpTable = IsSerializeJumpTableV<Type>::value;
 	template<typename Type>
 	concept IsSerializeJumpTableC = IsSerializeJumpTable<Type>;
 
-	template<typename Serializer> using CustomSerializeWriteFlag = Serializer::custom_write_flag_type;
+	template<typename Serializer>
+	using CustomSerializeWriteFlag = Serializer::custom_write_flag_type;
 
-	template<typename Serializer> constexpr CustomSerializeWriteFlag<Serializer> DefaultCustomSerializeWriteFlag = Serializer::defaultCustomWriteFlag;
+	template<typename Serializer>
+	constexpr CustomSerializeWriteFlag<Serializer> DefaultCustomSerializeWriteFlag = Serializer::defaultCustomWriteFlag;
 
 	enum class SerializeWriteFlag {
 		none = 0,
@@ -691,8 +890,10 @@ namespace natl {
 		{ serializer.begin() } -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 		{ serializer.end() } -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 	};
-	template<typename Type> constexpr inline Bool IsSerializer = IsSerializerC<Type>;
-	template<typename Type> struct IsSerializerV : BoolConstant<IsSerializer<Type>> {};
+	template<typename Type>
+	constexpr inline Bool IsSerializer = IsSerializerC<Type>;
+	template<typename Type>
+	struct IsSerializerV : BoolConstant<IsSerializer<Type>> {};
 	template<typename Functor, typename EnumIntegerType>
 	concept IsStringToSerializeFlagConvertFunctor = requires(Functor functor, const ConstAsciiStringView& value) {
 		{ functor(value) } -> IsSameC<Option<EnumIntegerType>>;
@@ -713,14 +914,18 @@ namespace natl {
 	template<typename StructType, typename SerializeType>
 	using SerializeStructMemberComponents = decltype(impl::generateStructMemberComponentsType<StructType, SerializeType>());
 	//serialize write
-	template<typename Serializer, typename SerializeType> struct CanSerializeV : FalseType {};
-	template<typename Serializer, typename SerializeType> constexpr Bool CanSerialize = CanSerializeV<Serializer, SerializeType>::value;
+	template<typename Serializer, typename SerializeType>
+	struct CanSerializeV : FalseType {};
+	template<typename Serializer, typename SerializeType>
+	constexpr Bool CanSerialize = CanSerializeV<Serializer, SerializeType>::value;
 	template<typename Serializer, typename SerializeType>
 	concept CanSerializeC = CanSerialize<Serializer, SerializeType>;
 
-	template<typename Serializer, typename Type> using SerializeErrorOf = Serialize<Decay<Type>>::template error_type<Serializer>;
+	template<typename Serializer, typename Type>
+	using SerializeErrorOf = Serialize<Decay<Type>>::template error_type<Serializer>;
 
-	template<typename Serializer, typename Type> using SerializeErrorResult = Option<SerializeErrorOf<Serializer, Type>>;
+	template<typename Serializer, typename Type>
+	using SerializeErrorResult = Option<SerializeErrorOf<Serializer, Type>>;
 	template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType,
 		typename Type, typename... SerializeArgs>
 		requires(IsSerializerC<Serializer> &&
@@ -862,7 +1067,8 @@ namespace natl {
 		none = 0
 	};
 
-	template<typename Deserializer> using CustomDeserializeReadFlag = Deserializer::custom_read_flag_type;
+	template<typename Deserializer>
+	using CustomDeserializeReadFlag = Deserializer::custom_read_flag_type;
 
 	template<typename Deserializer>
 	constexpr inline CustomDeserializeReadFlag<Deserializer> DefaultCustomDeserializeReadFlag = Deserializer::defaultCustomReadFlag;
@@ -876,7 +1082,8 @@ namespace natl {
 		shortenError,
 	};
 	struct DeserializeGlobalScope {};
-	template<> struct IsSerializeTypeV<DeserializeGlobalScope> : TrueType {};
+	template<>
+	struct IsSerializeTypeV<DeserializeGlobalScope> : TrueType {};
 
 	enum struct DeserializeErrorFlag {
 		none = 0,
@@ -1004,7 +1211,8 @@ namespace natl {
 			default                                                  : unreachable();
 		}
 	}
-	template<typename SerializeType> struct DummyDeserializeElementInfo {
+	template<typename SerializeType>
+	struct DummyDeserializeElementInfo {
 		using serialize_type = SerializeType;
 	};
 	struct DummyDeserializeErrorHandler {
@@ -1013,13 +1221,22 @@ namespace natl {
 		constexpr Bool hasMessage() const noexcept { return false; }
 		constexpr DummyDeserializeErrorHandler& addSource(const ConstAsciiStringView&) noexcept { return *this; }
 		constexpr DummyDeserializeErrorHandler& addSource(const ConstAsciiStringView&, const ConstAsciiStringView&) noexcept { return *this; }
-		template<typename DynStringType> constexpr void getMessageTo(DynStringType&) const noexcept {}
-		template<typename DynStringType> constexpr DynStringType getMessage() const noexcept { return DynStringType(); }
-		template<typename DynStringType> constexpr void getErrorMessageTo(DynStringType&) const noexcept {}
-		template<typename DynStringType> constexpr DynStringType getErrorMessage() const noexcept { return DynStringType(); }
+		template<typename DynStringType>
+		constexpr void getMessageTo(DynStringType&) const noexcept {}
+		template<typename DynStringType>
+		constexpr DynStringType getMessage() const noexcept {
+			return DynStringType();
+		}
+		template<typename DynStringType>
+		constexpr void getErrorMessageTo(DynStringType&) const noexcept {}
+		template<typename DynStringType>
+		constexpr DynStringType getErrorMessage() const noexcept {
+			return DynStringType();
+		}
 	};
 	struct DummyDeserializer {
-		template<typename SerializeType> using deserialize_info = DummyDeserializeElementInfo<SerializeType>;
+		template<typename SerializeType>
+		using deserialize_info = DummyDeserializeElementInfo<SerializeType>;
 		using deserialize_error_handler = DummyDeserializeErrorHandler;
 		using error_message_string_type = void;
 	};
@@ -1035,10 +1252,13 @@ namespace natl {
 		{ errorHandler.template getMessageTo<DummyString>(declref<DummyString>()) } -> IsSameC<void>;
 		{ errorHandler.template getMessage<DummyString>() } -> IsConvertibleC<DummyString>;
 	};
-	template<typename Type> constexpr inline Bool IsDeserializeErrorHandler = IsDeserializeErrorHandlerC<Type>;
-	template<typename Type> struct IsDeserializeErrorHandlerV : BoolConstant<IsDeserializeErrorHandlerC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool IsDeserializeErrorHandler = IsDeserializeErrorHandlerC<Type>;
+	template<typename Type>
+	struct IsDeserializeErrorHandlerV : BoolConstant<IsDeserializeErrorHandlerC<Type>> {};
 	static_assert(IsDeserializeErrorHandlerC<DummyDeserializeErrorHandler>);
-	template<typename Type> struct Deserialize {};
+	template<typename Type>
+	struct Deserialize {};
 	template<typename Type>
 	concept IsDeserializableC = requires() {
 		typename Deserialize<Decay<Type>>;
@@ -1046,8 +1266,10 @@ namespace natl {
 		typename Deserialize<Decay<Type>>::type;
 		typename Deserialize<Decay<Type>>::template error_type<DummyDeserializer>;
 	};
-	template<typename Type> struct IsDeserializableV : BoolConstant<IsDeserializableC<Type>> {};
-	template<typename Type> constexpr Bool IsDeserializable = IsDeserializableV<Type>::value;
+	template<typename Type>
+	struct IsDeserializableV : BoolConstant<IsDeserializableC<Type>> {};
+	template<typename Type>
+	constexpr Bool IsDeserializable = IsDeserializableV<Type>::value;
 
 	template<typename Type>
 		requires(IsDeserializableC<Type>)
@@ -1058,22 +1280,31 @@ namespace natl {
 	concept HasRegularDeserializeNameC = IsDeserializableC<Type> && requires() {
 		{ Deserialize<Decay<Type>>::name } -> ConvertibleTo<ConstAsciiStringView>;
 	};
-	template<typename Type> constexpr inline Bool HasRegularDeserializeName = HasRegularDeserializeNameC<Type>;
-	template<typename Type> struct HasRegularDeserializeNameV : BoolConstant<HasRegularDeserializeNameC<Type>> {};
-	template<typename Type> constexpr inline ConstAsciiStringView RegularDeserializeName = Deserialize<Type>::name;
-	template<typename Type> struct OverrideDeserializeNameV {
+	template<typename Type>
+	constexpr inline Bool HasRegularDeserializeName = HasRegularDeserializeNameC<Type>;
+	template<typename Type>
+	struct HasRegularDeserializeNameV : BoolConstant<HasRegularDeserializeNameC<Type>> {};
+	template<typename Type>
+	constexpr inline ConstAsciiStringView RegularDeserializeName = Deserialize<Type>::name;
+	template<typename Type>
+	struct OverrideDeserializeNameV {
 		using not_specialized = void;
 	};
 	template<typename Type>
 	concept HasOverrideDeserializeNameC = !requires() { typename OverrideDeserializeNameV<Type>::not_specialized; };
-	template<typename Type> constexpr inline Bool HasOverrideDeserializeName = HasOverrideDeserializeNameC<Type>;
-	template<typename Type> struct HasOverrideDeserializeNameV : BoolConstant<HasOverrideDeserializeNameC<Type>> {};
-	template<typename Type> constexpr inline ConstAsciiStringView OverrideDeserializeName = OverrideDeserializeNameV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool HasOverrideDeserializeName = HasOverrideDeserializeNameC<Type>;
+	template<typename Type>
+	struct HasOverrideDeserializeNameV : BoolConstant<HasOverrideDeserializeNameC<Type>> {};
+	template<typename Type>
+	constexpr inline ConstAsciiStringView OverrideDeserializeName = OverrideDeserializeNameV<Type>::value;
 
 	template<typename Type>
 	concept HasDeserializeNameC = HasRegularDeserializeNameC<Type> || HasOverrideDeserializeNameC<Type>;
-	template<typename Type> constexpr inline Bool HasDeserializeName = HasDeserializeNameC<Type>;
-	template<typename Type> struct HasDeserializeNameV : BoolConstant<HasDeserializeNameC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool HasDeserializeName = HasDeserializeNameC<Type>;
+	template<typename Type>
+	struct HasDeserializeNameV : BoolConstant<HasDeserializeNameC<Type>> {};
 	template<typename Type>
 		requires(HasDeserializeNameC<Type>)
 	struct DeserializeNameV {
@@ -1086,7 +1317,8 @@ namespace natl {
 		}
 		constexpr inline static ConstAsciiStringView value = getName();
 	};
-	template<typename Type> constexpr inline ConstAsciiStringView DeserializeName = DeserializeNameV<Type>::value;
+	template<typename Type>
+	constexpr inline ConstAsciiStringView DeserializeName = DeserializeNameV<Type>::value;
 
 	//deserialize info
 	template<typename Deserializer, typename SerializeType>
@@ -1095,18 +1327,23 @@ namespace natl {
 	constexpr inline Bool HasDeserializeInfo = HasDeserializeInfoC<Deserializer, SerializeType>;
 	template<typename Deserializer, typename SerializeType>
 	struct HasDeserializeInfoV : BoolConstant<HasDeserializeInfoC<Deserializer, SerializeType>> {};
-	template<typename Deserializer, typename SerializeType> using DeserializeInfo = typename Deserializer::template deserialize_info<SerializeType>;
+	template<typename Deserializer, typename SerializeType>
+	using DeserializeInfo = typename Deserializer::template deserialize_info<SerializeType>;
 	template<typename Deserializer, typename Type>
 	using DeserializeInfoOf = typename Deserializer::template deserialize_info<DeserializeTypeOf<Type>>;
 
 	template<typename Deserializer>
 	concept HasDeserializeInfoGlobalC = HasDeserializeInfoC<Deserializer, DeserializeGlobalScope>;
-	template<typename Deserializer> constexpr inline Bool HasDeserializeInfoGlobal = HasDeserializeInfoGlobalC<Deserializer>;
-	template<typename Deserializer> struct HasDeserializeInfoGlobalV : BoolConstant<HasDeserializeInfoGlobalC<Deserializer>> {};
-	template<typename Deserializer> using DeserializeInfoGlobal = DeserializeInfo<Deserializer, DeserializeGlobalScope>;
+	template<typename Deserializer>
+	constexpr inline Bool HasDeserializeInfoGlobal = HasDeserializeInfoGlobalC<Deserializer>;
+	template<typename Deserializer>
+	struct HasDeserializeInfoGlobalV : BoolConstant<HasDeserializeInfoGlobalC<Deserializer>> {};
+	template<typename Deserializer>
+	using DeserializeInfoGlobal = DeserializeInfo<Deserializer, DeserializeGlobalScope>;
 
 	//deserialize error
-	template<typename Deserializer> using StandardDeserializeError = Deserializer::deserialize_error_handler;
+	template<typename Deserializer>
+	using StandardDeserializeError = Deserializer::deserialize_error_handler;
 
 	template<typename Deserializer, typename Type>
 	constexpr inline Bool IsStandardDeserializeError = IsSameC<typename Decay<Deserializer>::deserialize_error_handler, Type>;
@@ -1114,7 +1351,8 @@ namespace natl {
 	struct IsStandardDeserializeErrorV : BoolConstant<IsStandardDeserializeError<Deserializer, Type>> {};
 	template<typename Deserializer, typename Type>
 	concept IsStandardDeserializeErrorC = IsStandardDeserializeError<Deserializer, Type>;
-	template<typename Deserializer, typename ErrorType> struct DeserializeError {
+	template<typename Deserializer, typename ErrorType>
+	struct DeserializeError {
 		using deserializer = Deserializer;
 		using error_type = ErrorType;
 		using deserialize_error_handler = Deserializer::deserialize_error_handler;
@@ -1124,13 +1362,18 @@ namespace natl {
 		constexpr Bool hasMessage() noexcept { return errorHandler.hasMessage(); }
 		constexpr DeserializeError& addSource(const ConstAsciiStringView& name) noexcept { errorHandler.addSource(name); }
 	};
-	template<typename Type> struct IsDeserializeErrorV : FalseType {};
-	template<typename Type> constexpr inline Bool IsDeserializeError = IsDeserializeErrorV<Type>::value;
+	template<typename Type>
+	struct IsDeserializeErrorV : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsDeserializeError = IsDeserializeErrorV<Type>::value;
 	template<typename Type>
 	concept IsDeserializeErrorC = IsDeserializeError<Type>;
-	template<typename Deserializer, typename ErrorType> struct IsDeserializeErrorV<DeserializeError<Deserializer, ErrorType>> : TrueType {};
-	template<typename Deserializer, typename Type> using DeserializeErrorOf = typename Deserialize<Decay<Type>>::template error_type<Deserializer>;
-	template<typename Deserializer, typename Type> using DeserializeExpect = Expect<Type, DeserializeErrorOf<Deserializer, Type>>;
+	template<typename Deserializer, typename ErrorType>
+	struct IsDeserializeErrorV<DeserializeError<Deserializer, ErrorType>> : TrueType {};
+	template<typename Deserializer, typename Type>
+	using DeserializeErrorOf = typename Deserialize<Decay<Type>>::template error_type<Deserializer>;
+	template<typename Deserializer, typename Type>
+	using DeserializeExpect = Expect<Type, DeserializeErrorOf<Deserializer, Type>>;
 
 	template<typename Deserializer>
 	concept IsDeserializerC = HasDeserializeInfoGlobalC<Deserializer> && requires(Deserializer& deserializer,
@@ -1155,10 +1398,14 @@ namespace natl {
 				declref<DeserializeInfoGlobal<Deserializer>>())
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Type> constexpr inline Bool IsDeserializer = IsDeserializerC<Type>;
-	template<typename Type> struct IsDeserializerV : BoolConstant<IsDeserializerC<Type>> {};
-	template<typename Deserializer, typename Type> struct CanDeserializeV : FalseType {};
-	template<typename Deserializer, typename Type> constexpr inline Bool CanDeserialize = CanDeserializeV<Deserialize, Type>::value;
+	template<typename Type>
+	constexpr inline Bool IsDeserializer = IsDeserializerC<Type>;
+	template<typename Type>
+	struct IsDeserializerV : BoolConstant<IsDeserializerC<Type>> {};
+	template<typename Deserializer, typename Type>
+	struct CanDeserializeV : FalseType {};
+	template<typename Deserializer, typename Type>
+	constexpr inline Bool CanDeserialize = CanDeserializeV<Deserialize, Type>::value;
 	template<typename Serializer, typename SerializeType>
 
 	//TODO
@@ -1461,7 +1708,8 @@ namespace natl {
 			chainDeserializeReadHelper<ErrorType, Deserializer, Flags, CustomFlags, SerializeComponentType, DerializeInfoType, OtherReadFunctors...>(
 				error, source, deserializer, info, forward<OtherReadFunctors>(otherReadFunctors)...);
 		}
-		template<typename ErrorType> constexpr void chainDeserializeReadNoArgsHelper(Option<ErrorType>&, const ConstAsciiStringView&) {
+		template<typename ErrorType>
+		constexpr void chainDeserializeReadNoArgsHelper(Option<ErrorType>&, const ConstAsciiStringView&) {
 		}
 		template<typename ErrorType, typename ReadFunctor, typename... OtherReadFunctors>
 		constexpr void chainDeserializeReadNoArgsHelper(Option<ErrorType>& error, const ConstAsciiStringView& source, ReadFunctor&& readFunctor,

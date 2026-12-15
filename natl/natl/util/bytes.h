@@ -387,29 +387,38 @@ namespace natl {
 		return bytesToUi64(fixedBytes);
 	}
 	namespace impl {
-		template<typename IntType> struct BytesToIntFuncArgT;
-		template<> struct BytesToIntFuncArgT<i8> {
+		template<typename IntType>
+		struct BytesToIntFuncArgT;
+		template<>
+		struct BytesToIntFuncArgT<i8> {
 			using type = Array<ui8, 1>;
 		};
-		template<> struct BytesToIntFuncArgT<i16> {
+		template<>
+		struct BytesToIntFuncArgT<i16> {
 			using type = Array<ui8, 2>;
 		};
-		template<> struct BytesToIntFuncArgT<i32> {
+		template<>
+		struct BytesToIntFuncArgT<i32> {
 			using type = Array<ui8, 4>;
 		};
-		template<> struct BytesToIntFuncArgT<i64> {
+		template<>
+		struct BytesToIntFuncArgT<i64> {
 			using type = Array<ui8, 8>;
 		};
-		template<> struct BytesToIntFuncArgT<ui8> {
+		template<>
+		struct BytesToIntFuncArgT<ui8> {
 			using type = Array<ui8, 1>;
 		};
-		template<> struct BytesToIntFuncArgT<ui16> {
+		template<>
+		struct BytesToIntFuncArgT<ui16> {
 			using type = Array<ui8, 2>;
 		};
-		template<> struct BytesToIntFuncArgT<ui32> {
+		template<>
+		struct BytesToIntFuncArgT<ui32> {
 			using type = Array<ui8, 4>;
 		};
-		template<> struct BytesToIntFuncArgT<ui64> {
+		template<>
+		struct BytesToIntFuncArgT<ui64> {
 			using type = Array<ui8, 8>;
 		};
 	} //namespace impl

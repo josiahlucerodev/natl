@@ -19,7 +19,8 @@ namespace natl::simd {
 		using simd_cmask = simd_impl::simd_cmask;
 		using simd_cmask_info = simd_impl::simd_cmask_info;
 
-		template<typename NewDataType> using rebind_simd_mmask = SimdMMaskstruct<NewDataType, Arch>;
+		template<typename NewDataType>
+		using rebind_simd_mmask = SimdMMaskstruct<NewDataType, Arch>;
 
 	private:
 		simd_mmask simdMmask;
@@ -176,7 +177,8 @@ namespace natl::simd {
 
 		using simd_mmask_struct = SimdMMaskstruct<DataType, Arch>;
 
-		template<typename NewDataType> using rebind_simd_register = SimdRegisterstruct<NewDataType, Arch>;
+		template<typename NewDataType>
+		using rebind_simd_register = SimdRegisterstruct<NewDataType, Arch>;
 
 	private:
 		simd_register simdRegister;
@@ -378,10 +380,16 @@ namespace natl::simd {
 	template<typename SimdArchType>
 		requires(IsSimdArch<SimdArchType>)
 	using SimdRegisterstructF64 = SimdRegisterstruct<f64, SimdArchType>;
-	template<typename Type> struct IsSimdMMaskstructV : FalseType {};
-	template<typename DataType, typename Arch> struct IsSimdMMaskstructV<SimdMMaskstruct<DataType, Arch>> : FalseType {};
-	template<typename Type> constexpr inline Bool IsSimdMMaskstruct = IsSimdMMaskstructV<Type>::value;
-	template<typename Type> struct IsSimdRegisterstructV : FalseType {};
-	template<typename DataType, typename Arch> struct IsSimdRegisterstructV<SimdRegisterstruct<DataType, Arch>> : FalseType {};
-	template<typename Type> constexpr inline Bool IsSimdRegisterstruct = IsSimdRegisterstructV<Type>::value;
+	template<typename Type>
+	struct IsSimdMMaskstructV : FalseType {};
+	template<typename DataType, typename Arch>
+	struct IsSimdMMaskstructV<SimdMMaskstruct<DataType, Arch>> : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsSimdMMaskstruct = IsSimdMMaskstructV<Type>::value;
+	template<typename Type>
+	struct IsSimdRegisterstructV : FalseType {};
+	template<typename DataType, typename Arch>
+	struct IsSimdRegisterstructV<SimdRegisterstruct<DataType, Arch>> : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsSimdRegisterstruct = IsSimdRegisterstructV<Type>::value;
 } //namespace natl::simd

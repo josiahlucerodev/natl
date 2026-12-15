@@ -11,7 +11,8 @@
 #include <natl/container/smallDynArray.h>
 #include <natl/util/test.h>
 struct DynArrayTestSuite : public natl::TestSuite<DynArrayTestSuite> {};
-template<typename test_suite_type = DynArrayTestSuite> struct DynArrayTestSuiteTests {
+template<typename test_suite_type = DynArrayTestSuite>
+struct DynArrayTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		const natl::Size count = ts.compileOrRun(10, 1'000);
 

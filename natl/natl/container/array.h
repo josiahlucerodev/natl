@@ -16,7 +16,8 @@
 #include "../util/typeTraits.h"
 //@export
 namespace natl {
-	template<typename DataType, Size Number> struct Array {
+	template<typename DataType, Size Number>
+	struct Array {
 	public:
 		using value_type = DataType;
 		using reference = DataType&;
@@ -102,18 +103,24 @@ namespace natl {
 		constexpr void fill(const DataType& value) noexcept { fillCount<pointer, DataType>(data(), value, size()); }
 		constexpr void swap(Array& other) noexcept { natl::swap<Array>(self(), other); }
 	};
-	template<typename DataType, Size Number> struct IsTriviallyCompareableV<Array<DataType, Number>> : IsTriviallyCompareableV<DataType> {};
-	template<typename DataType, Size Number> struct IsTriviallyRelocatableV<Array<DataType, Number>> : IsTriviallyRelocatableV<DataType> {};
-	template<typename DataType, Size Number> struct IsTriviallyConstructibleV<Array<DataType, Number>> : IsTriviallyConstructibleV<DataType> {};
-	template<typename DataType, Size Number> struct IsTriviallyDestructibleV<Array<DataType, Number>> : IsTriviallyDestructibleV<DataType> {};
+	template<typename DataType, Size Number>
+	struct IsTriviallyCompareableV<Array<DataType, Number>> : IsTriviallyCompareableV<DataType> {};
+	template<typename DataType, Size Number>
+	struct IsTriviallyRelocatableV<Array<DataType, Number>> : IsTriviallyRelocatableV<DataType> {};
+	template<typename DataType, Size Number>
+	struct IsTriviallyConstructibleV<Array<DataType, Number>> : IsTriviallyConstructibleV<DataType> {};
+	template<typename DataType, Size Number>
+	struct IsTriviallyDestructibleV<Array<DataType, Number>> : IsTriviallyDestructibleV<DataType> {};
 	template<typename DataType, Size Number>
 	struct IsTriviallyConstRefConstructibleV<Array<DataType, Number>> : IsTriviallyConstRefConstructibleV<DataType> {};
 	template<typename DataType, Size Number>
 	struct IsTriviallyMoveConstructibleV<Array<DataType, Number>> : IsTriviallyMoveConstructibleV<DataType> {};
 	template<typename DataType, Size Number>
 	struct IsTriviallyConstRefAssignableV<Array<DataType, Number>> : IsTriviallyConstRefAssignableV<DataType> {};
-	template<typename DataType, Size Number> struct IsTriviallyMoveAssignableV<Array<DataType, Number>> : IsTriviallyMoveAssignableV<DataType> {};
-	template<typename DataType, Size... Dimensions> struct MDArray {
+	template<typename DataType, Size Number>
+	struct IsTriviallyMoveAssignableV<Array<DataType, Number>> : IsTriviallyMoveAssignableV<DataType> {};
+	template<typename DataType, Size... Dimensions>
+	struct MDArray {
 		using value_type = DataType;
 		using reference = DataType&;
 		using const_reference = const DataType&;
@@ -190,7 +197,8 @@ namespace natl {
 		constexpr Bool isNotEmpty() const noexcept { return !isEmpty(); }
 		constexpr operator Bool() const noexcept { return isNotEmpty(); }
 		consteval static Size numberOfDimension() noexcept { return sizeof...(Dimensions); }
-		template<Size dimensionIndex> consteval static Size dimensionSize() noexcept {
+		template<Size dimensionIndex>
+		consteval static Size dimensionSize() noexcept {
 			static_assert(dimensionIndex < numberOfDimension(), "natl: MDArray dimensionSize() call | error: dimensionIndex >= numberOfDimension");
 			constexpr Size dimensions[] = {Dimensions...};
 			return dimensions[dimensionIndex];

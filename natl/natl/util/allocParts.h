@@ -25,7 +25,8 @@ namespace natl {
 	constexpr inline Size allocRootTag = defaultRandomSeed;
 	constexpr inline Size allocRegionTag = ~defaultRandomSeed;
 	using AllocThreadId = Size;
-	template<typename Alloc> struct CanMeshResult {
+	template<typename Alloc>
+	struct CanMeshResult {
 		Bool mCanMesh;
 		Size mMeshMoveCount;
 		Alloc* mTargetAlloc;
@@ -83,9 +84,12 @@ namespace natl {
 		{ AllocRegionManager::addAllocs(declval<Byte*>(), declval<typename AllocRegionManager::allocs_container>()) };
 	};
 	//@export
-	template<Bool vThreadLocal> struct AllocRegionManagerThreadId {};
-	template<> struct AllocRegionManagerThreadId<false> {};
-	template<> struct AllocRegionManagerThreadId<true> {
+	template<Bool vThreadLocal>
+	struct AllocRegionManagerThreadId {};
+	template<>
+	struct AllocRegionManagerThreadId<false> {};
+	template<>
+	struct AllocRegionManagerThreadId<true> {
 	protected:
 		inline static thread_local AllocThreadId mThreadAllocId = 0;
 
@@ -93,11 +97,13 @@ namespace natl {
 		static void setAllocThreadIdOfThread(const AllocThreadId threadId) noexcept { mThreadAllocId = threadId; }
 		static AllocThreadId getAllocThreadIdOfThread() noexcept { return mThreadAllocId; }
 	};
-	template<typename AllocRoot> struct AllocRegionInfo {
+	template<typename AllocRoot>
+	struct AllocRegionInfo {
 		Byte* mRegionVirtualAddress;
 		AllocRoot* mAlloc;
 	};
-	template<Size vRegionSize = natl::pageSize, typename AllocRootType = BaseAllocRoot> struct NullAllocRegionManager {
+	template<Size vRegionSize = natl::pageSize, typename AllocRootType = BaseAllocRoot>
+	struct NullAllocRegionManager {
 	public:
 		using alloc_root = AllocRootType;
 
@@ -839,20 +845,23 @@ namespace natl {
 				donorAlloc->mCachedAllocsIndex = 0;
 			}
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
 	//@export
 	namespace impl {
 		template<typename PowerAllocComposerElement>
 		concept IsPowerAllocComposerElementC = requires() { typename PowerAllocComposerElement::natl_is_power_composer_element; };
 	} //namespace impl
-	template<Size vPower, template<typename> typename Alloc> struct PowerAllocComposerElement {
+	template<Size vPower, template<typename> typename Alloc>
+	struct PowerAllocComposerElement {
 	public:
 		using natl_is_power_composer_element = int;
 		constexpr inline static Size power = vPower;
 		constexpr inline static Size maxSize = pow2<Size>(power);
 
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
 	template<typename... AllocElements>
 		requires(impl::IsPowerAllocComposerElementC<AllocElements> && ...)
@@ -867,7 +876,8 @@ namespace natl {
 			constexpr inline static Bool isOptimizable = (AllocElements::template alloc<AllocRegionManager>::isOptimizable || ...);
 
 		private:
-			template<typename AllocElement> struct AllocTransform {
+			template<typename AllocElement>
+			struct AllocTransform {
 				using type = AllocElement::template alloc<AllocRegionManager>;
 			};
 			using raw_allocs = TypePackTransform<AllocTransform, TypePack<AllocElements...>>;
@@ -1107,7 +1117,8 @@ namespace natl {
 				}(MakeIndexSequence<sizeof...(AllocElements)> {});
 			}
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
 	template<template<typename> typename PrimaryAlloc, template<typename> typename FallBackAlloc>
 		requires(IsAllocComposerC<PrimaryAlloc> && IsAllocComposerC<FallBackAlloc>)
@@ -1213,7 +1224,8 @@ namespace natl {
 				fallback_alloc::merge(targetAlloc->mFallbackAlloc, donorAlloc->mFallbackAlloc);
 			}
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
 	struct OsAllocRoot {
 		template<typename AllocRegionManager>
@@ -1269,9 +1281,11 @@ namespace natl {
 			Size capacity() noexcept { return Limits<Size>::max(); }
 			Size freeCapacity() noexcept { return Limits<Size>::max(); }
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
-	template<Size vSize, Size vAlignment> struct SignalStackAllocRoot {
+	template<Size vSize, Size vAlignment>
+	struct SignalStackAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
@@ -1328,9 +1342,11 @@ namespace natl {
 			Size capacity() noexcept { return region_manager::memorySize; }
 			Size freeCapacity() noexcept { return allocated == true ? 0 : capacity(); }
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
-	template<Size vSize, typename RegionAlloc> struct SignalAllocRoot {
+	template<Size vSize, typename RegionAlloc>
+	struct SignalAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
@@ -1406,9 +1422,11 @@ namespace natl {
 			Size capacity() noexcept { return max<Size>(mSize, vSize); }
 			Size freeCapacity() noexcept { return allocated == true ? 0 : capacity(); }
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
-	template<typename RegionAlloc> struct MonotonicAllocRoot {
+	template<typename RegionAlloc>
+	struct MonotonicAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
@@ -1474,7 +1492,8 @@ namespace natl {
 			Size capacity() noexcept { return region_manager::memorySize; }
 			Size freeCapacity() noexcept { return region_manager::memorySize - mSize; }
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
 	template<Size vBlockSize, typename RegionAlloc>
 		requires(vBlockSize >= 16)
@@ -1722,9 +1741,11 @@ namespace natl {
 				allocPartMesh<Alloc, region_manager, region_alloc>(targetAlloc, donorAlloc, meshMemcpy);
 			}
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
-	template<typename RegionAlloc> struct FreeListAllocRoot {
+	template<typename RegionAlloc>
+	struct FreeListAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
@@ -2158,9 +2179,11 @@ namespace natl {
 				region_alloc::mesh(targetAlloc->mRegion, region_manager::regionSize, donorAlloc->mRegion, region_manager::regionSize);
 			}
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
-	template<Size vBlockSize, typename RegionAlloc> struct SlabBitmapAllocRoot {
+	template<Size vBlockSize, typename RegionAlloc>
+	struct SlabBitmapAllocRoot {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager>)
 		struct Alloc : public BaseAllocRoot {
@@ -2326,9 +2349,11 @@ namespace natl {
 				allocPartMesh<Alloc, region_manager, region_alloc>(targetAlloc, donorAlloc, meshMemcpy);
 			}
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
-	template<template<typename> typename AllocComposer, typename SupportAlloc, Size vSmallThreadCount> struct ThreadLocalAllocComposer {
+	template<template<typename> typename AllocComposer, typename SupportAlloc, Size vSmallThreadCount>
+	struct ThreadLocalAllocComposer {
 		template<typename AllocRegionManager>
 			requires(IsAllocRegionManagerC<AllocRegionManager> && (AllocRegionManager::threadLocal == true))
 		struct Alloc {
@@ -2492,7 +2517,8 @@ namespace natl {
 			}
 			alloc_composer& getThreadLocalAlloc() noexcept { return mThreadAlloc.mAllocInfo->mAlloc; }
 		};
-		template<typename AllocRegionManager> using alloc = Alloc<AllocRegionManager>;
+		template<typename AllocRegionManager>
+		using alloc = Alloc<AllocRegionManager>;
 	};
 	template<template<typename> typename AllocComposer, typename AllocRegionManager>
 		requires(IsAllocComposerC<AllocComposer> && IsAllocRegionManagerC<AllocRegionManager>)
@@ -2585,12 +2611,14 @@ namespace natl {
 		requires(IsAllocatorC<ByteAlloc>)
 	struct MakeAllocator {
 	public:
-		template<typename Type> struct Alloc : public AllocatorTraits<Alloc<Type>, Type> {
+		template<typename Type>
+		struct Alloc : public AllocatorTraits<Alloc<Type>, Type> {
 		public:
 			constexpr inline static Bool isMeshable = ByteAlloc::isMeshable;
 			using alloc_result = AllocResult<Type>;
 			using pointer = Type*;
-			template<typename OtherType> using rebind = Alloc<OtherType>;
+			template<typename OtherType>
+			using rebind = Alloc<OtherType>;
 
 		public:
 			[[nodiscard]] constexpr static alloc_result allocate(const Size size, const AllocateFlags flags = AllocateFlags::none) noexcept {
@@ -2671,7 +2699,8 @@ namespace natl {
 				ByteAlloc::mesh(reinterpret_cast<Byte*>(target), targetSize, reinterpret_cast<Byte*>(donor), donorSize);
 			}
 		};
-		template<typename Type> using alloc = Alloc<Type>;
+		template<typename Type>
+		using alloc = Alloc<Type>;
 
 		using byte_alloc = alloc<Byte>;
 	};
@@ -2793,7 +2822,8 @@ namespace natl {
 		}
 		binded_alloc_composer& getAlloc() noexcept { return alloc; }
 	};
-	template<typename Type> struct PolymorphicAllocAdapater {
+	template<typename Type>
+	struct PolymorphicAllocAdapater {
 	public:
 		using alloc_result = AllocResult<Type>;
 		using pointer = Type*;
@@ -2908,7 +2938,8 @@ namespace natl {
 	[[nodiscard]] constexpr BindedPolymorphicAlloc<BindedAllocComposer> makePolymorphicAlloc() noexcept {
 		return BindedPolymorphicAlloc<BindedAllocComposer>();
 	}
-	template<typename Type> [[nodiscard]] constexpr PolymorphicAllocAdapater<Type> adaptPolymorphicAlloc(PolymorphicAlloc& ployAlloc) noexcept {
+	template<typename Type>
+	[[nodiscard]] constexpr PolymorphicAllocAdapater<Type> adaptPolymorphicAlloc(PolymorphicAlloc& ployAlloc) noexcept {
 		return PolymorphicAllocAdapater<Type>(ployAlloc);
 	}
 } //namespace natl

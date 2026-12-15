@@ -24,7 +24,8 @@ namespace natl {
 		constexpr Bool isEmpty() const noexcept { return empty(); }
 		constexpr Bool isNotEmpty() const noexcept { return !empty(); }
 	};
-	template<typename Type> consteval auto getTypeNameStrOfType() noexcept {
+	template<typename Type>
+	consteval auto getTypeNameStrOfType() noexcept {
 #if defined(NATL_COMPILER_EMSCRIPTEN)
 		//prefix: "auto natl::getTypeNameStrOfType() [Type = "
 		//suffix: "]"
@@ -59,7 +60,8 @@ namespace natl {
 	constexpr natl::Size getHashCodeFromTypeNameStr(const TypeNameStr str) noexcept {
 		return getHashCodeOfTypeName(str.data(), str.size());
 	}
-	template<typename Type> consteval natl::Size getHashCodeOfType() noexcept {
+	template<typename Type>
+	consteval natl::Size getHashCodeOfType() noexcept {
 		return getHashCodeFromTypeNameStr(getTypeNameStrOfType<Type>());
 	}
 } //namespace natl

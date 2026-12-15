@@ -7,7 +7,8 @@
 #include "functional.h"
 //@export
 namespace natl {
-	template<typename FunctionSignature, Size FunctionByteCapacity = 32 - alignof(char*), typename Alloc = DefaultAllocator> struct FunctionCache {};
+	template<typename FunctionSignature, Size FunctionByteCapacity = 32 - alignof(char*), typename Alloc = DefaultAllocator>
+	struct FunctionCache {};
 	template<typename ReturnType, typename... ArgTypes, Size FunctionByteCapacity, typename Alloc>
 	struct FunctionCache<ReturnType(ArgTypes...), FunctionByteCapacity, Alloc> final {
 	public:
@@ -100,7 +101,8 @@ namespace natl {
 		constexpr ReturnType operator()() noexcept { return invoke(); }
 	};
 	namespace impl {
-		template<typename ResultCacheType> inline ResultCacheType& getThreadLocalResultCacheOfCallFunctionCached() noexcept {
+		template<typename ResultCacheType>
+		inline ResultCacheType& getThreadLocalResultCacheOfCallFunctionCached() noexcept {
 			thread_local ResultCacheType resultCache;
 			return resultCache;
 		}

@@ -6,7 +6,8 @@
 #include "mutex.h"
 //@export
 namespace natl {
-	template<typename DataType, typename MutexType> struct SynchronizedValueBase {
+	template<typename DataType, typename MutexType>
+	struct SynchronizedValueBase {
 	public:
 		using value_type = DataType;
 		using mutex_type = MutexType;
@@ -35,9 +36,11 @@ namespace natl {
 			return copyOfdata;
 		}
 
-		template<typename, typename> friend struct UpdateGuardBase;
+		template<typename, typename>
+		friend struct UpdateGuardBase;
 	};
-	template<typename DataType, typename MutexType> struct UpdateGuardBase {
+	template<typename DataType, typename MutexType>
+	struct UpdateGuardBase {
 	public:
 		using value_type = DataType;
 		using mutex_type = MutexType;
@@ -69,11 +72,15 @@ namespace natl {
 		constexpr DataType& operator->() noexcept { return synchronizedValueRef.data; }
 		constexpr DataType& value() noexcept { return synchronizedValueRef.data; }
 	};
-	template<typename DataType> using SynchronizedValue = SynchronizedValueBase<DataType, Mutex>;
-	template<typename DataType> using UpdateGuard = UpdateGuardBase<DataType, Mutex>;
+	template<typename DataType>
+	using SynchronizedValue = SynchronizedValueBase<DataType, Mutex>;
+	template<typename DataType>
+	using UpdateGuard = UpdateGuardBase<DataType, Mutex>;
 
-	template<typename DataType> using RecursiveSynchronizedValue = SynchronizedValueBase<DataType, RecursiveMutex>;
-	template<typename DataType> using RecursiveUpdateGuard = UpdateGuardBase<DataType, RecursiveMutex>;
+	template<typename DataType>
+	using RecursiveSynchronizedValue = SynchronizedValueBase<DataType, RecursiveMutex>;
+	template<typename DataType>
+	using RecursiveUpdateGuard = UpdateGuardBase<DataType, RecursiveMutex>;
 
 	template<typename SynchronizedValueType>
 	using UpdateGuardOf = UpdateGuardBase<typename SynchronizedValueType::value_type, typename SynchronizedValueType::mutex_type>;

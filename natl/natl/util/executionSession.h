@@ -111,7 +111,10 @@ namespace natl {
 		GlobalTracker(const GlobalTracker&) noexcept = default;
 		GlobalTracker& operator=(const GlobalTracker&) noexcept = default;
 		GlobalTracker& operator=(GlobalTracker&&) noexcept = default;
-		template<typename Type> constexpr OptionPtr<Type> getStoredAs() noexcept { return anyCast<Type>(storage); }
+		template<typename Type>
+		constexpr OptionPtr<Type> getStoredAs() noexcept {
+			return anyCast<Type>(storage);
+		}
 	};
 	template<typename Type, typename... ConstructArgs>
 	constexpr GlobalTracker::storage_type makeGlobalTrackerStorage(ConstructArgs&&... constructArgs) noexcept {

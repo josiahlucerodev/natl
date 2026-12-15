@@ -35,15 +35,18 @@ namespace natl {
 	} //namespace impl
 	using SerializeJumpSaveId = StrongType<Size, impl::SerializeJumpSaveIdTag>;
 	using SerializeJumpLocation = StrongType<Size, impl::SerializeJumpLocationTag>;
-	template<typename IdNumberType> struct SerializeJumpInfo {
+	template<typename IdNumberType>
+	struct SerializeJumpInfo {
 		SerializeJumpId<IdNumberType> jumpId;
 		SerializeJumpLocation jumpLocation;
 	};
-	template<typename IdNumberType> struct SerializeJumpTableInfo {
+	template<typename IdNumberType>
+	struct SerializeJumpTableInfo {
 		SerializeJumpLocation tableLocation;
 		natl::Size size;
 	};
-	template<Size SmallBufferSize, typename IdNumberType> struct SerializeJumpTableData {
+	template<Size SmallBufferSize, typename IdNumberType>
+	struct SerializeJumpTableData {
 		SerializeJumpTableInfo<IdNumberType> info;
 		natl::SmallDynArray<SerializeJumpInfo<IdNumberType>, SmallBufferSize> jumps;
 	};

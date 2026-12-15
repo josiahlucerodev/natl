@@ -9,7 +9,8 @@
 #include "simdBase.h"
 //@export
 namespace natl::simd {
-	template<typename DataType, Size registerSize> struct StandardSimdRegisterBase {
+	template<typename DataType, Size registerSize>
+	struct StandardSimdRegisterBase {
 		using value_type = DataType;
 		Array<DataType, registerSize / (sizeof(DataType) * 8)> values;
 		constexpr StandardSimdRegisterBase() noexcept = default;
@@ -24,21 +25,25 @@ namespace natl::simd {
 			}
 		}
 	};
-	template<typename DataType, Size RegisterSize> struct StandardSimdRegisterBaseInfo {
+	template<typename DataType, Size RegisterSize>
+	struct StandardSimdRegisterBaseInfo {
 		using value_type = DataType;
 		constexpr inline static Size count() { return RegisterSize / (sizeof(DataType) * 8); }
 		constexpr inline static Size size() { return count(); }
 		constexpr inline static Size bitSize() { return RegisterSize; }
 	};
-	template<Size RegisterSize> struct StandardArch {
+	template<Size RegisterSize>
+	struct StandardArch {
 	public:
 		constexpr inline static Size registerSize = RegisterSize;
 	};
-	template<Size RegisterSize> struct SimdArchInfo<StandardArch<RegisterSize>> {
+	template<Size RegisterSize>
+	struct SimdArchInfo<StandardArch<RegisterSize>> {
 		constexpr inline static Size registerSize = RegisterSize;
 		constexpr inline static ConstAsciiStringView name = "StandardArch";
 	};
-	template<Size RegisterSize> struct ArchSimdRegisters<StandardArch<RegisterSize>> {
+	template<Size RegisterSize>
+	struct ArchSimdRegisters<StandardArch<RegisterSize>> {
 	public:
 		using simd_arch = StandardArch<RegisterSize>;
 
@@ -72,17 +77,22 @@ namespace natl::simd {
 
 		using SimdRegisterAnyInfo = StandardSimdRegisterBaseInfo<ui8, simd_arch::registerSize>;
 	};
-	template<typename DataType, Size RegisterSize> struct SimdRegisterToInfoT<StandardSimdRegisterBase<DataType, RegisterSize>> {
+	template<typename DataType, Size RegisterSize>
+	struct SimdRegisterToInfoT<StandardSimdRegisterBase<DataType, RegisterSize>> {
 		using type = StandardSimdRegisterBaseInfo<DataType, RegisterSize>;
 	};
 	//mask
-	template<Size RegisterSize> struct ArchSimdMask<StandardArch<RegisterSize>> : public DefaultArchSimdMask<RegisterSize> {};
-	template<Size RegisterSize> struct ArchSimdMaskInfo<StandardArch<RegisterSize>> : public DefaultArchSimdMaskInfo<RegisterSize> {};
+	template<Size RegisterSize>
+	struct ArchSimdMask<StandardArch<RegisterSize>> : public DefaultArchSimdMask<RegisterSize> {};
+	template<Size RegisterSize>
+	struct ArchSimdMaskInfo<StandardArch<RegisterSize>> : public DefaultArchSimdMaskInfo<RegisterSize> {};
 	//simd control mask op
-	template<Size RegisterSize> struct ArchSimdMaskOp<StandardArch<RegisterSize>> : public DefaultArchSimdMaskOp<StandardArch<RegisterSize>> {};
+	template<Size RegisterSize>
+	struct ArchSimdMaskOp<StandardArch<RegisterSize>> : public DefaultArchSimdMaskOp<StandardArch<RegisterSize>> {};
 	//simd op//
 
-	template<Size RegisterSize> struct SimdArchOp<StandardArch<RegisterSize>> {
+	template<Size RegisterSize>
+	struct SimdArchOp<StandardArch<RegisterSize>> {
 	public:
 		using simd_arch = StandardArch<RegisterSize>;
 
@@ -130,7 +140,8 @@ namespace natl::simd {
 		//arithmetic//
 
 		//add
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType add(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType add(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = lhs[i] + rhs[i];
@@ -261,7 +272,8 @@ namespace natl::simd {
 			return mmaskedSrcAdd<simd_register_f64, simd_mmask_f64>(lhs, rhs, src, mmask);
 		}
 		//sub
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType sub(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType sub(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = lhs[i] - rhs[i];
@@ -392,7 +404,8 @@ namespace natl::simd {
 			return mmaskedSrcSub<simd_register_f64, simd_mmask_f64>(lhs, rhs, src, mmask);
 		}
 		//mul
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType mul(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType mul(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = lhs[i] * rhs[i];
@@ -523,7 +536,8 @@ namespace natl::simd {
 			return mmaskedSrcMul<simd_register_f64, simd_mmask_f64>(lhs, rhs, src, mmask);
 		}
 		//div
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType div(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType div(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = lhs[i] / rhs[i];
@@ -654,7 +668,8 @@ namespace natl::simd {
 			return mmaskedSrcDiv<simd_register_f64, simd_mmask_f64>(lhs, rhs, src, mmask);
 		}
 		//add sat
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType addsat(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType addsat(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = natl::math::addsat<typename SimdRegisterToInfo<SimdRegisterType>::value_type>(lhs[i], rhs[i]);
@@ -768,7 +783,8 @@ namespace natl::simd {
 			return mmaskedSrcAddSat<simd_register_ui64, simd_mmask_ui64>(lhs, rhs, src, mmask);
 		}
 		//sub sat
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType subsat(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType subsat(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = natl::math::subsat<typename SimdRegisterToInfo<SimdRegisterType>::value_type>(lhs[i], rhs[i]);
@@ -882,7 +898,8 @@ namespace natl::simd {
 			return mmaskedSrcSubSat<simd_register_ui64, simd_mmask_ui64>(lhs, rhs, src, mmask);
 		}
 		//mul sat
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType mulsat(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType mulsat(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = natl::math::mulsat<typename SimdRegisterToInfo<SimdRegisterType>::value_type>(lhs[i], rhs[i]);
@@ -996,7 +1013,8 @@ namespace natl::simd {
 			return mmaskedSrcMulSat<simd_register_ui64, simd_mmask_ui64>(lhs, rhs, src, mmask);
 		}
 		//div sat
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType divsat(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType divsat(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = natl::math::divsat<typename SimdRegisterToInfo<SimdRegisterType>::value_type>(lhs[i], rhs[i]);
@@ -1110,7 +1128,8 @@ namespace natl::simd {
 			return mmaskedSrcDivSat<simd_register_ui64, simd_mmask_ui64>(lhs, rhs, src, mmask);
 		}
 		//remainder
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType remainder(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType remainder(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = lhs[i] % rhs[i];
@@ -1513,7 +1532,8 @@ namespace natl::simd {
 		//math functions//
 
 		//min
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType min(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType min(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = (lhs[i] < rhs[i]) ? lhs[i] : rhs[i];
@@ -1644,7 +1664,8 @@ namespace natl::simd {
 			return mmaskedSrcMin<simd_register_f64, simd_mmask_f64>(lhs, rhs, src, mmask);
 		}
 		//max
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType max(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType max(SimdRegisterType lhs, SimdRegisterType rhs) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = (lhs[i] < rhs[i]) ? rhs[i] : lhs[i];
@@ -1775,7 +1796,8 @@ namespace natl::simd {
 			return mmaskedSrcMax<simd_register_f64, simd_mmask_f64>(lhs, rhs, src, mmask);
 		}
 		//abs
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType abs(SimdRegisterType value) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType abs(SimdRegisterType value) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = math::abs<typename SimdRegisterToInfo<SimdRegisterType>::value_type>(value[i]);
@@ -1847,7 +1869,8 @@ namespace natl::simd {
 			return mmaskedSrcAbs<simd_register_f64, simd_mmask_f64>(value, src, mmask);
 		}
 		//negate
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType negate(SimdRegisterType value) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType negate(SimdRegisterType value) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = -value[i];
@@ -3526,7 +3549,8 @@ namespace natl::simd {
 			}
 			return output;
 		}
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType bitwiseNot(SimdRegisterType value) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType bitwiseNot(SimdRegisterType value) noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = natl::bitwiseNot(value[i]);
@@ -7239,7 +7263,8 @@ namespace natl::simd {
 			return mmaskedSrcSet<simd_register_f64, simd_mmask_f64>(value, src, mmask);
 		}
 		//set zero
-		template<typename SimdRegisterType> constexpr inline static SimdRegisterType setZero() noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static SimdRegisterType setZero() noexcept {
 			SimdRegisterType output;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
 				output[i] = 0;
@@ -7384,7 +7409,8 @@ namespace natl::simd {
 			return shiftRight<simd_register_f64>(value, count);
 		}
 		//pack//
-		template<typename Src, typename SrcInfo, typename Dst> constexpr inline static void pack(const Src& srcReg, Dst& dstReg, Size& dstIndex) {
+		template<typename Src, typename SrcInfo, typename Dst>
+		constexpr inline static void pack(const Src& srcReg, Dst& dstReg, Size& dstIndex) {
 			for (Size i = 0; i < SrcInfo::count(); i++, dstIndex++) {
 				using dst_type = decltype(dstReg[dstIndex]);
 				dstReg[dstIndex] = static_cast<Decay<dst_type>>(srcReg[i]);
@@ -7625,7 +7651,8 @@ namespace natl::simd {
 		//test//
 
 		//test all zeros
-		template<typename SimdRegisterType> constexpr inline static Bool testAllZero(SimdRegisterType value) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static Bool testAllZero(SimdRegisterType value) noexcept {
 			Bool output = true;
 			using simd_register_value_type = SimdRegisterToInfo<SimdRegisterType>::value_type;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
@@ -7650,7 +7677,8 @@ namespace natl::simd {
 		constexpr inline static Bool test_all_zero_f32(simd_register_f32 value) noexcept { return testAllZero<simd_register_f32>(value); }
 		constexpr inline static Bool test_all_zero_f64(simd_register_f64 value) noexcept { return testAllZero<simd_register_f64>(value); }
 		//test all ones
-		template<typename SimdRegisterType> constexpr inline static Bool testAllOne(SimdRegisterType value) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static Bool testAllOne(SimdRegisterType value) noexcept {
 			Bool output = true;
 			using simd_register_value_type = SimdRegisterToInfo<SimdRegisterType>::value_type;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
@@ -7723,7 +7751,8 @@ namespace natl::simd {
 			return mmaskedTestAllZero<simd_register_f64, simd_mmask_f64>(value, mmask);
 		}
 		//rmasked test all zeros
-		template<typename SimdRegisterType> constexpr inline static Bool rmaskedTestAllZero(SimdRegisterType value, SimdRegisterType mask) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static Bool rmaskedTestAllZero(SimdRegisterType value, SimdRegisterType mask) noexcept {
 			Bool output = true;
 			using simd_register_value_type = SimdRegisterToInfo<SimdRegisterType>::value_type;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
@@ -7822,7 +7851,8 @@ namespace natl::simd {
 			return mmaskedTestAllOne<simd_register_f64, simd_mmask_f64>(value, mmask);
 		}
 		//rmasked test all ones
-		template<typename SimdRegisterType> constexpr inline static Bool rmaskedTestAllOne(SimdRegisterType value, SimdRegisterType mask) noexcept {
+		template<typename SimdRegisterType>
+		constexpr inline static Bool rmaskedTestAllOne(SimdRegisterType value, SimdRegisterType mask) noexcept {
 			Bool output = true;
 			using simd_register_value_type = SimdRegisterToInfo<SimdRegisterType>::value_type;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
@@ -7872,7 +7902,8 @@ namespace natl::simd {
 		constexpr inline static Bool rmasked_test_all_one_f64(simd_register_f64 value, simd_register_f64 mask) noexcept {
 			return rmaskedTestAllOne<simd_register_f64>(value, mask);
 		}
-		template<typename Src, typename SrcInfo> constexpr inline static SimdRegisterAny<simd_arch> convert_to_any(Src value) noexcept {
+		template<typename Src, typename SrcInfo>
+		constexpr inline static SimdRegisterAny<simd_arch> convert_to_any(Src value) noexcept {
 			using SrcDataType = SrcInfo::value_type;
 			using UIntByteType = UIntOfByteSize<sizeof(SrcDataType)>;
 			SimdRegisterAny<simd_arch> output;
@@ -7920,7 +7951,8 @@ namespace natl::simd {
 		constexpr inline static SimdRegisterAny<simd_arch> convert_f64_to_any(simd_register_f64 value) noexcept {
 			return convert_to_any<simd_register_f64, SimdRegisterF64Info<simd_arch>>(value);
 		}
-		template<typename Src, typename SrcInfo> constexpr inline static Src convert_any_to(SimdRegisterAny<simd_arch> src) noexcept {
+		template<typename Src, typename SrcInfo>
+		constexpr inline static Src convert_any_to(SimdRegisterAny<simd_arch> src) noexcept {
 			using DstDataType = SrcInfo::value_type;
 			using UIntByteType = UIntOfByteSize<sizeof(DstDataType)>;
 
@@ -8826,7 +8858,8 @@ namespace natl::simd {
 		//masks
 
 		//rmask to mmask
-		template<typename SimdRegisterType, typename MaskType> constexpr inline static MaskType rmaskToMmask(SimdRegisterType mask) noexcept {
+		template<typename SimdRegisterType, typename MaskType>
+		constexpr inline static MaskType rmaskToMmask(SimdRegisterType mask) noexcept {
 			MaskType output;
 			using simd_register_value_type = SimdRegisterToInfo<SimdRegisterType>::value_type;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
@@ -8873,7 +8906,8 @@ namespace natl::simd {
 			return rmaskToMmask<simd_register_f64, simd_mmask_f64>(mask);
 		}
 		//rmask to mmask
-		template<typename SimdRegisterType, typename MaskType> constexpr inline static SimdRegisterType mmaskToRmask(MaskType mask) noexcept {
+		template<typename SimdRegisterType, typename MaskType>
+		constexpr inline static SimdRegisterType mmaskToRmask(MaskType mask) noexcept {
 			SimdRegisterType output;
 			using simd_register_value_type = SimdRegisterToInfo<SimdRegisterType>::value_type;
 			for (Size i = 0; i < SimdRegisterToInfo<SimdRegisterType>::count(); i++) {
@@ -8918,7 +8952,8 @@ namespace natl::simd {
 			return mmaskToRmask<simd_register_f64, simd_mmask_f64>(mask);
 		}
 		//cmask to mmask
-		template<typename CMaskType, typename MaskType> constexpr inline static MaskType cmaskToMmask(const CMaskType cmask) noexcept {
+		template<typename CMaskType, typename MaskType>
+		constexpr inline static MaskType cmaskToMmask(const CMaskType cmask) noexcept {
 			return MaskType(cmask.value());
 		}
 		constexpr inline static simd_mmask_i8 cmask_to_mmask_i8(simd_cmask_i8 mask) noexcept {

@@ -19,10 +19,12 @@ namespace natl {
 	constexpr inline Size pageSize64k = 65'536;
 	constexpr inline Size pagePrefixSize = 12;
 	//Ptr
-	template<typename DataType> void* castToVoidPtr(DataType* ptr) noexcept {
+	template<typename DataType>
+	void* castToVoidPtr(DataType* ptr) noexcept {
 		return reinterpret_cast<void*>(ptr);
 	}
-	template<typename DataType> const void* castToConstVoidPtr(const DataType* ptr) noexcept {
+	template<typename DataType>
+	const void* castToConstVoidPtr(const DataType* ptr) noexcept {
 		return reinterpret_cast<const void*>(ptr);
 	}
 	constexpr Size ptrDistance(const Byte* first, const Byte* last) noexcept {
@@ -35,16 +37,20 @@ namespace natl {
 		return (1 << virtualAddressBitsCount()) - 1;
 	}
 	//Lifetime
-	template<typename DataType> DataType* startLifetimeAs(void* ptr) noexcept {
+	template<typename DataType>
+	DataType* startLifetimeAs(void* ptr) noexcept {
 		return std::launder(static_cast<DataType*>(std::memmove(ptr, ptr, sizeof(DataType))));
 	}
-	template<typename DataType> const DataType* startLifetimeAs(const void* ptr) noexcept {
+	template<typename DataType>
+	const DataType* startLifetimeAs(const void* ptr) noexcept {
 		return std::launder(static_cast<const DataType*>(std::memmove(const_cast<DataType*>(ptr), ptr, sizeof(DataType))));
 	}
-	template<typename DataType> DataType* startLifetimeAsArray(void* ptr, const natl::Size number) noexcept {
+	template<typename DataType>
+	DataType* startLifetimeAsArray(void* ptr, const natl::Size number) noexcept {
 		return std::launder(static_cast<DataType*>(std::memmove(ptr, ptr, sizeof(DataType) * number)));
 	}
-	template<typename DataType> const DataType* startLifetimeAsArray(const void* ptr, const natl::Size number) noexcept {
+	template<typename DataType>
+	const DataType* startLifetimeAsArray(const void* ptr, const natl::Size number) noexcept {
 		return std::launder(static_cast<const DataType*>(std::memmove(const_cast<DataType*>(ptr), ptr, sizeof(DataType) * number)));
 	}
 	//Buffers
@@ -123,19 +129,23 @@ namespace natl {
 
 		return alignPtrInfo;
 	}
-	template<typename DataType> constexpr AlignPtrExpect alignPtrWithArray(const natl::Size number, Byte* ptr, const natl::Size space) noexcept {
+	template<typename DataType>
+	constexpr AlignPtrExpect alignPtrWithArray(const natl::Size number, Byte* ptr, const natl::Size space) noexcept {
 		return alignPtr(alignof(DataType), sizeof(DataType) * number, ptr, space);
 	}
-	template<typename DataType> constexpr AlignPtrExpect alignPtrWithType(Byte* ptr, const natl::Size space) noexcept {
+	template<typename DataType>
+	constexpr AlignPtrExpect alignPtrWithType(Byte* ptr, const natl::Size space) noexcept {
 		return alignPtr(alignof(DataType), sizeof(DataType), ptr, space);
 	}
 	constexpr AlignPtrExpect alignPtr(const natl::Size alignment, const natl::Size size, const AlignPtrInfo& alignPtrInfo) noexcept {
 		return alignPtr(alignment, size, alignPtrInfo.nextPtr, alignPtrInfo.remainingSpace);
 	}
-	template<typename DataType> constexpr AlignPtrExpect alignPtrWithType(const AlignPtrInfo& alignPtrInfo) noexcept {
+	template<typename DataType>
+	constexpr AlignPtrExpect alignPtrWithType(const AlignPtrInfo& alignPtrInfo) noexcept {
 		return alignPtr(alignof(DataType), sizeof(DataType), alignPtrInfo);
 	}
-	template<typename DataType> constexpr AlignPtrExpect alignPtrWithArray(const natl::Size number, const AlignPtrInfo& alignPtrInfo) noexcept {
+	template<typename DataType>
+	constexpr AlignPtrExpect alignPtrWithArray(const natl::Size number, const AlignPtrInfo& alignPtrInfo) noexcept {
 		return alignPtr(alignof(DataType), sizeof(DataType) * number, alignPtrInfo);
 	}
 	constexpr void handelStandardAlignPtrError(const AlignPtrExpect& alignPtrExpect) noexcept {
@@ -151,20 +161,24 @@ namespace natl {
 	constexpr Size memberOffset(const Size sizeA, const Size alignmentB) noexcept {
 		return (sizeA + (alignmentB - 1)) & ~(alignmentB - 1);
 	}
-	template<typename LhsMemberType, typename RhsMemberType> consteval Size memberOffset() noexcept {
+	template<typename LhsMemberType, typename RhsMemberType>
+	consteval Size memberOffset() noexcept {
 		return memberOffset(sizeof(LhsMemberType), alignof(RhsMemberType));
 	}
 	constexpr Size memberToMemberOffset(const Size sizeA, const Size alignmentB) noexcept {
 		return memberOffset(sizeA, alignmentB) - sizeA;
 	}
-	template<typename LhsMemberType, typename RhsMemberType> consteval Size memberToMemberOffset() noexcept {
+	template<typename LhsMemberType, typename RhsMemberType>
+	consteval Size memberToMemberOffset() noexcept {
 		return memberToMemberOffset(sizeof(LhsMemberType), alignof(RhsMemberType));
 	}
 	//Memory
-	template<typename Type> constexpr Type* constexprAllocate(const Size count) noexcept {
+	template<typename Type>
+	constexpr Type* constexprAllocate(const Size count) noexcept {
 		return std::allocator<Type>().allocate(static_cast<StdSize>(count));
 	}
-	template<typename Type> constexpr void constexprDeallocate(Type* ptr, Size size) noexcept {
+	template<typename Type>
+	constexpr void constexprDeallocate(Type* ptr, Size size) noexcept {
 		std::allocator<Type>().deallocate(ptr, size);
 	}
 	inline Size roundSizeToPage(Size size, Size pSize) noexcept {

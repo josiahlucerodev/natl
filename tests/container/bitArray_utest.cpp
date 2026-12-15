@@ -8,10 +8,12 @@
 //natl
 #include <natl/container/bitArray.h>
 #include <natl/util/test.h>
-template<typename BitArrayType> struct BitArrayTestSuite : public natl::TestSuite<BitArrayTestSuite<BitArrayType>> {
+template<typename BitArrayType>
+struct BitArrayTestSuite : public natl::TestSuite<BitArrayTestSuite<BitArrayType>> {
 	using bit_array_type = BitArrayType;
 };
-template<typename test_suite_type = BitArrayTestSuite<natl::BitArray<64>>> struct BitArrayTestSuiteTests {
+template<typename test_suite_type = BitArrayTestSuite<natl::BitArray<64>>>
+struct BitArrayTestSuiteTests {
 	using bit_array_type = test_suite_type::bit_array_type;
 	constexpr static void constructionTest(test_suite_type& ts) noexcept {
 		bit_array_type bits;

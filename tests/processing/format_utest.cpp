@@ -10,7 +10,8 @@
 #include <natl/processing/format.h>
 #include <natl/util/test.h>
 struct FormatTestSuite : public natl::TestSuite<FormatTestSuite> {};
-template<typename test_suite_type = FormatTestSuite> struct FormatTestSuiteTests {
+template<typename test_suite_type = FormatTestSuite>
+struct FormatTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		//boolean format
 		ts.assertEqual("true", natl::sformat(true));

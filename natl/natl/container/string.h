@@ -1129,7 +1129,8 @@ namespace natl {
 			pushBack(character);
 			return self();
 		}
-		template<typename InputIt> constexpr BaseString& append(InputIt first, InputIt last) noexcept {
+		template<typename InputIt>
+		constexpr BaseString& append(InputIt first, InputIt last) noexcept {
 			const size_type newSize = size() + iterDistance<InputIt>(first, last);
 			factorReserve(newSize);
 
@@ -1373,7 +1374,8 @@ namespace natl {
 			const size_type pos = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*last);
 			return replace<value_type>(pos, count, count2, character);
 		}
-		template<typename InputIt> constexpr BaseString& replace(const_iterator first, const_iterator last, InputIt first2, InputIt last2) noexcept {
+		template<typename InputIt>
+		constexpr BaseString& replace(const_iterator first, const_iterator last, InputIt first2, InputIt last2) noexcept {
 			const size_type count = iterDistance<typename const_iterator::pointer>(&*first, &*last);
 			const size_type pos = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*last);
 			const size_type count2 = iterDistance<typename const_iterator::pointer>(&*first2, &*last2);

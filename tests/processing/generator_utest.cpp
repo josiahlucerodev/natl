@@ -9,7 +9,8 @@
 #include <natl/processing/generator.h>
 #include <natl/util/test.h>
 struct GeneratorTestSuite : public natl::TestSuite<GeneratorTestSuite> {};
-template<typename test_suite_type = GeneratorTestSuite> struct GeneratorTestSuiteTests {
+template<typename test_suite_type = GeneratorTestSuite>
+struct GeneratorTestSuiteTests {
 	static natl::Generator<natl::Ascii> charExplode(const natl::String& string) noexcept {
 		for (const natl::Ascii& character : string) {
 			natl::Ascii characterStorage = character;

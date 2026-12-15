@@ -15,10 +15,12 @@
 //@export
 namespace natl {
 	namespace impl {
-		template<typename DataType> NATL_FORCE_INLINE constexpr DataType unitAbsFn(DataType x) noexcept {
+		template<typename DataType>
+		NATL_FORCE_INLINE constexpr DataType unitAbsFn(DataType x) noexcept {
 			return (x < DataType(0)) ? -x : x;
 		}
-		template<typename DataType> NATL_FORCE_INLINE constexpr DataType unitPowFn(DataType base, SSize exponent) noexcept {
+		template<typename DataType>
+		NATL_FORCE_INLINE constexpr DataType unitPowFn(DataType base, SSize exponent) noexcept {
 			DataType result = DataType(1);
 			for (SSize i = 0; SSize(i) < static_cast<SSize>(unitAbsFn<SSize>(exponent)); ++i) {
 				result *= base;
@@ -41,7 +43,8 @@ namespace natl {
 
 	template<typename LhsUnitTage, typename RhsUnitTag>
 	concept IsNotTheSameUnitTagGroup = !IsTheSameUnitTagGroup<LhsUnitTage, RhsUnitTag>;
-	template<typename FromTag, typename ToTag, typename FromDataType, typename ToDataType> struct StrongUnitConversionFactor {
+	template<typename FromTag, typename ToTag, typename FromDataType, typename ToDataType>
+	struct StrongUnitConversionFactor {
 		static_assert(IsSame<FromTag, ToTag>, "Unsupported conversion");
 		static_assert(IsNotUnitTag<FromTag>, "FromTag is not a UnitTag");
 		static_assert(IsNotUnitTag<ToTag>, "ToTag is not a UnitTag");
@@ -101,7 +104,8 @@ namespace natl {
 		using to_tag_group = typename ToTag::tag_group;
 		constexpr static ToDataType value = UnitCategoryConversionFactor<from_tag_group, to_tag_group, FromTag, ToTag, ToDataType>::value;
 	};
-	template<typename UnitTag, SSize Magnitude> struct Unit {
+	template<typename UnitTag, SSize Magnitude>
+	struct Unit {
 		using unit_tag = UnitTag;
 		constexpr static SSize magnitude = Magnitude;
 
@@ -114,40 +118,58 @@ namespace natl {
 		using negQuaded = Unit<UnitTag, -(Magnitude + Magnitude + Magnitude + Magnitude)>;
 	};
 	namespace impl {
-		template<typename UnitType> struct IsUnitV : FalseType {};
-		template<typename UnitTag, SSize Magnitude> struct IsUnitV<Unit<UnitTag, Magnitude>> : TrueType {};
+		template<typename UnitType>
+		struct IsUnitV : FalseType {};
+		template<typename UnitTag, SSize Magnitude>
+		struct IsUnitV<Unit<UnitTag, Magnitude>> : TrueType {};
 	} //namespace impl
-	template<typename Type> constexpr inline Bool IsUnit = impl::IsUnitV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool IsUnit = impl::IsUnitV<Type>::value;
 	template<typename Type>
 	concept IsUnitC = IsUnit<Type>;
-	template<typename... Units> struct BaseUnitTypePack {
+	template<typename... Units>
+	struct BaseUnitTypePack {
 		using type_pack = TypePack<Units...>;
 	};
 
-	template<typename DataType, typename... Units> struct BaseUnitValue;
+	template<typename DataType, typename... Units>
+	struct BaseUnitValue;
 	namespace impl {
-		template<typename UnitValueType> struct IsUnitValueV : FalseType {};
-		template<typename DataType, typename... UnitTypes> struct IsUnitValueV<BaseUnitValue<DataType, UnitTypes...>> : TrueType {};
+		template<typename UnitValueType>
+		struct IsUnitValueV : FalseType {};
+		template<typename DataType, typename... UnitTypes>
+		struct IsUnitValueV<BaseUnitValue<DataType, UnitTypes...>> : TrueType {};
 	} //namespace impl
-	template<typename Type> constexpr inline Bool IsUnitValue = impl::IsUnitValueV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool IsUnitValue = impl::IsUnitValueV<Type>::value;
 	namespace impl {
-		template<typename UnitOrUnitValueType> struct IsUnitOrUnitValueV : FalseType {};
-		template<typename UnitTag, SSize Magnitude> struct IsUnitOrUnitValueV<Unit<UnitTag, Magnitude>> : TrueType {};
-		template<typename DataType, typename... UnitTypes> struct IsUnitOrUnitValueV<BaseUnitValue<DataType, UnitTypes...>> : TrueType {};
+		template<typename UnitOrUnitValueType>
+		struct IsUnitOrUnitValueV : FalseType {};
+		template<typename UnitTag, SSize Magnitude>
+		struct IsUnitOrUnitValueV<Unit<UnitTag, Magnitude>> : TrueType {};
+		template<typename DataType, typename... UnitTypes>
+		struct IsUnitOrUnitValueV<BaseUnitValue<DataType, UnitTypes...>> : TrueType {};
 	} //namespace impl
-	template<typename UnitOrUnitValueType> constexpr inline Bool IsUnitOrUnitValue = impl::IsUnitOrUnitValueV<UnitOrUnitValueType>::value;
+	template<typename UnitOrUnitValueType>
+	constexpr inline Bool IsUnitOrUnitValue = impl::IsUnitOrUnitValueV<UnitOrUnitValueType>::value;
 	namespace impl {
-		template<typename Unit> struct ReduceToUnitTypePackT {};
-		template<typename UnitTag, SSize Magnitude> struct ReduceToUnitTypePackT<Unit<UnitTag, Magnitude>> {
+		template<typename Unit>
+		struct ReduceToUnitTypePackT {};
+		template<typename UnitTag, SSize Magnitude>
+		struct ReduceToUnitTypePackT<Unit<UnitTag, Magnitude>> {
 			using type = TypePack<Unit<UnitTag, Magnitude>>;
 		};
-		template<typename ReduceDataType, typename... ReduceUnits> struct ReduceToUnitTypePackT<BaseUnitValue<ReduceDataType, ReduceUnits...>> {
+		template<typename ReduceDataType, typename... ReduceUnits>
+		struct ReduceToUnitTypePackT<BaseUnitValue<ReduceDataType, ReduceUnits...>> {
 			using type = TypePack<ReduceUnits...>;
 		};
-		template<typename Type> using ReduceToUnitTypePack = ReduceToUnitTypePackT<Type>::type;
+		template<typename Type>
+		using ReduceToUnitTypePack = ReduceToUnitTypePackT<Type>::type;
 	} //namespace impl
-	template<typename... UnitAndUnitValueBlendTypes> using ReduceToUnits = TypePackMerge<impl::ReduceToUnitTypePack<UnitAndUnitValueBlendTypes>...>;
-	template<typename DataType, typename... Units> struct BaseUnitValue {
+	template<typename... UnitAndUnitValueBlendTypes>
+	using ReduceToUnits = TypePackMerge<impl::ReduceToUnitTypePack<UnitAndUnitValueBlendTypes>...>;
+	template<typename DataType, typename... Units>
+	struct BaseUnitValue {
 		using value_type = DataType;
 		using units_type = TypePack<Units...>;
 		using unit_specific_type_pack = BaseUnitTypePack<Units...>;
@@ -241,71 +263,87 @@ namespace natl {
 		NATL_FORCE_INLINE constexpr auto operator<=>(const BaseUnitValue& other) const noexcept { return internalData <=> other.internalData; }
 
 	private:
-		template<typename... UnitTypes> struct CalculateMagnitudeTypePack {};
-		template<typename TargetUnit, typename... UnitTypes> struct CalculateMagnitudeTypePack<TargetUnit, TypePack<UnitTypes...>> {
+		template<typename... UnitTypes>
+		struct CalculateMagnitudeTypePack {};
+		template<typename TargetUnit, typename... UnitTypes>
+		struct CalculateMagnitudeTypePack<TargetUnit, TypePack<UnitTypes...>> {
 			constexpr static SSize magnitude =
 				TargetUnit::magnitude +
 				((static_cast<SSize>(IsSameC<typename TargetUnit::unit_tag, typename UnitTypes::unit_tag>) * UnitTypes::magnitude) + ...);
 		};
-		template<typename LhsUnit, typename RhsUnit> struct StructSameUnitGroupError {
+		template<typename LhsUnit, typename RhsUnit>
+		struct StructSameUnitGroupError {
 			constexpr static Bool value = !(!IsSameC<typename LhsUnit::unit_tag, typename RhsUnit::unit_tag> &&
 											IsSameC<typename LhsUnit::unit_tag::tag_group, typename RhsUnit::unit_tag::tag_group>);
 		};
-		template<typename... UnitTypes> struct CalculateMagnitudeSubTypePack {};
-		template<typename TargetUnit, typename... UnitTypes> struct CalculateMagnitudeSubTypePack<TargetUnit, TypePack<UnitTypes...>> {
+		template<typename... UnitTypes>
+		struct CalculateMagnitudeSubTypePack {};
+		template<typename TargetUnit, typename... UnitTypes>
+		struct CalculateMagnitudeSubTypePack<TargetUnit, TypePack<UnitTypes...>> {
 			static_assert((StructSameUnitGroupError<TargetUnit, UnitTypes>::value || ...),
 				"natl: Unit div - doing an operation with a unit form the same group but of differnt type. Requires conversion");
 			constexpr static SSize magnitude =
 				TargetUnit::magnitude -
 				((static_cast<SSize>(IsSameC<typename TargetUnit::unit_tag, typename UnitTypes::unit_tag>) * UnitTypes::magnitude) + ...);
 		};
-		template<typename... UnitTypes> struct CalculateConversionFactor {};
-		template<typename TargetUnit, typename... UnitTypes> struct CalculateConversionFactor<TargetUnit, TypePack<UnitTypes...>> {
+		template<typename... UnitTypes>
+		struct CalculateConversionFactor {};
+		template<typename TargetUnit, typename... UnitTypes>
+		struct CalculateConversionFactor<TargetUnit, TypePack<UnitTypes...>> {
 			static_assert((StructSameUnitGroupError<TargetUnit, UnitTypes>::value || ...),
 				"natl: Unit div - doing an operation with a unit form the same group but of differnt type. Requires conversion");
 			constexpr static SSize magnitude =
 				TargetUnit::magnitude -
 				((static_cast<SSize>(IsSameC<typename TargetUnit::unit_tag, typename UnitTypes::unit_tag>) * UnitTypes::magnitude) + ...);
 		};
-		template<typename TransfromUnit, typename UnitTypePack> struct AddTransform {
+		template<typename TransfromUnit, typename UnitTypePack>
+		struct AddTransform {
 			using type = Unit<typename TransfromUnit::unit_tag, CalculateMagnitudeTypePack<TransfromUnit, UnitTypePack>::magnitude>;
 		};
-		template<typename TransfromUnit, typename UnitTypePack> struct SubTransform {
+		template<typename TransfromUnit, typename UnitTypePack>
+		struct SubTransform {
 			using type = Unit<typename TransfromUnit::unit_tag, CalculateMagnitudeSubTypePack<TransfromUnit, UnitTypePack>::magnitude>;
 			//using type = TransfromUnit;
 		};
-		template<typename LhsUnit, typename RhsUnit> struct UnitCompare {
+		template<typename LhsUnit, typename RhsUnit>
+		struct UnitCompare {
 			static_assert(StructSameUnitGroupError<LhsUnit, RhsUnit>::value,
 				"natl: Unit mul - doing an operation with a unit form the same group but of differnt type. Requires conversion");
 			constexpr static Bool value = IsSameC<typename LhsUnit::unit_tag, typename RhsUnit::unit_tag>;
 		};
-		template<typename TestUnit> struct UnitRemoveIfZero {
+		template<typename TestUnit>
+		struct UnitRemoveIfZero {
 			constexpr static Bool value = TestUnit::magnitude == 0;
 		};
-		template<typename LhsUnit, typename RhsUnit> struct UnitGroupUnitCategoryCompare {
+		template<typename LhsUnit, typename RhsUnit>
+		struct UnitGroupUnitCategoryCompare {
 			constexpr static Bool value =
 				IsSame<typename LhsUnit::unit_tag::tag_group::unit_category, typename RhsUnit::unit_tag::tag_group::unit_category>;
 		};
-		template<typename TransfromUnit, typename UnitTypePack> struct UnitConvertTransformUnitCategoryTransform {
+		template<typename TransfromUnit, typename UnitTypePack>
+		struct UnitConvertTransformUnitCategoryTransform {
 			constexpr static Size index = TypePackFindIndexOfTypeCompareValue<UnitGroupUnitCategoryCompare, TransfromUnit, UnitTypePack>;
 			static_assert(
 				!(index == IndexNotFound::value), "natl: Unit convert - unsupport conversion - could not find matching tag_group or unit_category");
 			using NewUnit = TypePackNthElement<index, UnitTypePack>;
 			using type = NewUnit;
 		};
-		template<Size index, typename UnitTypePack> struct BaseUnitConvertType {
+		template<Size index, typename UnitTypePack>
+		struct BaseUnitConvertType {
 			using NewUnit = TypePackNthElement<index, UnitTypePack>;
 		};
 
 	public:
-		template<typename LhsUnit, typename RhsUnit> struct UnitValueGroupCompare {
+		template<typename LhsUnit, typename RhsUnit>
+		struct UnitValueGroupCompare {
 			using LhsUnitTag = LhsUnit::unit_tag;
 			using RhsUnitTag = RhsUnit::unit_tag;
 			constexpr static Bool value = IsSameC<typename LhsUnitTag::tag_group, typename RhsUnitTag::tag_group>;
 		};
 
 	public:
-		template<typename TransfromUnit, typename UnitTypePack> struct UnitConvertTransform {
+		template<typename TransfromUnit, typename UnitTypePack>
+		struct UnitConvertTransform {
 			constexpr static Size index = TypePackFindIndexOfTypeCompareValue<UnitValueGroupCompare, TransfromUnit, UnitTypePack>;
 			constexpr static auto chooseConvertTypeFunc() noexcept {
 				if constexpr (index != IndexNotFound::value) {
@@ -320,16 +358,19 @@ namespace natl {
 				new_unit::magnitude == TransfromUnit::magnitude, "natl: Unit convert - unsupport conversion - unit magnitudes are different");
 			using type = new_unit;
 		};
-		template<typename UnitType, Size Index, typename TransformedUnitTypePack> struct UnitConvertFactorValuePredicate {
+		template<typename UnitType, Size Index, typename TransformedUnitTypePack>
+		struct UnitConvertFactorValuePredicate {
 			using TransformToType = TypePackNthElement<Index, TransformedUnitTypePack>;
 			constexpr static DataType baseConvertFactor =
 				StrongUnitConversionFactor<typename UnitType::unit_tag, typename TransformToType::unit_tag, DataType, DataType>::value;
 			constexpr static DataType value = impl::unitPowFn<DataType>(baseConvertFactor, UnitType::magnitude);
 		};
-		template<DataType LhsValue, DataType RhsValue> struct UnitConvertFactorMultiplyOp {
+		template<DataType LhsValue, DataType RhsValue>
+		struct UnitConvertFactorMultiplyOp {
 			constexpr static DataType value = LhsValue * RhsValue;
 		};
-		template<typename... NewUnits> struct ConvertNewUnitType {
+		template<typename... NewUnits>
+		struct ConvertNewUnitType {
 			using type = BaseUnitValue<DataType, NewUnits...>;
 		};
 		//unit operation
@@ -354,7 +395,8 @@ namespace natl {
 		}
 
 	public:
-		template<typename... OtherUnitsOrUnitValues> NATL_FORCE_INLINE constexpr auto convertTo() const noexcept {
+		template<typename... OtherUnitsOrUnitValues>
+		NATL_FORCE_INLINE constexpr auto convertTo() const noexcept {
 			using units_type_pack = TypePack<Units...>;
 			using reduced_other_units_type_pack = ReduceToUnits<Decay<OtherUnitsOrUnitValues>...>;
 			using transformed_units_type = TypePackTransformWithTypePackArgs<UnitConvertTransform, reduced_other_units_type_pack, units_type_pack>;
@@ -366,10 +408,12 @@ namespace natl {
 		}
 	};
 	namespace impl {
-		template<typename LhsUnit, typename RhsUnit> struct CompareUnitCategoryLessThan {
+		template<typename LhsUnit, typename RhsUnit>
+		struct CompareUnitCategoryLessThan {
 			constexpr static Bool value = LhsUnit::unit_tag::tag_group::unit_category::value > RhsUnit::unit_tag::tag_group::unit_category::value;
 		};
-		template<typename TypePackArg> using SortUnits = TypePackSortCompare<CompareUnitCategoryLessThan, TypePackArg>;
+		template<typename TypePackArg>
+		using SortUnits = TypePackSortCompare<CompareUnitCategoryLessThan, TypePackArg>;
 	} //namespace impl
 	template<typename DataType, typename... UnitsOrUnitValues>
 	using UnitValue = InstantiateWithTypePack<BaseUnitValue, TypePackMergeBlend<DataType, impl::SortUnits<ReduceToUnits<UnitsOrUnitValues...>>>>;
@@ -378,7 +422,8 @@ namespace natl {
 
 		template<typename TestUnitType>
 		concept HasSystemGenericCatagory = requires { typename TestUnitType::unit_tag::system_generic_category; };
-		template<typename TestUnitType, typename UnitType> struct TestUnitCompatibleV {
+		template<typename TestUnitType, typename UnitType>
+		struct TestUnitCompatibleV {
 			consteval static Bool testUnitCompatibility() noexcept {
 				if constexpr (IsSame<typename TestUnitType::unit_tag::tag_group, GenericUnitTagGroup>) {
 					//TestUnitType is generic unit
@@ -397,13 +442,15 @@ namespace natl {
 		template<typename TestUnitType, typename UnitType>
 		constexpr inline Bool TestUnitCompatible = TestUnitCompatibleV<TestUnitType, UnitType>::value;
 
-		template<typename...> struct IsQuantityOfV;
+		template<typename...>
+		struct IsQuantityOfV;
 		template<typename... TypePackUnits, typename... TestUnits>
 			requires(sizeof...(TypePackUnits) == sizeof...(TestUnits))
 		struct IsQuantityOfV<TypePack<TypePackUnits...>, TypePack<TestUnits...>> {
 			constexpr static Bool value = (TestUnitCompatible<TestUnits, TypePackUnits> && ...);
 		};
-		template<typename UnitTag, SSize Magnitude, typename TestUnit> struct IsQuantityOfV<Unit<UnitTag, Magnitude>, TypePack<TestUnit>> {
+		template<typename UnitTag, SSize Magnitude, typename TestUnit>
+		struct IsQuantityOfV<Unit<UnitTag, Magnitude>, TypePack<TestUnit>> {
 			constexpr static Bool value = TestUnitCompatible<TestUnit, Unit<UnitTag, Magnitude>>;
 		};
 		template<typename DataType, typename... UnitTypes, typename... TestUnits>
@@ -416,35 +463,47 @@ namespace natl {
 	concept IsQuantityOf = (IsUnitOrUnitValue<UnitsOrUnitValues> && ...) &&
 	                       impl::IsQuantityOfV<QuantityType, impl::SortUnits<ReduceToUnits<UnitsOrUnitValues...>>>::value;
 	namespace impl {
-		template<typename UnitsOrUnitValue> struct SquaredImplT;
-		template<typename UnitTag, SSize Magnitude> struct SquaredImplT<Unit<UnitTag, Magnitude>> {
+		template<typename UnitsOrUnitValue>
+		struct SquaredImplT;
+		template<typename UnitTag, SSize Magnitude>
+		struct SquaredImplT<Unit<UnitTag, Magnitude>> {
 			using type = Unit<UnitTag, Magnitude + Magnitude>;
 		};
-		template<typename DataType, typename... Units> struct SquaredImplT<BaseUnitValue<DataType, Units...>> {
+		template<typename DataType, typename... Units>
+		struct SquaredImplT<BaseUnitValue<DataType, Units...>> {
 			using type = BaseUnitValue<DataType, typename SquaredImplT<Units>::type...>;
 		};
 	} //namespace impl
-	template<typename UnitsOrUnitValue> using Squared = impl::SquaredImplT<UnitsOrUnitValue>::type;
+	template<typename UnitsOrUnitValue>
+	using Squared = impl::SquaredImplT<UnitsOrUnitValue>::type;
 	namespace impl {
-		template<typename UnitsOrUnitValue> struct CubedImplT;
-		template<typename UnitTag, SSize Magnitude> struct CubedImplT<Unit<UnitTag, Magnitude>> {
+		template<typename UnitsOrUnitValue>
+		struct CubedImplT;
+		template<typename UnitTag, SSize Magnitude>
+		struct CubedImplT<Unit<UnitTag, Magnitude>> {
 			using type = Unit<UnitTag, Magnitude + Magnitude + Magnitude>;
 		};
-		template<typename DataType, typename... Units> struct CubedImplT<BaseUnitValue<DataType, Units...>> {
+		template<typename DataType, typename... Units>
+		struct CubedImplT<BaseUnitValue<DataType, Units...>> {
 			using type = BaseUnitValue<DataType, typename CubedImplT<Units>::type...>;
 		};
 	} //namespace impl
-	template<typename UnitsOrUnitValue> using Cubed = impl::CubedImplT<UnitsOrUnitValue>::type;
+	template<typename UnitsOrUnitValue>
+	using Cubed = impl::CubedImplT<UnitsOrUnitValue>::type;
 	namespace impl {
-		template<typename UnitsOrUnitValue> struct QuadedImplT;
-		template<typename UnitTag, SSize Magnitude> struct QuadedImplT<Unit<UnitTag, Magnitude>> {
+		template<typename UnitsOrUnitValue>
+		struct QuadedImplT;
+		template<typename UnitTag, SSize Magnitude>
+		struct QuadedImplT<Unit<UnitTag, Magnitude>> {
 			using type = Unit<UnitTag, Magnitude + Magnitude + Magnitude + Magnitude>;
 		};
-		template<typename DataType, typename... Units> struct QuadedImplT<BaseUnitValue<DataType, Units...>> {
+		template<typename DataType, typename... Units>
+		struct QuadedImplT<BaseUnitValue<DataType, Units...>> {
 			using type = BaseUnitValue<DataType, typename QuadedImplT<Units>::type...>;
 		};
 	} //namespace impl
-	template<typename UnitsOrUnitValue> using Quaded = impl::QuadedImplT<UnitsOrUnitValue>::type;
+	template<typename UnitsOrUnitValue>
+	using Quaded = impl::QuadedImplT<UnitsOrUnitValue>::type;
 	//unit dimensions
 	struct LengthUnitCategory {
 		constexpr static Size value = 0;
@@ -486,13 +545,19 @@ namespace natl {
 			using abbreviation_name = name;
 		};
 	} //namespace impl
-	template<SSize Magnitude = 1> using LengthUnit = Unit<impl::LengthTag, Magnitude>;
-	template<SSize Magnitude = 1> using MassUnit = Unit<impl::MassTag, Magnitude>;
-	template<SSize Magnitude = 1> using TimeUnit = Unit<impl::TimeTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using LengthUnit = Unit<impl::LengthTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MassUnit = Unit<impl::MassTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using TimeUnit = Unit<impl::TimeTag, Magnitude>;
 
-	template<typename DataType, SSize Magnitude = 1> using Length = BaseUnitValue<DataType, LengthUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Mass = BaseUnitValue<DataType, MassUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Time = BaseUnitValue<DataType, TimeUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Length = BaseUnitValue<DataType, LengthUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Mass = BaseUnitValue<DataType, MassUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Time = BaseUnitValue<DataType, TimeUnit<Magnitude>>;
 	namespace value {
 		constexpr inline Length<Size> length = Length<Size>(1);
 		constexpr inline Mass<Size> mass = Mass<Size>(1);
@@ -523,7 +588,8 @@ namespace natl {
 	struct FormatUnitStandard {};
 	using FormatUnitAbbr = FormatUnitAbbreviated;
 	namespace impl {
-		template<typename TemplateFlag> constexpr void unitHandelTemplateFlag(FormatUnit& formatUnit) noexcept {
+		template<typename TemplateFlag>
+		constexpr void unitHandelTemplateFlag(FormatUnit& formatUnit) noexcept {
 			if constexpr (IsStringLiteral<TemplateFlag>) {
 				constexpr ConstAsciiStringView tflagName = TemplateFlag::toStringView();
 				if constexpr (tflagName == "fullname") {
@@ -549,7 +615,8 @@ namespace natl {
 				}
 			}
 		}
-		template<typename TemplateFlag> struct IsUnitTemplateFlagV {
+		template<typename TemplateFlag>
+		struct IsUnitTemplateFlagV {
 		public:
 			consteval static Bool testFlag() noexcept {
 				if constexpr (IsStringLiteral<TemplateFlag>) {
@@ -581,24 +648,29 @@ namespace natl {
 			constexpr static Bool value = testFlag();
 		};
 	} //namespace impl
-	template<typename UnitTag, SSize Magnitude, typename CharType> struct Formatter<Unit<UnitTag, Magnitude>, CharType> {
+	template<typename UnitTag, SSize Magnitude, typename CharType>
+	struct Formatter<Unit<UnitTag, Magnitude>, CharType> {
 	public:
 		using value_type = Unit<UnitTag, Magnitude>;
-		template<typename OutputIter> constexpr static void formatMagnitude(OutputIter& outputIter) noexcept {
+		template<typename OutputIter>
+		constexpr static void formatMagnitude(OutputIter& outputIter) noexcept {
 			if constexpr (Magnitude > 1) {
 				outputIter = '^';
 				Formatter<SSize, Ascii>::format<OutputIter>(outputIter, Magnitude);
 			}
 		}
-		template<typename OutputIter> constexpr static void formatAbbreviated(OutputIter& outputIter) noexcept {
+		template<typename OutputIter>
+		constexpr static void formatAbbreviated(OutputIter& outputIter) noexcept {
 			Formatter<ConstAsciiStringView, Ascii>::format<OutputIter>(outputIter, UnitTag::abbreviation_name::toStringView());
 			formatMagnitude<OutputIter>(outputIter);
 		}
-		template<typename OutputIter> constexpr static void formatFullname(OutputIter& outputIter) noexcept {
+		template<typename OutputIter>
+		constexpr static void formatFullname(OutputIter& outputIter) noexcept {
 			Formatter<ConstAsciiStringView, Ascii>::format<OutputIter>(outputIter, UnitTag::name::toStringView());
 			formatMagnitude<OutputIter>(outputIter);
 		}
-		template<typename OutputIter> constexpr static void formatDimension(OutputIter& outputIter) noexcept {
+		template<typename OutputIter>
+		constexpr static void formatDimension(OutputIter& outputIter) noexcept {
 			if constexpr (IsSame<typename UnitTag::tag_group, GenericUnitTagGroup>) {
 				Formatter<ConstAsciiStringView, Ascii>::format<OutputIter>(outputIter, UnitTag::name::toStringView());
 			} else {
@@ -606,7 +678,8 @@ namespace natl {
 			}
 			formatMagnitude<OutputIter>(outputIter);
 		}
-		template<typename OutputIter> constexpr static void formatSystem(OutputIter& outputIter) noexcept {
+		template<typename OutputIter>
+		constexpr static void formatSystem(OutputIter& outputIter) noexcept {
 			if constexpr (IsSame<typename UnitTag::tag_group, GenericUnitTagGroup>) {
 				Formatter<ConstAsciiStringView, Ascii>::format<OutputIter>(outputIter, UnitTag::name::toStringView());
 			} else {
@@ -614,7 +687,8 @@ namespace natl {
 			}
 			formatMagnitude<OutputIter>(outputIter);
 		}
-		template<typename OutputIter> constexpr static void universalFormat(OutputIter& outputIter, const FormatUnit formatUnit) noexcept {
+		template<typename OutputIter>
+		constexpr static void universalFormat(OutputIter& outputIter, const FormatUnit formatUnit) noexcept {
 			switch (formatUnit) {
 				case FormatUnit::abbreviated: formatAbbreviated<OutputIter>(outputIter); break;
 				case FormatUnit::fullname   : formatFullname<OutputIter>(outputIter); break;
@@ -623,7 +697,8 @@ namespace natl {
 				default                     : unreachable();
 			}
 		}
-		template<typename... TemplateFlags> struct WithTemplateFlags {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags {
 		public:
 			template<typename OutputIter>
 			constexpr static OutputIter format(OutputIter outputIter, value_type, const FormatUnit formatUnit = FormatUnit::standard) noexcept {
@@ -638,7 +713,8 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<typename CharType, typename... UnitTypes> struct Formatter<BaseUnitTypePack<UnitTypes...>, CharType> {
+	template<typename CharType, typename... UnitTypes>
+	struct Formatter<BaseUnitTypePack<UnitTypes...>, CharType> {
 		using value_type = BaseUnitTypePack<UnitTypes...>;
 		template<typename OutputIter, typename UnitType, Size Index>
 		constexpr static void baseFormatUnit(OutputIter& outputIter, const FormatUnit formatUnit) noexcept {
@@ -651,10 +727,12 @@ namespace natl {
 		constexpr static void formatUnits(OutputIter& outputIter, const FormatUnit formatUnit, IndexSequence<Indices...>) noexcept {
 			(baseFormatUnit<OutputIter, UnitTypes, Indices>(outputIter, formatUnit), ...);
 		}
-		template<typename OutputIter> constexpr static void universalFormat(OutputIter& outputIter, const FormatUnit formatUnit) noexcept {
+		template<typename OutputIter>
+		constexpr static void universalFormat(OutputIter& outputIter, const FormatUnit formatUnit) noexcept {
 			formatUnits<OutputIter>(outputIter, formatUnit, MakeIndexSequence<sizeof...(UnitTypes)> {});
 		}
-		template<typename... TemplateFlags> struct WithTemplateFlags {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags {
 		public:
 			template<typename OutputIter>
 			constexpr static OutputIter format(OutputIter outputIter, value_type, FormatUnit formatUnit = FormatUnit::standard) noexcept {
@@ -678,7 +756,8 @@ namespace natl {
 			outputIter = ' ';
 			outputIter = Formatter<UnitType, Ascii>::format(outputIter, UnitType {}, formatUnit);
 		}
-		template<typename OutputIter> constexpr static void formatUnits(OutputIter& outputIter, const FormatUnit formatUnit) noexcept {
+		template<typename OutputIter>
+		constexpr static void formatUnits(OutputIter& outputIter, const FormatUnit formatUnit) noexcept {
 			(baseFormatUnit<OutputIter, UnitTypes>(outputIter, formatUnit), ...);
 		}
 		template<typename OutputIter, typename... FormatArgTypes>
@@ -692,7 +771,8 @@ namespace natl {
 			outputIter = Formatter<DataType>::format(outputIter, unitValue.value(), natl::forward<FormatArgTypes>(formatArgs)...);
 			formatUnits<OutputIter>(outputIter, FormatUnit::standard);
 		}
-		template<typename... TemplateFlags> struct WithTemplateFlags {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags {
 		public:
 			using FilteredTemplateFlags = TypePackRemoveElementsIf<impl::IsUnitTemplateFlagV, TypePack<TemplateFlags...>>;
 			template<typename OutputIter, typename... FormatArgTypes>

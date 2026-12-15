@@ -6,7 +6,8 @@
 #include "container.h"
 //@export
 namespace natl {
-	template<typename Iter> struct View {
+	template<typename Iter>
+	struct View {
 	private:
 		Iter beginIter;
 		Iter endIter;

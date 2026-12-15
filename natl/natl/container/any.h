@@ -26,7 +26,8 @@ namespace natl {
 			constexpr virtual destory_function_type getDestoryFunction() const noexcept = 0;
 			constexpr virtual get_type_info_function_type getTypeInfoFunction() const noexcept = 0;
 		};
-		template<typename DataType> struct AnyStorageConstexpr final : public AnyStorageConstexprPolymorphic {
+		template<typename DataType>
+		struct AnyStorageConstexpr final : public AnyStorageConstexprPolymorphic {
 		public:
 			using allocator_type = DefaultAllocator;
 			using typed_allocator_type = allocator_type::template rebind<AnyStorageConstexpr>;
@@ -42,9 +43,11 @@ namespace natl {
 
 		public:
 			//constructor
-			template<typename... ArgTypes> constexpr AnyStorageConstexpr(ArgTypes&&... args) noexcept : data(natl::forward<ArgTypes>(args)...) {}
+			template<typename... ArgTypes>
+			constexpr AnyStorageConstexpr(ArgTypes&&... args) noexcept : data(natl::forward<ArgTypes>(args)...) {}
 			//creation
-			template<typename... ArgTypes> constexpr static any_storage_constexpr_polymorphic* createNew(ArgTypes&&... args) noexcept {
+			template<typename... ArgTypes>
+			constexpr static any_storage_constexpr_polymorphic* createNew(ArgTypes&&... args) noexcept {
 				AnyStorageConstexpr* newData = typed_allocator_type::allocate(1).mPtr;
 				construct(newData, natl::forward<ArgTypes>(args)...);
 				return static_cast<any_storage_constexpr_polymorphic*>(newData);
@@ -97,13 +100,16 @@ namespace natl {
 
 		public:
 			//constructor
-			template<typename... ArgTypes> constexpr AnyStorage(ArgTypes&&... args) noexcept : data(natl::forward<ArgTypes>(args)...) {}
+			template<typename... ArgTypes>
+			constexpr AnyStorage(ArgTypes&&... args) noexcept : data(natl::forward<ArgTypes>(args)...) {}
 			//creation
-			template<typename... ArgTypes> static void createNewInSmallBuffer(Byte* smallBuffer, ArgTypes&&... args) noexcept {
+			template<typename... ArgTypes>
+			static void createNewInSmallBuffer(Byte* smallBuffer, ArgTypes&&... args) noexcept {
 				any_storage* newData = reinterpret_cast<any_storage*>(smallBuffer);
 				construct(newData, natl::forward<ArgTypes>(args)...);
 			}
-			template<typename... ArgTypes> static any_storage_polymorphic* createNewOnHeap(ArgTypes&&... args) noexcept {
+			template<typename... ArgTypes>
+			static any_storage_polymorphic* createNewOnHeap(ArgTypes&&... args) noexcept {
 				any_storage* newData = typed_allocator_type::allocate(1).mPtr;
 				construct(newData, natl::forward<ArgTypes>(args)...);
 				return static_cast<any_storage_polymorphic*>(newData);
@@ -155,7 +161,8 @@ namespace natl {
 		constexpr inline Size BaseAnyBaseMemberByteSize = 12;
 #endif // NATL_32BIT
 	} //namespace impl
-	template<Size BufferSize = 32> struct BaseAny {
+	template<Size BufferSize = 32>
+	struct BaseAny {
 	public:
 		constexpr static Size bufferSize = BufferSize;
 
@@ -174,7 +181,8 @@ namespace natl {
 			any_storage_constexpr_polymorphic* constexprStorage;
 		};
 
-		template<Size AnyBufferSize> friend struct BaseAny;
+		template<Size AnyBufferSize>
+		friend struct BaseAny;
 
 	private:
 		constexpr void constructBaseInit() noexcept {
@@ -194,11 +202,13 @@ namespace natl {
 			constructBaseInit();
 			assign(forward<BaseAny>(other));
 		}
-		template<Size OtherBufferSize> constexpr BaseAny(const BaseAny<OtherBufferSize>& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BaseAny(const BaseAny<OtherBufferSize>& other) noexcept {
 			constructBaseInit();
 			assign(other);
 		}
-		template<Size OtherBufferSize> constexpr BaseAny(BaseAny<OtherBufferSize>&& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BaseAny(BaseAny<OtherBufferSize>&& other) noexcept {
 			constructBaseInit();
 			assign(natl::forward<BaseAny<OtherBufferSize>>(other));
 		}
@@ -264,7 +274,8 @@ namespace natl {
 				}
 			}
 		}
-		template<Size OtherBufferSize> constexpr void assign(const BaseAny<OtherBufferSize>& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr void assign(const BaseAny<OtherBufferSize>& other) noexcept {
 			if (isConstantEvaluated()) {
 				storageState = other.storageState;
 				if (other.storageState == impl::AnyStorageState::noValue) {
@@ -303,7 +314,8 @@ namespace natl {
 				}
 			}
 		}
-		template<Size OtherBufferSize> constexpr void assign(BaseAny<OtherBufferSize>&& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr void assign(BaseAny<OtherBufferSize>&& other) noexcept {
 			if (isConstantEvaluated()) {
 				storageState = other.storageState;
 				if (other.storageState == impl::AnyStorageState::noValue) {
@@ -357,12 +369,14 @@ namespace natl {
 			assign(forward<BaseAny>(other));
 			return self();
 		}
-		template<Size OtherBufferSize> constexpr BaseAny operator=(const BaseAny<OtherBufferSize>& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BaseAny operator=(const BaseAny<OtherBufferSize>& other) noexcept {
 			deconstruct();
 			assign(other);
 			return self();
 		}
-		template<Size OtherBufferSize> constexpr BaseAny operator=(BaseAny<OtherBufferSize>&& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BaseAny operator=(BaseAny<OtherBufferSize>&& other) noexcept {
 			deconstruct();
 			assign(natl::forward<BaseAny<OtherBufferSize>>(other));
 			return self();
@@ -377,7 +391,8 @@ namespace natl {
 		constexpr Bool hasValue() const noexcept { return storageState != impl::AnyStorageState::noValue; }
 		constexpr Bool doesNotHaveValue() const noexcept { return storageState == impl::AnyStorageState::noValue; }
 		//access
-		template<typename DataType> constexpr OptionPtr<DataType> getAs() noexcept {
+		template<typename DataType>
+		constexpr OptionPtr<DataType> getAs() noexcept {
 			if (isConstantEvaluated()) {
 				if (doesNotHaveValue()) {
 					return OptionEmpty {};
@@ -422,10 +437,12 @@ namespace natl {
 	template<Size ByteSize = 32>
 		requires(ByteSize >= 16)
 	using AnyByteSize = BaseAny<ByteSize - impl::BaseAnyBaseMemberByteSize>;
-	template<typename DataType, typename... ArgTypes> constexpr Any makeAny(ArgTypes&&... args) noexcept {
+	template<typename DataType, typename... ArgTypes>
+	constexpr Any makeAny(ArgTypes&&... args) noexcept {
 		return Any(TypeArg<DataType> {}, AllocatorArg<DefaultAllocator> {}, natl::forward<ArgTypes>(args)...);
 	}
-	template<Size ByteSize, typename DataType, typename... ArgTypes> constexpr AnyByteSize<ByteSize> makeAnyByteSize(ArgTypes&&... args) noexcept {
+	template<Size ByteSize, typename DataType, typename... ArgTypes>
+	constexpr AnyByteSize<ByteSize> makeAnyByteSize(ArgTypes&&... args) noexcept {
 		return AnyByteSize<ByteSize>(TypeArg<DataType> {}, AllocatorArg<DefaultAllocator> {}, natl::forward<ArgTypes>(args)...);
 	}
 	template<Size ByteSize, typename Alloc, typename DataType, typename... ArgTypes>
@@ -433,7 +450,8 @@ namespace natl {
 	constexpr AnyByteSize<ByteSize> makeAnyByteSizeAlloc(ArgTypes&&... args) noexcept {
 		return AnyByteSize<ByteSize>(TypeArg<DataType> {}, AllocatorArg<Alloc> {}, natl::forward<ArgTypes>(args)...);
 	}
-	template<typename DataType, Size BufferSize> constexpr OptionPtr<DataType> anyCast(BaseAny<BufferSize>& baseAny) noexcept {
+	template<typename DataType, Size BufferSize>
+	constexpr OptionPtr<DataType> anyCast(BaseAny<BufferSize>& baseAny) noexcept {
 		return baseAny.template getAs<DataType>();
 	}
 } //namespace natl

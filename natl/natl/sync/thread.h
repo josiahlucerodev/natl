@@ -97,7 +97,8 @@ namespace natl {
 			CustomOpStructFunctor {}(storageTuple);
 			return 0;
 		}
-		template<typename CustomOpStructFunctor, typename StorageTuple> constexpr static auto getThreadCustomizedFunction() noexcept {
+		template<typename CustomOpStructFunctor, typename StorageTuple>
+		constexpr static auto getThreadCustomizedFunction() noexcept {
 			return &threadCustomizedFunction<CustomOpStructFunctor, StorageTuple>;
 		}
 

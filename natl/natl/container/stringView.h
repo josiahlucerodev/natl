@@ -14,7 +14,8 @@
 #include "../util/stringOperations.h"
 //@export
 namespace natl {
-	template<typename CharType> struct BaseStringView {
+	template<typename CharType>
+	struct BaseStringView {
 	public:
 		using value_type = CharType;
 		using reference = value_type&;
@@ -239,7 +240,8 @@ namespace natl {
 		constexpr Bool contains(const BaseStringView sv) const noexcept { return find(sv) != npos; }
 		constexpr Bool contains(const CharType c) const noexcept { return find(c) != npos; }
 		constexpr Bool contains(const CharType* s) const { return find(s) != npos; }
-		template<typename TargetCharType> constexpr size_type find(const BaseStringView<TargetCharType>& v, size_type pos = 0) const noexcept {
+		template<typename TargetCharType>
+		constexpr size_type find(const BaseStringView<TargetCharType>& v, size_type pos = 0) const noexcept {
 			const size_type strSize = size();
 			const size_type targetSize = v.size();
 			if (pos > strSize || strSize - pos < targetSize) {
@@ -999,14 +1001,22 @@ namespace natl {
 		constexpr size_type hash() const noexcept { return fnv1aHash(data(), size()); }
 		constexpr static size_type staticHash(const BaseStringView& stringView) noexcept { return fnv1aHash(stringView.data(), stringView.size()); }
 	};
-	template<typename CharType> struct IsTriviallyCompareableV<BaseStringView<CharType>> : FalseType {};
-	template<typename CharType> struct IsTriviallyRelocatableV<BaseStringView<CharType>> : TrueType {};
-	template<typename CharType> struct IsTriviallyConstructibleV<BaseStringView<CharType>> : TrueType {};
-	template<typename CharType> struct IsTriviallyDestructibleV<BaseStringView<CharType>> : TrueType {};
-	template<typename CharType> struct IsTriviallyConstRefConstructibleV<BaseStringView<CharType>> : TrueType {};
-	template<typename CharType> struct IsTriviallyMoveConstructibleV<BaseStringView<CharType>> : TrueType {};
-	template<typename CharType> struct IsTriviallyConstRefAssignableV<BaseStringView<CharType>> : TrueType {};
-	template<typename CharType> struct IsTriviallyMoveAssignableV<BaseStringView<CharType>> : TrueType {};
+	template<typename CharType>
+	struct IsTriviallyCompareableV<BaseStringView<CharType>> : FalseType {};
+	template<typename CharType>
+	struct IsTriviallyRelocatableV<BaseStringView<CharType>> : TrueType {};
+	template<typename CharType>
+	struct IsTriviallyConstructibleV<BaseStringView<CharType>> : TrueType {};
+	template<typename CharType>
+	struct IsTriviallyDestructibleV<BaseStringView<CharType>> : TrueType {};
+	template<typename CharType>
+	struct IsTriviallyConstRefConstructibleV<BaseStringView<CharType>> : TrueType {};
+	template<typename CharType>
+	struct IsTriviallyMoveConstructibleV<BaseStringView<CharType>> : TrueType {};
+	template<typename CharType>
+	struct IsTriviallyConstRefAssignableV<BaseStringView<CharType>> : TrueType {};
+	template<typename CharType>
+	struct IsTriviallyMoveAssignableV<BaseStringView<CharType>> : TrueType {};
 	using StringView = BaseStringView<Ascii>;
 	using ConstStringView = BaseStringView<const Ascii>;
 	using AsciiStringView = StringView;
@@ -1025,7 +1035,8 @@ namespace natl {
 			return ConstUtf32StringView {str, static_cast<Size>(len)};
 		}
 	} //namespace literals
-	template<typename DataType> struct IsCopyableStorageDstT<BaseStringView<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsCopyableStorageDstT<BaseStringView<DataType>> : TrueType {};
 	struct DummyString {
 	public:
 		constexpr DummyString() noexcept;

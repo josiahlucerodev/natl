@@ -295,7 +295,8 @@ namespace natl {
 	struct Formatter<impl::BasePersistentHashSet<PoolType, DynArrayType, DataType, Hash, Compare>, CharType>
 		: impl::SetBaseFormatImpl<impl::BasePersistentHashSet<PoolType, DynArrayType, DataType, Hash, Compare>, MakeFormatter<DataType, DataType>> {
 		using hash_set_type = impl::BasePersistentHashSet<PoolType, DynArrayType, DataType, Hash, Compare>;
-		template<typename... TemplateFlags> struct WithTemplateFlagsImplT {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlagsImplT {
 			using template_flags = TypePack<TemplateFlags...>;
 			using unreduced_value_template_flags = TypePackFilter<IsValueFormatTemplateFlagV, template_flags>;
 			using value_template_flags = TypePackTransform<ReduceToTemplateFlagsT, unreduced_value_template_flags>;

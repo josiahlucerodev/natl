@@ -11,7 +11,8 @@
 #include <natl/util/iteration.h>
 #include <natl/util/test.h>
 struct IterationTestSuite : public natl::TestSuite<IterationTestSuite> {};
-template<typename test_suite_type = IterationTestSuite> struct IterationTestSuiteTests {
+template<typename test_suite_type = IterationTestSuite>
+struct IterationTestSuiteTests {
 	constexpr static void backInsertIteratorTest(test_suite_type& ts) noexcept {
 		natl::String output;
 

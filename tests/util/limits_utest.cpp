@@ -10,7 +10,8 @@
 #include <natl/container/string.h>
 #include <natl/util/test.h>
 struct LimitsTestSuite : public natl::TestSuite<LimitsTestSuite> {};
-template<typename test_suite_type = LimitsTestSuite> struct LimitsTestSuiteTests {
+template<typename test_suite_type = LimitsTestSuite>
+struct LimitsTestSuiteTests {
 	constexpr static void minTest(test_suite_type& ts) noexcept {
 		ts.assertEqual(natl::Limits<natl::i8>::min(), natl::i8(-128));
 		ts.assertEqual(natl::Limits<natl::i16>::min(), natl::i16(-32'768));

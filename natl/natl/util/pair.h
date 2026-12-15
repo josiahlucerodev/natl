@@ -6,7 +6,8 @@
 #include "typeTraits.h"
 //@export
 namespace natl {
-	template<typename DataTypeFirst, typename DataTypeSecond> struct Pair {
+	template<typename DataTypeFirst, typename DataTypeSecond>
+	struct Pair {
 	public:
 		using first_type = DataTypeFirst;
 		using second_type = DataTypeSecond;
@@ -53,14 +54,16 @@ namespace natl {
 	constexpr Bool operator!=(const Pair<T1, T2>& lhs, const Pair<U1, U2>& rhs) noexcept {
 		return (lhs.first != rhs.first) && (lhs.second != rhs.second);
 	}
-	template<typename T1, typename T2, typename U1, typename U2> constexpr Bool operator<(const Pair<T1, T2>& lhs, const Pair<U1, U2>& rhs) noexcept {
+	template<typename T1, typename T2, typename U1, typename U2>
+	constexpr Bool operator<(const Pair<T1, T2>& lhs, const Pair<U1, U2>& rhs) noexcept {
 		return !(rhs < lhs);
 	}
 	template<typename T1, typename T2, typename U1, typename U2>
 	constexpr Bool operator<=(const Pair<T1, T2>& lhs, const Pair<U1, U2>& rhs) noexcept {
 		return !(rhs < lhs);
 	}
-	template<typename T1, typename T2, typename U1, typename U2> constexpr Bool operator>(const Pair<T1, T2>& lhs, const Pair<U1, U2>& rhs) noexcept {
+	template<typename T1, typename T2, typename U1, typename U2>
+	constexpr Bool operator>(const Pair<T1, T2>& lhs, const Pair<U1, U2>& rhs) noexcept {
 		return rhs < lhs;
 	}
 	template<typename T1, typename T2, typename U1, typename U2>
@@ -105,7 +108,8 @@ namespace natl {
 		DataTypeFirst&& first, DataTypeSecond&& second) {
 		return Pair<typename Decay<DataTypeFirst>::type, typename Decay<DataTypeSecond>::type>(first, second);
 	}
-	template<typename DataTypeFirst, typename DataTypeSecond> struct CompressedPair {
+	template<typename DataTypeFirst, typename DataTypeSecond>
+	struct CompressedPair {
 	public:
 		using first_type = DataTypeFirst;
 		using second_type = DataTypeSecond;

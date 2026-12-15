@@ -576,28 +576,37 @@ namespace natl {
 		return printlnc(stringViewLike.data(), stringViewLike.size(), printColor);
 	}
 	namespace impl {
-		template<auto PrintColorValue> struct PrintAsStringLiteralImpl {
+		template<auto PrintColorValue>
+		struct PrintAsStringLiteralImpl {
 			constexpr static PrintColorString printColorString = printColorToString(PrintColorValue);
 			constexpr static auto templateStringLiteral = TemplateStringLiteral(printColorString.stringData.dataStorage);
 			using type = StringLiteral<templateStringLiteral>;
 		};
 	} //namespace impl
-	template<PrintColor PrintColorValue> struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
-	template<PrintBackgroundColor PrintColorValue> struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
-	template<PrintForegroundColor PrintColorValue> struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
-	template<PrintExtendedColor PrintColorValue> struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
+	template<PrintColor PrintColorValue>
+	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
+	template<PrintBackgroundColor PrintColorValue>
+	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
+	template<PrintForegroundColor PrintColorValue>
+	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
+	template<PrintExtendedColor PrintColorValue>
+	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
 	template<PrintExtendedForegroundColor PrintColorValue>
 	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
 	template<PrintExtendedBackgroundColor PrintColorValue>
 	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
-	template<PrintDefaultColor PrintColorValue> struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
+	template<PrintDefaultColor PrintColorValue>
+	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
 	template<PrintDefaultForegroundColor PrintColorValue>
 	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
 	template<PrintDefaultBackgroundColor PrintColorValue>
 	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
-	template<PrintAllDefaultColor PrintColorValue> struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
-	template<> struct Formatter<PrintColorString, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const PrintColorString colorString) noexcept {
+	template<PrintAllDefaultColor PrintColorValue>
+	struct AsStringLiteralT<PrintColorValue> : impl::PrintAsStringLiteralImpl<PrintColorValue> {};
+	template<>
+	struct Formatter<PrintColorString, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const PrintColorString colorString) noexcept {
 			const PrintColorString outputColorString = impl::processPrintColorString(colorString);
 			const ConstAsciiStringView colorStringView(outputColorString.c_str(), outputColorString.length());
 			for (const Ascii character : colorStringView) {
@@ -611,7 +620,8 @@ namespace natl {
 	namespace impl {
 		struct PrintColorAttributeTemplateFlag {
 		public:
-			template<typename TemplateFlag> constexpr static void handelTemplateFlag(PrintColorAttribute& colorAttribute) noexcept {
+			template<typename TemplateFlag>
+			constexpr static void handelTemplateFlag(PrintColorAttribute& colorAttribute) noexcept {
 				if constexpr (IsStringLiteral<TemplateFlag>) {
 					constexpr ConstAsciiStringView tflagName = TemplateFlag::toStringView();
 					if constexpr (tflagName == "b") {
@@ -637,16 +647,19 @@ namespace natl {
 			}
 		};
 	} //namespace impl
-	template<> struct Formatter<PrintColor, Ascii> {
+	template<>
+	struct Formatter<PrintColor, Ascii> {
 		template<typename OutputIter>
 		constexpr static void universalFormat(
 			OutputIter& outputIter, const PrintColor printColor, const PrintColorAttribute colorAttribute = PrintColorAttribute::standard) noexcept {
 			const PrintColorString colorString = printColorToString(printColor, colorAttribute);
 			outputIter = Formatter<PrintColorString, Ascii>::format<OutputIter>(outputIter, colorString);
 		}
-		template<typename... TemplateFlags> struct WithTemplateFlags : impl::PrintColorAttributeTemplateFlag {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags : impl::PrintColorAttributeTemplateFlag {
 		public:
-			template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const PrintColor printColor) noexcept {
+			template<typename OutputIter>
+			constexpr static OutputIter format(OutputIter outputIter, const PrintColor printColor) noexcept {
 				PrintColorAttribute colorAttribute;
 				(handelTemplateFlag<TemplateFlags>(colorAttribute), ...);
 				universalFormat<OutputIter>(outputIter, printColor, colorAttribute);
@@ -660,26 +673,33 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<> struct Formatter<PrintForegroundColor, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const PrintForegroundColor printColor) noexcept {
+	template<>
+	struct Formatter<PrintForegroundColor, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const PrintForegroundColor printColor) noexcept {
 			return Formatter<PrintColor, Ascii>::format<OutputIter>(outputIter, static_cast<PrintColor>(printColor), PrintColorAttribute::foreground);
 		}
 	};
-	template<> struct Formatter<PrintBackgroundColor, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const PrintBackgroundColor printColor) noexcept {
+	template<>
+	struct Formatter<PrintBackgroundColor, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const PrintBackgroundColor printColor) noexcept {
 			return Formatter<PrintColor, Ascii>::format<OutputIter>(outputIter, static_cast<PrintColor>(printColor), PrintColorAttribute::background);
 		}
 	};
-	template<> struct Formatter<PrintExtendedColor, Ascii> {
+	template<>
+	struct Formatter<PrintExtendedColor, Ascii> {
 		template<typename OutputIter>
 		constexpr static void universalFormat(OutputIter& outputIter, const PrintExtendedColor printColor,
 			const PrintColorAttribute colorAttribute = PrintColorAttribute::standard) noexcept {
 			const PrintColorString colorString = printColorToString(printColor, colorAttribute);
 			outputIter = Formatter<PrintColorString, Ascii>::format<OutputIter>(outputIter, colorString);
 		}
-		template<typename... TemplateFlags> struct WithTemplateFlags : impl::PrintColorAttributeTemplateFlag {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags : impl::PrintColorAttributeTemplateFlag {
 		public:
-			template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const PrintExtendedColor printColor) noexcept {
+			template<typename OutputIter>
+			constexpr static OutputIter format(OutputIter outputIter, const PrintExtendedColor printColor) noexcept {
 				PrintColorAttribute colorAttribute;
 				(handelTemplateFlag<TemplateFlags>(colorAttribute), ...);
 				universalFormat<OutputIter>(outputIter, printColor, colorAttribute);
@@ -693,30 +713,35 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<> struct Formatter<PrintExtendedForegroundColor, Ascii> {
+	template<>
+	struct Formatter<PrintExtendedForegroundColor, Ascii> {
 		template<typename OutputIter>
 		constexpr static OutputIter format(OutputIter outputIter, const PrintExtendedForegroundColor printColor) noexcept {
 			return Formatter<PrintExtendedColor, Ascii>::format<OutputIter>(
 				outputIter, static_cast<PrintExtendedColor>(printColor), PrintColorAttribute::foreground);
 		}
 	};
-	template<> struct Formatter<PrintExtendedBackgroundColor, Ascii> {
+	template<>
+	struct Formatter<PrintExtendedBackgroundColor, Ascii> {
 		template<typename OutputIter>
 		constexpr static OutputIter format(OutputIter outputIter, const PrintExtendedBackgroundColor printColor) noexcept {
 			return Formatter<PrintExtendedColor, Ascii>::format<OutputIter>(
 				outputIter, static_cast<PrintExtendedColor>(printColor), PrintColorAttribute::background);
 		}
 	};
-	template<> struct Formatter<PrintDefaultColor, Ascii> {
+	template<>
+	struct Formatter<PrintDefaultColor, Ascii> {
 		template<typename OutputIter>
 		constexpr static void universalFormat(
 			OutputIter& outputIter, const PrintColorAttribute colorAttribute = PrintColorAttribute::standard) noexcept {
 			const PrintColorString colorString = printColorToString(PrintDefaultColor {}, colorAttribute);
 			outputIter = Formatter<PrintColorString, Ascii>::format<OutputIter>(outputIter, colorString);
 		}
-		template<typename... TemplateFlags> struct WithTemplateFlags : impl::PrintColorAttributeTemplateFlag {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags : impl::PrintColorAttributeTemplateFlag {
 		public:
-			template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, PrintDefaultColor) noexcept {
+			template<typename OutputIter>
+			constexpr static OutputIter format(OutputIter outputIter, PrintDefaultColor) noexcept {
 				PrintColorAttribute colorAttribute;
 				(handelTemplateFlag<TemplateFlags>(colorAttribute), ...);
 				universalFormat<OutputIter>(outputIter, colorAttribute);
@@ -730,18 +755,24 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<> struct Formatter<PrintDefaultForegroundColor, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, PrintDefaultForegroundColor) noexcept {
+	template<>
+	struct Formatter<PrintDefaultForegroundColor, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, PrintDefaultForegroundColor) noexcept {
 			return Formatter<PrintDefaultColor, Ascii>::format<OutputIter>(outputIter, PrintDefaultColor {}, PrintColorAttribute::foreground);
 		}
 	};
-	template<> struct Formatter<PrintDefaultBackgroundColor, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, PrintDefaultBackgroundColor) noexcept {
+	template<>
+	struct Formatter<PrintDefaultBackgroundColor, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, PrintDefaultBackgroundColor) noexcept {
 			return Formatter<PrintDefaultColor, Ascii>::format<OutputIter>(outputIter, PrintDefaultColor {}, PrintColorAttribute::background);
 		}
 	};
-	template<> struct Formatter<PrintAllDefaultColor, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, PrintAllDefaultColor) noexcept {
+	template<>
+	struct Formatter<PrintAllDefaultColor, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, PrintAllDefaultColor) noexcept {
 			const PrintColorString colorString = printColorToString(PrintAllDefaultColor {});
 			return Formatter<PrintColorString, Ascii>::format<OutputIter>(outputIter, colorString);
 		}

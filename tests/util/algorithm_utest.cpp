@@ -10,7 +10,8 @@
 #include <natl/util/algorithm.h>
 #include <natl/util/test.h>
 struct AlgorithmTestSuite : public natl::TestSuite<AlgorithmTestSuite> {};
-template<typename test_suite_type = AlgorithmTestSuite> struct AlgorithmTestSuiteTests {
+template<typename test_suite_type = AlgorithmTestSuite>
+struct AlgorithmTestSuiteTests {
 	constexpr static natl::DynArray<natl::String> getSortTestStringValues() noexcept {
 		if (natl::isConstantEvaluated()) {
 			return {"7", "2", "9", "0", "4", "8", "10", "3", "6", "5", "1"};

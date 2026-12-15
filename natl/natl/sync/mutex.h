@@ -154,7 +154,8 @@ namespace natl {
 		constexpr native_type& native() noexcept { return mutex.native(); }
 	};
 	struct AdoptLockFlag {};
-	template<typename MutexType> struct LockGuard {
+	template<typename MutexType>
+	struct LockGuard {
 	public:
 		using mutex_type = MutexType;
 

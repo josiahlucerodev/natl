@@ -18,7 +18,8 @@ namespace natl {
 #pragma warning(disable : 4'265)
 #endif // NATL_COMPILER_MSVC
 	namespace impl {
-		template<typename ReturnType, typename... ArgTypes> struct CallableBase {
+		template<typename ReturnType, typename... ArgTypes>
+		struct CallableBase {
 			using destory_function = void (*)(CallableBase*) noexcept;
 			constexpr virtual ReturnType invoke(ArgTypes...) const noexcept = 0;
 			constexpr virtual CallableBase* copyCallable(CallableBase* location) const noexcept = 0;
@@ -73,7 +74,8 @@ namespace natl {
 			}
 			constexpr ReturnType invoke(ArgTypes... args) const noexcept override { return functor(forward<ArgTypes>(args)...); }
 		};
-		template<typename ReturnType, typename... ArgTypes> struct ConstexprCallableBase {
+		template<typename ReturnType, typename... ArgTypes>
+		struct ConstexprCallableBase {
 			using invoke_function_type = ReturnType (*)(ConstexprCallableBase*, ArgTypes...) noexcept;
 			using copy_functor_storage_function_type = ConstexprCallableBase* (*) (const ConstexprCallableBase*) noexcept;
 			using destory_callable_function_type = void (*)(ConstexprCallableBase*) noexcept;
@@ -129,9 +131,11 @@ namespace natl {
 			heapCallable = 2,
 			constexprCallable = 3,
 		};
-		template<typename Signature, Size Capacity, Bool MoveOnly, typename Alloc> struct FunctionBase {
+		template<typename Signature, Size Capacity, Bool MoveOnly, typename Alloc>
+		struct FunctionBase {
 		public:
-			template<typename> friend struct FunctionRefBase;
+			template<typename>
+			friend struct FunctionRefBase;
 		};
 		template<typename ReturnType, typename... ArgTypes, Size Capacity, Bool MoveOnly, typename Alloc>
 		struct FunctionBase<ReturnType(ArgTypes...), Capacity, MoveOnly, Alloc> {
@@ -147,7 +151,8 @@ namespace natl {
 			using callable_destory_function = callable_base::destory_function;
 			using constexpr_callable_base = ConstexprCallableBase<ReturnType, ArgTypes...>;
 
-			template<typename> friend struct FunctionRefBase;
+			template<typename>
+			friend struct FunctionRefBase;
 
 		private:
 			impl::FunctionStorageType functionStorageType;
@@ -170,7 +175,8 @@ namespace natl {
 				numberOfBytesUsed = 0;
 				assign<OtherCap>(other);
 			}
-			template<Size OtherCap> constexpr FunctionBase(FunctionBase<ReturnType(ArgTypes...), OtherCap, MoveOnly, Alloc>&& other) noexcept {
+			template<Size OtherCap>
+			constexpr FunctionBase(FunctionBase<ReturnType(ArgTypes...), OtherCap, MoveOnly, Alloc>&& other) noexcept {
 				numberOfBytesUsed = 0;
 				assign<OtherCap>(forward<decltype(other)>(other));
 			}
@@ -393,32 +399,45 @@ namespace natl {
 	template<typename ReturnType, typename... ArgTypes, Size Capacity, Bool MoveOnly, typename Alloc>
 	struct IsTriviallyMoveAssignableV<impl::FunctionBase<ReturnType(ArgTypes...), Capacity, MoveOnly, Alloc>> : FalseType {};
 	//main types
-	template<typename Signature, Size Capacity = 32 - alignof(char*), typename Alloc = DefaultAllocator> struct MoveOnlyFunction {
-		template<typename> friend struct FunctionRef;
+	template<typename Signature, Size Capacity = 32 - alignof(char*), typename Alloc = DefaultAllocator>
+	struct MoveOnlyFunction {
+		template<typename>
+		friend struct FunctionRef;
 
-		template<typename, Size, typename> friend struct Function;
+		template<typename, Size, typename>
+		friend struct Function;
 	};
-	template<typename Signature, Size Capacity = 32 - alignof(char*), typename Alloc = DefaultAllocator> struct Function {
+	template<typename Signature, Size Capacity = 32 - alignof(char*), typename Alloc = DefaultAllocator>
+	struct Function {
 	public:
-		template<typename> friend struct FunctionRef;
+		template<typename>
+		friend struct FunctionRef;
 	};
-	template<typename Signature> struct FunctionRef {};
+	template<typename Signature>
+	struct FunctionRef {};
 	namespace impl {
-		template<typename Functor> struct IsNotNatlFunction : TrueType {};
+		template<typename Functor>
+		struct IsNotNatlFunction : TrueType {};
 		template<typename ReturnType, typename... ArgTypes, Size Capacity, typename Alloc>
 		struct IsNotNatlFunction<Function<ReturnType(ArgTypes...), Capacity, Alloc>> : FalseType {};
 		template<typename ReturnType, typename... ArgTypes, Size Capacity, typename Alloc>
 		struct IsNotNatlFunction<Function<ReturnType(ArgTypes...) const, Capacity, Alloc>> : FalseType {};
-		template<typename Functor> constexpr inline Bool IsNotNatlFunctionV = IsNotNatlFunction<Functor>::value;
-		template<typename Functor> struct IsNotNatlMoveOnlyFunction : TrueType {};
+		template<typename Functor>
+		constexpr inline Bool IsNotNatlFunctionV = IsNotNatlFunction<Functor>::value;
+		template<typename Functor>
+		struct IsNotNatlMoveOnlyFunction : TrueType {};
 		template<typename ReturnType, typename... ArgTypes, Size Capacity, typename Alloc>
 		struct IsNotNatlMoveOnlyFunction<MoveOnlyFunction<ReturnType(ArgTypes...), Capacity, Alloc>> : FalseType {};
 		template<typename ReturnType, typename... ArgTypes, Size Capacity, typename Alloc>
 		struct IsNotNatlMoveOnlyFunction<MoveOnlyFunction<ReturnType(ArgTypes...) const, Capacity, Alloc>> : FalseType {};
-		template<typename Functor> constexpr inline Bool IsNotNatlMoveOnlyFunctionV = IsNotNatlMoveOnlyFunction<Functor>::value;
-		template<typename Functor> struct IsNotNatlFunctionRef : TrueType {};
-		template<typename Signature> struct IsNotNatlFunctionRef<FunctionRef<Signature>> : FalseType {};
-		template<typename Functor> constexpr inline Bool IsNotNatlFunctionRefV = FunctionRef<Functor>::value;
+		template<typename Functor>
+		constexpr inline Bool IsNotNatlMoveOnlyFunctionV = IsNotNatlMoveOnlyFunction<Functor>::value;
+		template<typename Functor>
+		struct IsNotNatlFunctionRef : TrueType {};
+		template<typename Signature>
+		struct IsNotNatlFunctionRef<FunctionRef<Signature>> : FalseType {};
+		template<typename Functor>
+		constexpr inline Bool IsNotNatlFunctionRefV = FunctionRef<Functor>::value;
 	} //namespace impl
 	template<typename ReturnType, typename... ArgTypes, Size Capacity, typename Alloc>
 	struct MoveOnlyFunction<ReturnType(ArgTypes...), Capacity, Alloc> final {
@@ -431,9 +450,11 @@ namespace natl {
 
 		constexpr static Size smallBufferSize = function_base::smallBufferSize;
 
-		template<typename> friend struct FunctionRef;
+		template<typename>
+		friend struct FunctionRef;
 
-		template<typename, Size, typename> friend struct Function;
+		template<typename, Size, typename>
+		friend struct Function;
 
 	private:
 		function_base functionBase;
@@ -443,7 +464,8 @@ namespace natl {
 		constexpr MoveOnlyFunction() noexcept : functionBase() {}
 		constexpr MoveOnlyFunction(const MoveOnlyFunction&) noexcept = delete;
 
-		template<Size OtherCap> constexpr MoveOnlyFunction(const MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
+		template<Size OtherCap>
+		constexpr MoveOnlyFunction(const MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
 		template<Size OtherCap>
 		constexpr MoveOnlyFunction(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept
 			: functionBase(forward<decltype(other.functionBase)>(other.functionBase)) {}
@@ -466,7 +488,8 @@ namespace natl {
 
 		template<Size OtherCap>
 		constexpr MoveOnlyFunction& operator=(const MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
-		template<Size OtherCap> constexpr MoveOnlyFunction& operator=(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept {
+		template<Size OtherCap>
+		constexpr MoveOnlyFunction& operator=(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept {
 			functionBase = forward<decltype(other)>(other);
 			return self();
 		}
@@ -602,7 +625,8 @@ namespace natl {
 	template<typename Signature, Size ByteSize, typename Alloc = DefaultAllocator>
 	using MoveOnlyFunctionByteSize = MoveOnlyFunction<Signature, ByteSize - alignof(char*), Alloc>;
 
-	template<typename Signature, typename Alloc = DefaultAllocator> using MoveOnlyFunctionAlloc = MoveOnlyFunctionByteSize<Signature, 32, Alloc>;
+	template<typename Signature, typename Alloc = DefaultAllocator>
+	using MoveOnlyFunctionAlloc = MoveOnlyFunctionByteSize<Signature, 32, Alloc>;
 	template<typename ReturnType, typename... ArgTypes, Size Capacity, typename Alloc>
 	struct Function<ReturnType(ArgTypes...), Capacity, Alloc> final {
 	public:
@@ -614,7 +638,8 @@ namespace natl {
 
 		constexpr static Size smallBufferSize = function_base::smallBufferSize;
 
-		template<typename> friend struct FunctionRef;
+		template<typename>
+		friend struct FunctionRef;
 
 	private:
 		function_base functionBase;
@@ -648,31 +673,37 @@ namespace natl {
 		constexpr Function& self() noexcept { return *this; }
 		constexpr const Function& self() const noexcept { return *this; }
 		//assignment
-		template<Size OtherCap> constexpr Function& operator=(const Function<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(const Function<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept {
 			functionBase = other.functionBase;
 			return self();
 		}
-		template<Size OtherCap> constexpr Function& operator=(Function<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(Function<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept {
 			functionBase = move(other.functionBase);
 			return self();
 		}
-		template<Size OtherCap> constexpr Function& operator=(const Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(const Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>& other) noexcept {
 			functionBase = other.functionBase;
 			return self();
 		}
-		template<Size OtherCap> constexpr Function& operator=(Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept {
 			functionBase = move(other.functionBase);
 			return self();
 		}
 		template<Size OtherCap>
 		constexpr Function& operator=(const MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
-		template<Size OtherCap> constexpr Function& operator=(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept {
 			functionBase = move(other.functionBase);
 			return self();
 		}
 		template<Size OtherCap>
 		constexpr Function& operator=(const MoveOnlyFunction<ReturnType(ArgTypes...) const, OtherCap, Alloc>& other) noexcept = delete;
-		template<Size OtherCap> constexpr Function& operator=(MoveOnlyFunction<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(MoveOnlyFunction<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept {
 			functionBase = move(other.functionBase);
 			return self();
 		}
@@ -732,14 +763,17 @@ namespace natl {
 	public:
 		//constructor
 		constexpr Function() noexcept : functionBase() {}
-		template<Size OtherCap> constexpr Function(const Function<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
-		template<Size OtherCap> constexpr Function(Function<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept = delete;
+		template<Size OtherCap>
+		constexpr Function(const Function<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
+		template<Size OtherCap>
+		constexpr Function(Function<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept = delete;
 		template<Size OtherCap>
 		constexpr Function(const Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>& other) noexcept : functionBase(other.functionBase) {}
 		template<Size OtherCap>
 		constexpr Function(Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept
 			: functionBase(forward<decltype(other.functionBase)>(other.functionBase)) {}
-		template<Size OtherCap> constexpr Function(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) = delete;
+		template<Size OtherCap>
+		constexpr Function(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) = delete;
 		template<Size OtherCap>
 		constexpr Function(MoveOnlyFunction<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept
 			: functionBase(forward<decltype(other.functionBase)>(other.functionBase)) {}
@@ -754,23 +788,29 @@ namespace natl {
 		constexpr Function& self() noexcept { return *this; }
 		constexpr const Function& self() const noexcept { return *this; }
 		//assignment
-		template<Size OtherCap> constexpr Function& operator=(const Function<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
-		template<Size OtherCap> constexpr Function& operator=(Function<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept = delete;
-		template<Size OtherCap> constexpr Function& operator=(const Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(const Function<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
+		template<Size OtherCap>
+		constexpr Function& operator=(Function<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept = delete;
+		template<Size OtherCap>
+		constexpr Function& operator=(const Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>& other) noexcept {
 			functionBase = other.functionBase;
 			return self();
 		}
-		template<Size OtherCap> constexpr Function& operator=(Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(Function<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept {
 			functionBase = forward<decltype(other)>(other);
 			return self();
 		}
 		template<Size OtherCap>
 		constexpr Function& operator=(const MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept = delete;
-		template<Size OtherCap> constexpr Function& operator=(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept = delete;
+		template<Size OtherCap>
+		constexpr Function& operator=(MoveOnlyFunction<ReturnType(ArgTypes...), OtherCap, Alloc>&& other) noexcept = delete;
 
 		template<Size OtherCap>
 		constexpr Function& operator=(const MoveOnlyFunction<ReturnType(ArgTypes...) const, OtherCap, Alloc>& other) noexcept = delete;
-		template<Size OtherCap> constexpr Function& operator=(MoveOnlyFunction<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept {
+		template<Size OtherCap>
+		constexpr Function& operator=(MoveOnlyFunction<ReturnType(ArgTypes...) const, OtherCap, Alloc>&& other) noexcept {
 			functionBase = move(other.functionBase);
 			return self();
 		}
@@ -818,12 +858,15 @@ namespace natl {
 	template<typename Signature, Size ByteSize, typename Alloc = DefaultAllocator>
 	using FunctionByteSize = Function<Signature, ByteSize - alignof(char*), Alloc>;
 
-	template<typename Signature, typename Alloc = DefaultAllocator> using FunctionAlloc = FunctionByteSize<Signature, 32, Alloc>;
+	template<typename Signature, typename Alloc = DefaultAllocator>
+	using FunctionAlloc = FunctionByteSize<Signature, 32, Alloc>;
 	namespace impl {
-		template<typename ReturnType, typename... ArgTypes> struct CallableRefBase {
+		template<typename ReturnType, typename... ArgTypes>
+		struct CallableRefBase {
 			constexpr virtual ReturnType invoke(ArgTypes...) const noexcept = 0;
 		};
-		template<typename Functor, typename ReturnType, typename... ArgTypes> struct CallableRef : public CallableRefBase<ReturnType, ArgTypes...> {
+		template<typename Functor, typename ReturnType, typename... ArgTypes>
+		struct CallableRef : public CallableRefBase<ReturnType, ArgTypes...> {
 			using callable_ref_base = CallableBase<ReturnType, ArgTypes...>;
 
 		private:
@@ -834,7 +877,8 @@ namespace natl {
 			constexpr ~CallableRef() noexcept = default;
 			constexpr ReturnType invoke(ArgTypes... args) const noexcept override { return functor(forward<ArgTypes>(args)...); }
 		};
-		template<typename ReturnType, typename... ArgTypes> struct ConstexprCallableRefBase {
+		template<typename ReturnType, typename... ArgTypes>
+		struct ConstexprCallableRefBase {
 			using invoke_function_type = ReturnType (*)(ConstexprCallableRefBase*, ArgTypes...) noexcept;
 			using destory_function_type = void (*)(ConstexprCallableRefBase*) noexcept;
 			constexpr virtual invoke_function_type getInvokeFunction() const noexcept = 0;
@@ -872,8 +916,10 @@ namespace natl {
 			callable,
 			constexprCallable,
 		};
-		template<typename Signature> struct FunctionRefBase {};
-		template<typename ReturnType, typename... ArgTypes> struct FunctionRefBase<ReturnType(ArgTypes...)> final {
+		template<typename Signature>
+		struct FunctionRefBase {};
+		template<typename ReturnType, typename... ArgTypes>
+		struct FunctionRefBase<ReturnType(ArgTypes...)> final {
 		public:
 			using result_type = ReturnType;
 			using arg_types = TypePack<ArgTypes...>;
@@ -1093,8 +1139,10 @@ namespace natl {
 			}
 		};
 	} //namespace impl
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyCompareableV<impl::FunctionRefBase<ReturnType(ArgTypes...)>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyRelocatableV<impl::FunctionRefBase<ReturnType(ArgTypes...)>> : TrueType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyCompareableV<impl::FunctionRefBase<ReturnType(ArgTypes...)>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyRelocatableV<impl::FunctionRefBase<ReturnType(ArgTypes...)>> : TrueType {};
 	template<typename ReturnType, typename... ArgTypes>
 	struct IsTriviallyConstructibleV<impl::FunctionRefBase<ReturnType(ArgTypes...)>> : TrueType {};
 	template<typename ReturnType, typename... ArgTypes>
@@ -1107,7 +1155,8 @@ namespace natl {
 	struct IsTriviallyConstRefAssignableV<impl::FunctionRefBase<ReturnType(ArgTypes...)>> : FalseType {};
 	template<typename ReturnType, typename... ArgTypes>
 	struct IsTriviallyMoveAssignableV<impl::FunctionRefBase<ReturnType(ArgTypes...)>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct FunctionRef<ReturnType(ArgTypes...)> final {
+	template<typename ReturnType, typename... ArgTypes>
+	struct FunctionRef<ReturnType(ArgTypes...)> final {
 	public:
 		using function_ref_base = impl::FunctionRefBase<ReturnType(ArgTypes...)>;
 		using result_type = function_ref_base::result_type;
@@ -1158,7 +1207,8 @@ namespace natl {
 			functionRefBase = other.functionBase;
 			return self();
 		}
-		template<Size OtherCap, typename Alloc> constexpr FunctionRef& operator=(Function<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept {
+		template<Size OtherCap, typename Alloc>
+		constexpr FunctionRef& operator=(Function<ReturnType(ArgTypes...), OtherCap, Alloc>& other) noexcept {
 			functionRefBase = other.functionBase;
 			return self();
 		}
@@ -1188,15 +1238,24 @@ namespace natl {
 			self() = move(temp);
 		}
 	};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyCompareableV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyRelocatableV<FunctionRef<ReturnType(ArgTypes...)>> : TrueType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyConstructibleV<FunctionRef<ReturnType(ArgTypes...)>> : TrueType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyDestructibleV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyConstRefConstructibleV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyMoveConstructibleV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyConstRefAssignableV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyMoveAssignableV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct FunctionRef<ReturnType(ArgTypes...) const> final {
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyCompareableV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyRelocatableV<FunctionRef<ReturnType(ArgTypes...)>> : TrueType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyConstructibleV<FunctionRef<ReturnType(ArgTypes...)>> : TrueType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyDestructibleV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyConstRefConstructibleV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyMoveConstructibleV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyConstRefAssignableV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyMoveAssignableV<FunctionRef<ReturnType(ArgTypes...)>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct FunctionRef<ReturnType(ArgTypes...) const> final {
 	public:
 		using function_ref_base = impl::FunctionRefBase<ReturnType(ArgTypes...)>;
 		using result_type = function_ref_base::result_type;
@@ -1272,20 +1331,26 @@ namespace natl {
 			self() = move(temp);
 		}
 	};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyCompareableV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyRelocatableV<FunctionRef<ReturnType(ArgTypes...) const>> : TrueType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyConstructibleV<FunctionRef<ReturnType(ArgTypes...) const>> : TrueType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyDestructibleV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyCompareableV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyRelocatableV<FunctionRef<ReturnType(ArgTypes...) const>> : TrueType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyConstructibleV<FunctionRef<ReturnType(ArgTypes...) const>> : TrueType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyDestructibleV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
 	template<typename ReturnType, typename... ArgTypes>
 	struct IsTriviallyConstRefConstructibleV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
 	template<typename ReturnType, typename... ArgTypes>
 	struct IsTriviallyMoveConstructibleV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
 	template<typename ReturnType, typename... ArgTypes>
 	struct IsTriviallyConstRefAssignableV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
-	template<typename ReturnType, typename... ArgTypes> struct IsTriviallyMoveAssignableV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
+	template<typename ReturnType, typename... ArgTypes>
+	struct IsTriviallyMoveAssignableV<FunctionRef<ReturnType(ArgTypes...) const>> : FalseType {};
 #ifdef NATL_COMPILER_MSVC
 #pragma warning(pop)
 #endif // NATL_COMPILER_MSVC
-	template<typename... ArgTypes> void emptyFunction(ArgTypes&&... args) {
+	template<typename... ArgTypes>
+	void emptyFunction(ArgTypes&&... args) {
 	}
 } //namespace natl

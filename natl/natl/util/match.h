@@ -13,7 +13,8 @@ namespace natl {
 			return matched;
 		}
 	} //namespace impl
-	template<typename TypeKind, typename... Types, typename Predicate> constexpr Bool matchType(TypeKind kind, Predicate&& predicate) noexcept {
+	template<typename TypeKind, typename... Types, typename Predicate>
+	constexpr Bool matchType(TypeKind kind, Predicate&& predicate) noexcept {
 		return impl::matchType(kind, forward<Predicate>(predicate), TypePack<Types...> {});
 	}
 } //namespace natl

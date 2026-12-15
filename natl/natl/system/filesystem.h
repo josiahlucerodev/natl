@@ -33,7 +33,8 @@ namespace natl {
 		return character == '\\' || character == '/';
 	}
 	namespace impl {
-		template<typename CharType> struct BasePathView {
+		template<typename CharType>
+		struct BasePathView {
 		public:
 			using path_view_type = BasePathView<Ascii>;
 			using const_path_view_type = BasePathView<const Ascii>;
@@ -579,7 +580,8 @@ namespace natl {
 	} //namespace impl
 	using PathView = impl::BasePathView<Ascii>;
 	using ConstPathView = impl::BasePathView<const Ascii>;
-	template<typename CharType> struct IsCopyableStorageDstT<impl::BasePathView<CharType>> : TrueType {};
+	template<typename CharType>
+	struct IsCopyableStorageDstT<impl::BasePathView<CharType>> : TrueType {};
 
 	enum struct PathFormat {
 		nativeFormat,
@@ -631,7 +633,8 @@ namespace natl {
 		constexpr BasePath() noexcept = default;
 		constexpr BasePath(const BasePath& other) noexcept : pathStorage(other.pathStorage) {}
 		constexpr BasePath(BasePath&& other) noexcept : pathStorage(natl::move(other.pathStorage)) {}
-		template<Size OtherBufferSize> constexpr BasePath(const BasePath<OtherBufferSize, Alloc>& other) noexcept : pathStorage(other.pathStorage) {}
+		template<Size OtherBufferSize>
+		constexpr BasePath(const BasePath<OtherBufferSize, Alloc>& other) noexcept : pathStorage(other.pathStorage) {}
 		template<Size OtherBufferSize>
 		constexpr BasePath(BasePath<OtherBufferSize, Alloc>&& other) noexcept : pathStorage(natl::move(other.pathStorage)) {}
 		constexpr BasePath(string_type&& source, const PathFormat format = autoFormat) noexcept : pathStorage(natl::move(source)) {
@@ -674,11 +677,13 @@ namespace natl {
 			pathStorage = natl::move(other.pathStorage);
 			return self();
 		}
-		template<Size OtherBufferSize> constexpr BasePath& operator=(const BasePath<OtherBufferSize, Alloc>& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BasePath& operator=(const BasePath<OtherBufferSize, Alloc>& other) noexcept {
 			pathStorage = other.pathStorage;
 			return self();
 		}
-		template<Size OtherBufferSize> constexpr BasePath& operator=(BasePath<OtherBufferSize, Alloc>&& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BasePath& operator=(BasePath<OtherBufferSize, Alloc>&& other) noexcept {
 			pathStorage = natl::move(other.pathStorage);
 			return self();
 		}
@@ -750,7 +755,8 @@ namespace natl {
 			pathStorage += other.toStringView().substr(otherRootNameSize);
 			return self();
 		}
-		template<Size OtherBufferSize> constexpr BasePath& operator/=(const BasePath<OtherBufferSize>& other) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BasePath& operator/=(const BasePath<OtherBufferSize>& other) noexcept {
 			return self() /= other.toPathView();
 		}
 		template<typename StringViewLike>
@@ -760,7 +766,10 @@ namespace natl {
 		}
 		constexpr BasePath& operator/=(const Ascii* other) noexcept { return self() /= const_string_view_type(other); }
 		constexpr BasePath& append(const const_path_view_type& other) noexcept { return self() /= other; }
-		template<Size OtherBufferSize> constexpr BasePath& append(const BasePath<OtherBufferSize>& other) noexcept { return self() /= other; }
+		template<Size OtherBufferSize>
+		constexpr BasePath& append(const BasePath<OtherBufferSize>& other) noexcept {
+			return self() /= other;
+		}
 		template<typename StringViewLike>
 			requires(IsStringViewLike<StringViewLike, const Ascii>)
 		constexpr BasePath& append(const StringViewLike& source) noexcept {
@@ -847,7 +856,8 @@ namespace natl {
 			removeFilename();
 			return self() /= replacement;
 		}
-		template<Size OtherBufferSize> constexpr BasePath& replaceFilename(const BasePath<OtherBufferSize>& replacement) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BasePath& replaceFilename(const BasePath<OtherBufferSize>& replacement) noexcept {
 			removeFilename();
 			return self() /= replacement;
 		}
@@ -865,7 +875,8 @@ namespace natl {
 			pathStorage += replacement.toStringView();
 			return self();
 		}
-		template<Size OtherBufferSize> constexpr BasePath& replaceExtension(const BasePath<OtherBufferSize>& replacement) noexcept {
+		template<Size OtherBufferSize>
+		constexpr BasePath& replaceExtension(const BasePath<OtherBufferSize>& replacement) noexcept {
 			return replaceExtension(replacement.toPathView());
 		}
 		template<typename StringViewLike>
@@ -874,31 +885,38 @@ namespace natl {
 			return replaceFilename(BasePath(replacement));
 		}
 		//compare
-		template<Size RhsBufferSize> constexpr Bool operator==(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize>
+		constexpr Bool operator==(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() == rhs.toPathView();
 		}
-		template<Size RhsBufferSize> constexpr Bool operator!=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize>
+		constexpr Bool operator!=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() != rhs.toPathView();
 		}
-		template<Size RhsBufferSize> constexpr Bool operator<(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize>
+		constexpr Bool operator<(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() < rhs.toPathView();
 		}
-		template<Size RhsBufferSize> constexpr Bool operator<=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize>
+		constexpr Bool operator<=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() <= rhs.toPathView();
 		}
-		template<Size RhsBufferSize> constexpr Bool operator>(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize>
+		constexpr Bool operator>(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() > rhs.toPathView();
 		}
-		template<Size RhsBufferSize> constexpr Bool operator>=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize>
+		constexpr Bool operator>=(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() >= rhs.toPathView();
 		}
-		template<Size RhsBufferSize> constexpr auto operator<=>(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
+		template<Size RhsBufferSize>
+		constexpr auto operator<=>(const BasePath<RhsBufferSize, Alloc>& rhs) const noexcept {
 			const BasePath& lhs = self();
 			return lhs.toPathView() <=> rhs.toPathView();
 		}

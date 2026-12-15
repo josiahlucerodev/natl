@@ -32,7 +32,8 @@ struct StructMembers4 : natl::AggregateConstructorMixin<StructMembers4>, natl::C
 };
 struct MixinTestSuite : public natl::TestSuite<MixinTestSuite> {};
 using namespace natl::literals;
-template<typename test_suite_type = AlgorithmTestSuite> struct MixinTestSuiteTests {
+template<typename test_suite_type = AlgorithmTestSuite>
+struct MixinTestSuiteTests {
 	constexpr static void equalityMixinTests(test_suite_type& ts) noexcept {
 		{
 			StructMembers1 sm1_1 = StructMembers1::construct("1");

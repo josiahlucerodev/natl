@@ -9,7 +9,8 @@
 #include <natl/util/allocator.h>
 #include <natl/util/test.h>
 struct AllocatorTestSuite : public natl::TestSuite<AllocatorTestSuite> {};
-template<typename test_suite_type = AllocatorTestSuite> struct AllocatorTestSuiteTests {
+template<typename test_suite_type = AllocatorTestSuite>
+struct AllocatorTestSuiteTests {
 	constexpr static void standardAllocTest(test_suite_type& ts) noexcept {
 		using alloc = natl::StandardAllocator<>;
 		natl::ByteAllocResult allocResult {};

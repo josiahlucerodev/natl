@@ -89,10 +89,12 @@ namespace natl {
 		constexpr static TemplateStringLiteral name = Name;
 		constexpr static EnumType value = Value;
 	};
-	template<TemplateStringLiteral Name, typename EnumType, EnumType Value> struct Formatter<EnumValueInfoType<Name, EnumType, Value>> {
+	template<TemplateStringLiteral Name, typename EnumType, EnumType Value>
+	struct Formatter<EnumValueInfoType<Name, EnumType, Value>> {
 		using value_type = EnumValueInfoType<Name, EnumType, Value>;
 		using formattable_type_info = void;
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, value_type = value_type {}) noexcept {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, value_type = value_type {}) noexcept {
 			rawFormat<OutputIter>(outputIter, Name.toStringView());
 			rawFormat<OutputIter>(outputIter, '(');
 			rawFormat<OutputIter>(outputIter, toUnderlying<EnumType>(Value));
@@ -108,9 +110,11 @@ namespace natl {
 		ConstAsciiStringView name;
 		EnumType value;
 	};
-	template<typename EnumType> struct Formatter<EnumValueInfo<EnumType>> {
+	template<typename EnumType>
+	struct Formatter<EnumValueInfo<EnumType>> {
 		using value_type = EnumValueInfo<EnumType>;
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const value_type& value) noexcept {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const value_type& value) noexcept {
 			rawFormat<OutputIter>(outputIter, value.name);
 			rawFormat<OutputIter>(outputIter, '(');
 			rawFormat<OutputIter>(outputIter, value.value);
@@ -118,12 +122,14 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<typename EnumType> struct StandardEnumTraitInfo {
+	template<typename EnumType>
+	struct StandardEnumTraitInfo {
 		using underlying_type = UnderlyingType<EnumType>;
 		underlying_type startValue;
 		EnumValueFlag enumValueFlag;
 	};
-	template<typename EnumType> consteval StandardEnumTraitInfo<EnumType> getStandardEnumTraitInfo() noexcept {
+	template<typename EnumType>
+	consteval StandardEnumTraitInfo<EnumType> getStandardEnumTraitInfo() noexcept {
 		if constexpr (!testIfValidEnumValue<EnumType, 0>()) {
 			if constexpr (!testIfValidEnumValue<EnumType, 1>()) {
 				return StandardEnumTraitInfo<EnumType> {0, EnumValueFlag::unknown};
@@ -167,16 +173,22 @@ namespace natl {
 	};
 	template<typename EnumType>
 	concept IsSequentialEnumC = IsEnumC<EnumType> && EnumTraits<EnumType>::enumValueFlag == EnumValueFlag::sequential;
-	template<typename EnumType> constexpr inline Bool IsSequentialEnum = IsSequentialEnumC<EnumType>;
-	template<typename EnumType> struct IsSequentialEnumV : BoolConstant<IsSequentialEnumC<EnumType>> {};
+	template<typename EnumType>
+	constexpr inline Bool IsSequentialEnum = IsSequentialEnumC<EnumType>;
+	template<typename EnumType>
+	struct IsSequentialEnumV : BoolConstant<IsSequentialEnumC<EnumType>> {};
 	template<typename EnumType>
 	concept IsBitFlagsEnumC = IsEnumC<EnumType> && EnumTraits<EnumType>::enumValueFlag == EnumValueFlag::bitFlags;
-	template<typename EnumType> constexpr inline Bool IsBitFlagsEnum = IsBitFlagsEnumC<EnumType>;
-	template<typename EnumType> struct IsBitFlagsEnumV : BoolConstant<IsBitFlagsEnumC<EnumType>> {};
+	template<typename EnumType>
+	constexpr inline Bool IsBitFlagsEnum = IsBitFlagsEnumC<EnumType>;
+	template<typename EnumType>
+	struct IsBitFlagsEnumV : BoolConstant<IsBitFlagsEnumC<EnumType>> {};
 	template<typename EnumType>
 	concept EnumTraitHasAllValuesC = IsEnumC<EnumType> && requires() { typename EnumTraits<EnumType>::all_values; };
-	template<typename EnumType> constexpr inline Bool EnumTraitHasAllValues = EnumTraitHasAllValuesC<EnumType>;
-	template<typename EnumType> struct EnumTraitHasAllValuesV : BoolConstant<EnumTraitHasAllValuesC<EnumType>> {};
+	template<typename EnumType>
+	constexpr inline Bool EnumTraitHasAllValues = EnumTraitHasAllValuesC<EnumType>;
+	template<typename EnumType>
+	struct EnumTraitHasAllValuesV : BoolConstant<EnumTraitHasAllValuesC<EnumType>> {};
 	//sequential enum value in range
 	namespace impl {
 		template<typename EnumType, EnumType Start, EnumType End>
@@ -269,13 +281,15 @@ namespace natl {
 	using BitFlagEnumValuesInIndexRange = decltype(impl::getBitFlagEnumsInIndexRange<EnumType, Base, StartIndex, EndIndex>());
 	//default enum evaluation
 	namespace impl {
-		template<typename EnumType, Size Count> consteval Size countDefaultSequentialEnumValues() noexcept {
+		template<typename EnumType, Size Count>
+		consteval Size countDefaultSequentialEnumValues() noexcept {
 			if constexpr (testIfValidEnumValue<EnumType, Count>()) {
 				return countDefaultSequentialEnumValues<EnumType, Count + 1>();
 			}
 			return Count;
 		}
-		template<typename EnumType, Size Count> consteval Size countDefaultBitFlagEnumValues() noexcept {
+		template<typename EnumType, Size Count>
+		consteval Size countDefaultBitFlagEnumValues() noexcept {
 			constexpr Size index = Count;
 			constexpr UnderlyingType<EnumType> value =
 				generateBitFlagEnumTestValue<EnumType, fromUnderlying<EnumType>(EnumTraits<EnumType>::startValue), index>;
@@ -316,7 +330,8 @@ namespace natl {
 		using DefaultBitFlagEnumValue =
 			EnumValueInfoType<NATL_MAKE_TEMPLATE_STRING_LITERAL_FROM_STRING_VIEW(getNameOfEnumValue<static_cast<EnumType>(Value)>()), EnumType,
 				fromUnderlying<EnumType>(Value)>;
-		template<typename EnumType> consteval auto getDefaultEnumValues() noexcept {
+		template<typename EnumType>
+		consteval auto getDefaultEnumValues() noexcept {
 			constexpr Size numOfEnumValues = getDefaultNumberOfEnumValue<EnumType>();
 			return []<Size... Indices>(IndexSequence<Indices...>) {
 				if constexpr (IsSequentialEnumC<EnumType>) {
@@ -349,11 +364,14 @@ namespace natl {
 	template<typename EnumType>
 	concept HasEnumValuesC = (IsSequentialEnumC<EnumType> || IsBitFlagsEnumC<EnumType> || EnumTraitHasAllValuesC<EnumType>) &&
 	                         requires() { typename EnumValues<EnumType>; };
-	template<typename EnumType> constexpr inline Bool HasEnumValues = HasEnumValuesC<EnumType>;
-	template<typename EnumType> struct HasEnumValuesV : BoolConstant<HasEnumValuesC<EnumType>> {};
+	template<typename EnumType>
+	constexpr inline Bool HasEnumValues = HasEnumValuesC<EnumType>;
+	template<typename EnumType>
+	struct HasEnumValuesV : BoolConstant<HasEnumValuesC<EnumType>> {};
 	//enum value as array
 	namespace impl {
-		template<typename EnumType, typename EnumInfo> constexpr EnumValueInfo<EnumType> getEnumValuesAsArrayElement() noexcept {
+		template<typename EnumType, typename EnumInfo>
+		constexpr EnumValueInfo<EnumType> getEnumValuesAsArrayElement() noexcept {
 			EnumValueInfo<EnumType> enumInfo;
 			enumInfo.name = getNameOfEnumValue<static_cast<EnumType>(EnumInfo::value)>();
 			enumInfo.value = EnumInfo::value;
@@ -375,7 +393,8 @@ namespace natl {
 	template<typename EnumType>
 		requires(IsEnumC<EnumType> && HasEnumValuesC<EnumType> && (IsSequentialEnumC<EnumType> || IsBitFlagsEnumC<EnumType>) )
 	struct EnumOperations {
-		template<typename DynStringType> constexpr static natl::Bool toStringToDst(DynStringType& dst, const EnumType& value) noexcept {
+		template<typename DynStringType>
+		constexpr static natl::Bool toStringToDst(DynStringType& dst, const EnumType& value) noexcept {
 			constexpr auto arrayOfEnumValues = getEnumValuesAsArray<EnumType>();
 			if constexpr (IsSequentialEnumC<EnumType>) {
 				for (Size i = 0; i < arrayOfEnumValues.size(); i++) {
@@ -410,7 +429,8 @@ namespace natl {
 				return foundValue;
 			}
 		}
-		template<typename DynStringType> constexpr static natl::Option<EnumType> fromString(const DynStringType& src) noexcept {
+		template<typename DynStringType>
+		constexpr static natl::Option<EnumType> fromString(const DynStringType& src) noexcept {
 			constexpr auto arrayOfEnumValues = getEnumValuesAsArray<EnumType>();
 			if constexpr (IsSequentialEnumC<EnumType>) {
 				for (Size i = 0; i < arrayOfEnumValues.size(); i++) {
@@ -480,8 +500,10 @@ namespace natl {
 	};
 	template<typename EnumType>
 	concept HasEnumOperationsC = requires() { typename EnumOperations<EnumType>; };
-	template<typename EnumType> constexpr inline Bool HasEnumOperations = HasEnumOperationsC<EnumType>;
-	template<typename EnumType> struct HasEnumOperationsV : BoolConstant<HasEnumOperationsC<EnumType>> {};
+	template<typename EnumType>
+	constexpr inline Bool HasEnumOperations = HasEnumOperationsC<EnumType>;
+	template<typename EnumType>
+	struct HasEnumOperationsV : BoolConstant<HasEnumOperationsC<EnumType>> {};
 	template<typename EnumType, typename DynStringType = natl::String256>
 		requires(HasEnumOperationsC<EnumType>)
 	constexpr DynStringType enumToStringToDst(DynStringType& dst, const EnumType& value) noexcept {

@@ -12,7 +12,8 @@
 #include "../util/typeTraits.h"
 //@export
 namespace natl {
-	template<typename DataType> struct [[nodiscard]] Generator {
+	template<typename DataType>
+	struct [[nodiscard]] Generator {
 	public:
 		using value_type = DataType;
 		using reference = DataType&;
@@ -48,7 +49,8 @@ namespace natl {
 				valuePtr = addressof(value);
 				return SuspendAlways {};
 			}
-			template<typename U> SuspendNever await_transform(U&& value) noexcept = delete;
+			template<typename U>
+			SuspendNever await_transform(U&& value) noexcept = delete;
 			[[noreturn]] void unhandled_exception() noexcept { natl::terminate(); }
 			void return_void() noexcept {}
 			reference value() const noexcept { return static_cast<reference>(*valuePtr); }

@@ -9,7 +9,8 @@
 #include <natl/container/functionCache.h>
 #include <natl/util/test.h>
 struct FunctionCacheTestSuite : public natl::TestSuite<FunctionCacheTestSuite> {};
-template<typename test_suite_type = FunctionCacheTestSuite> struct FunctionCacheTestSuiteTests {
+template<typename test_suite_type = FunctionCacheTestSuite>
+struct FunctionCacheTestSuiteTests {
 	constexpr static void cacheTest(test_suite_type& ts) noexcept {
 		natl::FunctionCache<natl::Size(natl::Size)> functionCache([](natl::Size a) -> natl::Size { return 4 + a; });
 		functionCache.bindArguments(2);

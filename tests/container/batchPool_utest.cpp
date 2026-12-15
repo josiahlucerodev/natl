@@ -16,7 +16,8 @@ struct BaseBatchPoolTestSuite : public natl::TestSuite<BaseBatchPoolTestSuite<Ba
 	using batch_pool_type = BatchPoolType;
 	constexpr inline static natl::Size dealloc = Dealloc;
 };
-template<typename test_suite_type = BaseBatchPoolTestSuite<natl::MonotonicBatchPool<natl::String, 10>, false>> struct BaseBatchPoolTestSuiteTests {
+template<typename test_suite_type = BaseBatchPoolTestSuite<natl::MonotonicBatchPool<natl::String, 10>, false>>
+struct BaseBatchPoolTestSuiteTests {
 	using batch_pool_type = test_suite_type::batch_pool_type;
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		const natl::Size count = ts.compileOrRun(10, 1'000);

@@ -9,7 +9,8 @@
 #include <natl/util/memory.h>
 #include <natl/util/test.h>
 struct MemoryTestSuite : public natl::TestSuite<MemoryTestSuite> {};
-template<typename test_suite_type = MemoryTestSuite> struct MemoryTestSuiteTests {
+template<typename test_suite_type = MemoryTestSuite>
+struct MemoryTestSuiteTests {
 	static void allocateTest(test_suite_type& ts) noexcept {
 		natl::ByteAllocResult result = natl::osMemoryAllocate(1, 1, natl::AllocateFlags::zeroed, natl::pageSize);
 		ts.assertNotNull(result.mPtr);

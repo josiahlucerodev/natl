@@ -15,8 +15,10 @@
 #include "typeTraits.h"
 //@export
 namespace natl {
-	template<typename... DataType> struct Tuple;
-	template<> struct Tuple<> {
+	template<typename... DataType>
+	struct Tuple;
+	template<>
+	struct Tuple<> {
 	public:
 		//special
 		constexpr Size hash() const noexcept { return 0; }
@@ -30,7 +32,8 @@ namespace natl {
 		constexpr Bool operator>=(const Tuple<>&) const noexcept { return true; }
 		constexpr StrongOrdering operator<=>(const Tuple<>&) const noexcept { return StrongOrdering::equal; }
 	};
-	template<typename FirstDataType, typename... RestDataTypes> struct Tuple<FirstDataType, RestDataTypes...> {
+	template<typename FirstDataType, typename... RestDataTypes>
+	struct Tuple<FirstDataType, RestDataTypes...> {
 	public:
 		using first_value_type = FirstDataType;
 		using rest_value_types = TypePack<RestDataTypes...>;
@@ -82,7 +85,8 @@ namespace natl {
 		}
 
 	private:
-		template<Size Index, typename ReturnType> constexpr ReturnType& internalGet() noexcept {
+		template<Size Index, typename ReturnType>
+		constexpr ReturnType& internalGet() noexcept {
 			if constexpr (Index == 0) {
 				return first;
 			} else {
@@ -91,7 +95,8 @@ namespace natl {
 				}
 			}
 		}
-		template<Size Index, typename ReturnType> constexpr const ReturnType& internalGet() const noexcept {
+		template<Size Index, typename ReturnType>
+		constexpr const ReturnType& internalGet() const noexcept {
 			if constexpr (Index == 0) {
 				return first;
 			} else {
@@ -100,7 +105,8 @@ namespace natl {
 				}
 			}
 		}
-		template<Size Index> constexpr static Size internalGetOffsetOf() noexcept {
+		template<Size Index>
+		constexpr static Size internalGetOffsetOf() noexcept {
 			if constexpr (Index == 0) {
 				return 0;
 			} else {
@@ -170,7 +176,8 @@ namespace natl {
 			return internalHash(self(), MakeIndexSequence<tupleSize>());
 		}
 
-		template<typename... OtherDataTypes> friend struct Tuple;
+		template<typename... OtherDataTypes>
+		friend struct Tuple;
 		//compare
 		template<typename... RhsDataTypes>
 			requires(tupleSize == sizeof...(RhsDataTypes) && IsOneWayEqualTestable<FirstDataType, typename Tuple<RhsDataTypes...>::first_value_type>)
@@ -234,13 +241,16 @@ namespace natl {
 			return lhs.rest <=> rhs.rest;
 		}
 	}
-	template<typename... DataTypes> constexpr Tuple<Decay<DataTypes>...> makeTuple(DataTypes&&... args) {
+	template<typename... DataTypes>
+	constexpr Tuple<Decay<DataTypes>...> makeTuple(DataTypes&&... args) {
 		return Tuple<Decay<DataTypes>...>(natl::forward<DataTypes>(args)...);
 	}
-	template<typename... Args> constexpr Tuple<Args&...> tie(Args&... args) noexcept {
+	template<typename... Args>
+	constexpr Tuple<Args&...> tie(Args&... args) noexcept {
 		return {args...};
 	}
-	template<typename... Types> constexpr Tuple<Types&&...> forwardAsTuple(Types&&... args) noexcept {
+	template<typename... Types>
+	constexpr Tuple<Types&&...> forwardAsTuple(Types&&... args) noexcept {
 		return std::tuple<Types&&...>(natl::forward<Types>(args)...);
 	}
 	//tuple size
@@ -248,54 +258,74 @@ namespace natl {
 	concept HasStdTupleSizeC = requires() {
 		{ std::tuple_size<Type>::value } -> ConvertibleTo<Size>;
 	};
-	template<typename Type> struct HasStdTupleSizeV : BoolConstant<HasStdTupleSizeC<Type>> {};
-	template<typename Type> constexpr inline Bool HasStdTupleSize = HasStdTupleSizeC<Type>;
-	template<typename Type> struct TupleSizeV {};
-	template<typename Type> constexpr inline Size TupleSize = TupleSizeV<Decay<Type>>::value;
+	template<typename Type>
+	struct HasStdTupleSizeV : BoolConstant<HasStdTupleSizeC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool HasStdTupleSize = HasStdTupleSizeC<Type>;
+	template<typename Type>
+	struct TupleSizeV {};
+	template<typename Type>
+	constexpr inline Size TupleSize = TupleSizeV<Decay<Type>>::value;
 
 	template<typename Type>
 	concept HasTupleSizeC = requires() {
 		{ TupleSizeV<Type>::value } -> ConvertibleTo<Size>;
 	};
-	template<typename Type> struct HasTupleSizeV : BoolConstant<HasTupleSizeC<Type>> {};
-	template<typename Type> constexpr inline Bool HasTupleSize = HasTupleSizeC<Type>;
+	template<typename Type>
+	struct HasTupleSizeV : BoolConstant<HasTupleSizeC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool HasTupleSize = HasTupleSizeC<Type>;
 	template<typename Type>
 		requires(HasStdTupleSizeC<Type>)
 	struct TupleSizeV<Type> : IntegralConstant<Size, std::tuple_size<Type>::value> {};
 	//tuple element
 	template<typename Type>
 	concept HasStdTupleElementC = requires() { typename std::tuple_element<0, Type>::type; };
-	template<typename Type> struct HasStdTupleElementV : BoolConstant<HasStdTupleElementC<Type>> {};
-	template<typename Type> constexpr inline Bool HasStdTupleElement = HasStdTupleElementC<Type>;
+	template<typename Type>
+	struct HasStdTupleElementV : BoolConstant<HasStdTupleElementC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool HasStdTupleElement = HasStdTupleElementC<Type>;
 
-	template<Size Index, typename Type> struct TupleElementT;
-	template<Size Index, typename TupleType> using TupleElement = TupleElementT<Index, Decay<TupleType>>::type;
+	template<Size Index, typename Type>
+	struct TupleElementT;
+	template<Size Index, typename TupleType>
+	using TupleElement = TupleElementT<Index, Decay<TupleType>>::type;
 
 	template<typename Type>
 	concept HasTupleElementC = requires() { typename TupleElementT<0, Type>::type; };
-	template<typename Type> struct HasTupleElementV : BoolConstant<HasTupleElementC<Type>> {};
-	template<typename Type> constexpr inline Bool HasTupleElement = HasTupleElementC<Type>;
+	template<typename Type>
+	struct HasTupleElementV : BoolConstant<HasTupleElementC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool HasTupleElement = HasTupleElementC<Type>;
 
 	template<Size Index, typename Type>
 	concept HasTupleElementAtC = requires() { typename TupleElementT<Index, Type>::type; };
-	template<Size Index, typename Type> struct HasTupleElementAtV : BoolConstant<HasTupleElementAtC<Index, Type>> {};
-	template<Size Index, typename Type> constexpr inline Bool HasTupleElementAt = HasTupleElementAtC<Index, Type>;
+	template<Size Index, typename Type>
+	struct HasTupleElementAtV : BoolConstant<HasTupleElementAtC<Index, Type>> {};
+	template<Size Index, typename Type>
+	constexpr inline Bool HasTupleElementAt = HasTupleElementAtC<Index, Type>;
 	template<Size Index, typename Type>
 		requires(HasStdTupleSizeC<Type>)
 	struct TupleElementT<Index, Type> : std::tuple_element<0, Type> {};
 
 	//get tuple element
-	template<typename Type> struct GetTupleElement;
+	template<typename Type>
+	struct GetTupleElement;
 
 	template<typename Type>
 	concept HasGetTupleElementC = requires() { GetTupleElement<Type>::get; };
-	template<typename Type> struct HasGetTupleElementV : BoolConstant<HasGetTupleElementC<Type>> {};
-	template<typename Type> constexpr inline Bool HasGetTupleElement = HasGetTupleElementC<Type>;
-	template<typename... Types> struct TupleSizeV<Tuple<Types...>> : IntegralConstant<Size, sizeof...(Types)> {};
-	template<Size Index, typename... DataTypes> struct TupleElementT<Index, Tuple<DataTypes...>> {
+	template<typename Type>
+	struct HasGetTupleElementV : BoolConstant<HasGetTupleElementC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool HasGetTupleElement = HasGetTupleElementC<Type>;
+	template<typename... Types>
+	struct TupleSizeV<Tuple<Types...>> : IntegralConstant<Size, sizeof...(Types)> {};
+	template<Size Index, typename... DataTypes>
+	struct TupleElementT<Index, Tuple<DataTypes...>> {
 		using type = TypePackNthElement<Index, typename Tuple<DataTypes...>::value_types>;
 	};
-	template<typename... Types> struct GetTupleElement<Tuple<Types...>> {
+	template<typename... Types>
+	struct GetTupleElement<Tuple<Types...>> {
 		template<Size Index>
 			requires(Index < sizeof...(Types))
 		constexpr static const auto& get(const Tuple<Types...>& value) noexcept {
@@ -313,17 +343,22 @@ namespace natl {
 			return invokeFunction(natl::forward<Functor>(functor), tuple.template get<Indices>()...);
 		}
 	} //namespace impl
-	template<typename Functor, typename Tuple> constexpr decltype(auto) callFunctionWithTuple(Functor&& functor, Tuple&& tuple) noexcept {
+	template<typename Functor, typename Tuple>
+	constexpr decltype(auto) callFunctionWithTuple(Functor&& functor, Tuple&& tuple) noexcept {
 		return impl::callFunctionWithTupleImpl(natl::forward<Functor>(functor), natl::forward<Tuple>(tuple), MakeIndexSequence<TupleSize<Tuple>> {});
 	}
 } //namespace natl
 namespace std {
-	template<typename... DataTypes> struct tuple_size<natl::Tuple<DataTypes...>> : natl::IntegralConstant<natl::Size, sizeof...(DataTypes)> {};
-	template<> struct tuple_size<natl::Tuple<>> : natl::IntegralConstant<natl::Size, 0> {};
-	template<natl::StdSize Index, typename... DataTypes> struct tuple_element<Index, natl::Tuple<DataTypes...>> {
+	template<typename... DataTypes>
+	struct tuple_size<natl::Tuple<DataTypes...>> : natl::IntegralConstant<natl::Size, sizeof...(DataTypes)> {};
+	template<>
+	struct tuple_size<natl::Tuple<>> : natl::IntegralConstant<natl::Size, 0> {};
+	template<natl::StdSize Index, typename... DataTypes>
+	struct tuple_element<Index, natl::Tuple<DataTypes...>> {
 		using type = natl::TupleElement<Index, natl::Tuple<DataTypes...>>;
 	};
-	template<natl::StdSize Index> struct tuple_element<Index, natl::Tuple<>> {
+	template<natl::StdSize Index>
+	struct tuple_element<Index, natl::Tuple<>> {
 		using type = void;
 	};
 } //namespace std

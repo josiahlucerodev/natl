@@ -11,19 +11,23 @@
 #include "stringView.h"
 //@export
 namespace natl {
-	template<typename... DataTypes> struct VariantStorage {
+	template<typename... DataTypes>
+	struct VariantStorage {
 		//this is need for the other function to parse
-		template<Size Index, typename ReturnType> constexpr ReturnType& getRef() = delete;
+		template<Size Index, typename ReturnType>
+		constexpr ReturnType& getRef() = delete;
 	};
 	namespace impl {
-		template<typename LhsStringLiteralType, typename RhsStringLiteralType> struct StringLiteralCompare {
+		template<typename LhsStringLiteralType, typename RhsStringLiteralType>
+		struct StringLiteralCompare {
 			constexpr static Bool value = ConstAsciiStringView(LhsStringLiteralType::c_str()) == ConstAsciiStringView(RhsStringLiteralType::c_str());
 		};
 		template<typename StringLiteralFindType, typename... SearchStringLiteralTypes>
 		using FindIndexofStringLiteral = TemplatePackFindIndexOfTypeCompare<StringLiteralCompare, StringLiteralFindType, SearchStringLiteralTypes...>;
 	} //namespace impl
 	// --- Variant --- //
-	template<typename... DataTypes> struct Variant {
+	template<typename... DataTypes>
+	struct Variant {
 	public:
 		constexpr static Size numberOfVariants = sizeof...(DataTypes);
 		constexpr static Size emptyVariantValue = 0;
@@ -55,7 +59,8 @@ namespace natl {
 			copyNoOverlap<const natl::Byte*, natl::Byte*>(copySrcFirst, copySrcLast, dst);
 		}
 		using VariantCopyConstructFunction = void (*)(Variant&, const Variant&);
-		template<Size Index> constexpr VariantCopyConstructFunction getCopyConstructFunction() noexcept {
+		template<Size Index>
+		constexpr VariantCopyConstructFunction getCopyConstructFunction() noexcept {
 			return [](Variant& variant, const Variant& other) {
 				using ElementType = typename TemplatePackNthElement<Index, DataTypes...>::type;
 
@@ -71,7 +76,8 @@ namespace natl {
 			};
 		}
 		using VariantMoveConstructFunction = void (*)(Variant&, Variant&&);
-		template<Size Index> constexpr VariantMoveConstructFunction getMoveConstructFunction() noexcept {
+		template<Size Index>
+		constexpr VariantMoveConstructFunction getMoveConstructFunction() noexcept {
 			return [](Variant& variant, Variant&& other) {
 				using ElementType = typename TemplatePackNthElement<Index, DataTypes...>::type;
 
@@ -143,7 +149,8 @@ namespace natl {
 
 	private:
 		using VariantDestructFunction = void (*)(Variant&);
-		template<Size Index> constexpr VariantDestructFunction getDestructionFunction() noexcept {
+		template<Size Index>
+		constexpr VariantDestructFunction getDestructionFunction() noexcept {
 			return [](Variant& variant) {
 				using ElementType = typename TemplatePackNthElement<Index, DataTypes...>::type;
 
@@ -176,7 +183,8 @@ namespace natl {
 
 	private:
 		using VariantCopyFunction = void (*)(Variant&, const Variant&);
-		template<Size Index> constexpr VariantCopyFunction getCopyFunction() noexcept {
+		template<Size Index>
+		constexpr VariantCopyFunction getCopyFunction() noexcept {
 			return [](Variant& variant, const Variant& other) {
 				using ElementType = typename TemplatePackNthElement<Index, DataTypes...>::type;
 
@@ -191,7 +199,8 @@ namespace natl {
 			};
 		}
 		using VariantMoveFunction = void (*)(Variant&, Variant&&);
-		template<Size Index> constexpr VariantMoveFunction getMoveFunction() noexcept {
+		template<Size Index>
+		constexpr VariantMoveFunction getMoveFunction() noexcept {
 			return [](Variant& variant, Variant&& other) {
 				using ElementType = typename TemplatePackNthElement<Index, DataTypes...>::type;
 
@@ -255,7 +264,8 @@ namespace natl {
 			}
 			return self();
 		}
-		template<Size Index, typename DataType> constexpr Variant& assign(DataType&& value) noexcept {
+		template<Size Index, typename DataType>
+		constexpr Variant& assign(DataType&& value) noexcept {
 			using variant_type_at_index = TemplatePackNthElement<Index, DataTypes...>::type;
 
 			if (variantIndex == Index + 1) {
@@ -276,7 +286,8 @@ namespace natl {
 			variantIndex = Index + 1;
 			return self();
 		}
-		template<Size Index, typename DataType> constexpr Variant& assign(const DataType& value) noexcept {
+		template<Size Index, typename DataType>
+		constexpr Variant& assign(const DataType& value) noexcept {
 			using variant_type_at_index = TemplatePackNthElement<Index, DataTypes...>::type;
 
 			if (variantIndex == Index + 1) {
@@ -299,14 +310,16 @@ namespace natl {
 		}
 
 	private:
-		template<Size Index> constexpr void testValidIndex() const noexcept {
+		template<Size Index>
+		constexpr void testValidIndex() const noexcept {
 			if (variantIndex != Index + 1) [[unlikely]] {
 				natl::fatalError("variant index violation");
 			}
 		}
 
 	public:
-		template<Size Index> constexpr auto& get() noexcept {
+		template<Size Index>
+		constexpr auto& get() noexcept {
 			testValidIndex<Index>();
 			using variant_type_at_index = TemplatePackNthElement<Index, DataTypes...>::type;
 			if (isConstantEvaluated()) {
@@ -317,7 +330,8 @@ namespace natl {
 		}
 
 	public:
-		template<Size Index> constexpr const auto& get() const noexcept {
+		template<Size Index>
+		constexpr const auto& get() const noexcept {
 			testValidIndex<Index>();
 			using variant_type_at_index = TemplatePackNthElement<Index, DataTypes...>::type;
 			if (isConstantEvaluated()) {
@@ -332,7 +346,8 @@ namespace natl {
 	};
 	template<typename... DataTypes>
 	struct IsTriviallyRelocatableV<Variant<DataTypes...>> : BoolConstant<(IsTriviallyRelocatableC<DataTypes> && ...)> {};
-	template<typename... DataTypes> struct IsTriviallyConstructibleV<Variant<DataTypes...>> : TrueType {};
+	template<typename... DataTypes>
+	struct IsTriviallyConstructibleV<Variant<DataTypes...>> : TrueType {};
 	template<typename... DataTypes>
 	struct IsTriviallyDestructibleV<Variant<DataTypes...>> : BoolConstant<(IsTriviallyDestructibleC<DataTypes> && ...)> {};
 	template<typename... DataTypes>
@@ -350,14 +365,16 @@ namespace natl {
 	// --- Named Variant --- //
 
 	struct BaseNamedElement {};
-	template<TemplateStringLiteral InputName, typename DataType> struct NamedElement {
+	template<TemplateStringLiteral InputName, typename DataType>
+	struct NamedElement {
 		constexpr static TemplateStringLiteral name = InputName;
 		using NameType = decltype(name);
 		using value_type = DataType;
 		constexpr operator BaseNamedElement() const noexcept { return BaseNamedElement(); }
 	};
 	struct BaseVariantAssign {};
-	template<TemplateStringLiteral InputName, typename DataType> struct VariantAssign {
+	template<TemplateStringLiteral InputName, typename DataType>
+	struct VariantAssign {
 		constexpr static TemplateStringLiteral name = InputName;
 		using NameType = decltype(name);
 		using value_type = DataType;
@@ -366,7 +383,8 @@ namespace natl {
 		constexpr operator BaseVariantAssign() const noexcept { return BaseVariantAssign(); }
 	};
 	struct BaseVariantAssignMove {};
-	template<TemplateStringLiteral InputName, typename DataType> struct VariantAssignMove {
+	template<TemplateStringLiteral InputName, typename DataType>
+	struct VariantAssignMove {
 		constexpr static TemplateStringLiteral name = InputName;
 		using NameType = decltype(name);
 		using value_type = DataType;
@@ -377,7 +395,8 @@ namespace natl {
 #ifdef _MSC_VER
 #pragma warning(disable : 4'624)
 #endif //_MSC_VER
-	template<typename FirstDataType, typename... RestDataTypes> struct VariantStorage<FirstDataType, RestDataTypes...> {
+	template<typename FirstDataType, typename... RestDataTypes>
+	struct VariantStorage<FirstDataType, RestDataTypes...> {
 	public:
 		constexpr VariantStorage() = default;
 		constexpr ~VariantStorage() = default;
@@ -388,7 +407,8 @@ namespace natl {
 			FirstDataType data;
 			VariantStorage<RestDataTypes...> trailingData;
 		};
-		template<Size Index, typename ReturnType> constexpr ReturnType& getRef(int x = 0) noexcept {
+		template<Size Index, typename ReturnType>
+		constexpr ReturnType& getRef(int x = 0) noexcept {
 			if constexpr (Index == 0) {
 				return data;
 			} else {
@@ -397,7 +417,8 @@ namespace natl {
 				}
 			}
 		}
-		template<Size Index, typename ReturnType> constexpr const ReturnType& getRef(int x = 0) const noexcept {
+		template<Size Index, typename ReturnType>
+		constexpr const ReturnType& getRef(int x = 0) const noexcept {
 			if constexpr (Index == 0) {
 				return data;
 			} else {
@@ -447,7 +468,8 @@ namespace natl {
 			copyNoOverlap<const natl::Byte*, natl::Byte*>(copySrcFirst, copySrcLast, dst);
 		}
 		using VariantCopyConstructFunction = void (*)(NamedVariant&, const NamedVariant&);
-		template<Size Index> constexpr VariantCopyConstructFunction getCopyConstructFunction() noexcept {
+		template<Size Index>
+		constexpr VariantCopyConstructFunction getCopyConstructFunction() noexcept {
 			return [](NamedVariant& variant, const NamedVariant& other) {
 				using ElementType = typename TemplatePackNthElement<Index, Elements...>::type::value_type;
 
@@ -463,7 +485,8 @@ namespace natl {
 			};
 		}
 		using VariantMoveConstructFunction = void (*)(NamedVariant&, NamedVariant&&);
-		template<Size Index> constexpr VariantMoveConstructFunction getMoveConstructFunction() noexcept {
+		template<Size Index>
+		constexpr VariantMoveConstructFunction getMoveConstructFunction() noexcept {
 			return [](NamedVariant& variant, NamedVariant&& other) {
 				using ElementType = typename TemplatePackNthElement<Index, Elements...>::type::value_type;
 
@@ -535,7 +558,8 @@ namespace natl {
 
 	private:
 		using VariantDestructFunction = void (*)(NamedVariant&);
-		template<Size Index> constexpr VariantDestructFunction getDestructionFunction() noexcept {
+		template<Size Index>
+		constexpr VariantDestructFunction getDestructionFunction() noexcept {
 			return [](NamedVariant& variant) {
 				using ElementType = typename TemplatePackNthElement<Index, Elements...>::type::value_type;
 
@@ -564,12 +588,14 @@ namespace natl {
 
 	public:
 		constexpr static Size getIndexOfEmpty() noexcept { return 0; }
-		template<TemplateStringLiteral FindName> constexpr static Size getIndexOf() noexcept {
+		template<TemplateStringLiteral FindName>
+		constexpr static Size getIndexOf() noexcept {
 			constexpr Size index = impl::FindIndexofStringLiteral<StringLiteral<FindName>, StringLiteral<Elements::name>...>::value;
 			static_assert(index != IndexNotFound::value, "natl: variant error - getIndex() - could not find variant element with name");
 			return index + 1;
 		}
-		template<TemplateStringLiteral FindName> constexpr Size getIndexOf_NotStatic() const noexcept {
+		template<TemplateStringLiteral FindName>
+		constexpr Size getIndexOf_NotStatic() const noexcept {
 			constexpr Size index = impl::FindIndexofStringLiteral<StringLiteral<FindName>, StringLiteral<Elements::name>...>::value;
 			static_assert(index != IndexNotFound::value, "natl: variant error - getIndex() - could not find variant element with name");
 			return index + 1;
@@ -578,7 +604,8 @@ namespace natl {
 
 	private:
 		using VariantCopyFunction = void (*)(NamedVariant&, const NamedVariant&);
-		template<Size Index> constexpr VariantCopyFunction getCopyFunction() noexcept {
+		template<Size Index>
+		constexpr VariantCopyFunction getCopyFunction() noexcept {
 			return [](NamedVariant& variant, const NamedVariant& other) {
 				using ElementType = typename TemplatePackNthElement<Index, Elements...>::type::value_type;
 
@@ -593,7 +620,8 @@ namespace natl {
 			};
 		}
 		using VariantMoveFunction = void (*)(NamedVariant&, NamedVariant&&);
-		template<Size Index> constexpr VariantMoveFunction getMoveFunction() noexcept {
+		template<Size Index>
+		constexpr VariantMoveFunction getMoveFunction() noexcept {
 			return [](NamedVariant& variant, NamedVariant&& other) {
 				using ElementType = typename TemplatePackNthElement<Index, Elements...>::type::value_type;
 
@@ -657,7 +685,8 @@ namespace natl {
 			}
 			return self();
 		}
-		template<Size Index, typename DataType> constexpr NamedVariant& assign(DataType&& value) noexcept {
+		template<Size Index, typename DataType>
+		constexpr NamedVariant& assign(DataType&& value) noexcept {
 			using variant_type_at_index = TemplatePackNthElement<Index, Elements...>::type::value_type;
 
 			if (variantIndex == Index + 1) {
@@ -678,7 +707,8 @@ namespace natl {
 			variantIndex = Index + 1;
 			return self();
 		}
-		template<Size Index, typename DataType> constexpr NamedVariant& assign(const DataType& value) noexcept {
+		template<Size Index, typename DataType>
+		constexpr NamedVariant& assign(const DataType& value) noexcept {
 			using variant_type_at_index = TemplatePackNthElement<Index, Elements...>::type::value_type;
 
 			if (variantIndex == Index + 1) {
@@ -699,7 +729,8 @@ namespace natl {
 			variantIndex = Index + 1;
 			return self();
 		}
-		template<TemplateStringLiteral name, typename DataType> constexpr NamedVariant& assign(DataType&& value) noexcept {
+		template<TemplateStringLiteral name, typename DataType>
+		constexpr NamedVariant& assign(DataType&& value) noexcept {
 			constexpr Size index = impl::FindIndexofStringLiteral<StringLiteral<name>, StringLiteral<Elements::name>...>::value;
 			using decayed_data_type = Decay<DataType>;
 			if constexpr (index != IndexNotFound::value) {
@@ -738,7 +769,8 @@ namespace natl {
 				return self();
 			}
 		}
-		template<TemplateStringLiteral name, typename DataType> constexpr NamedVariant& assign(const DataType& value) noexcept {
+		template<TemplateStringLiteral name, typename DataType>
+		constexpr NamedVariant& assign(const DataType& value) noexcept {
 			constexpr Size index = impl::FindIndexofStringLiteral<StringLiteral<name>, StringLiteral<Elements::name>...>::value;
 			if constexpr (index != IndexNotFound::value) {
 				using VariantTypeAtIndex = typename TemplatePackNthElement<index, Elements...>::type::value_type;
@@ -781,14 +813,16 @@ namespace natl {
 	private:
 		template<TemplateStringLiteral name>
 		using TypeAtIndexOfName = typename TemplatePackNthElement<getIndexOf<name>() - 1, Elements...>::type::value_type;
-		template<Size Index> constexpr void testValidIndex() const noexcept {
+		template<Size Index>
+		constexpr void testValidIndex() const noexcept {
 			if (variantIndex != Index + 1) [[unlikely]] {
 				natl::fatalError("variant index violation");
 			}
 		}
 
 	public:
-		template<Size Index> constexpr auto& get() noexcept {
+		template<Size Index>
+		constexpr auto& get() noexcept {
 			testValidIndex<Index>();
 			using variant_type_at_index = TemplatePackNthElement<Index, Elements...>::type::value_type;
 			if (isConstantEvaluated()) {
@@ -799,7 +833,8 @@ namespace natl {
 		}
 
 	public:
-		template<Size Index> constexpr const auto& get() const noexcept {
+		template<Size Index>
+		constexpr const auto& get() const noexcept {
 			testValidIndex<Index>();
 			using variant_type_at_index = TemplatePackNthElement<Index, Elements...>::type::value_type;
 			if (isConstantEvaluated()) {
@@ -808,7 +843,8 @@ namespace natl {
 				return *reinterpret_cast<const variant_type_at_index*>(byteStorage);
 			}
 		}
-		template<TemplateStringLiteral name> constexpr auto& get() noexcept {
+		template<TemplateStringLiteral name>
+		constexpr auto& get() noexcept {
 			constexpr Size index = impl::FindIndexofStringLiteral<StringLiteral<name>, StringLiteral<Elements::name>...>::value;
 			static_assert(index != IndexNotFound::value, "natl: variant error - get() - could not find variant element with name");
 
@@ -823,7 +859,8 @@ namespace natl {
 				}
 			}
 		}
-		template<TemplateStringLiteral name> constexpr const auto& get() const noexcept {
+		template<TemplateStringLiteral name>
+		constexpr const auto& get() const noexcept {
 			constexpr Size index = impl::FindIndexofStringLiteral<StringLiteral<name>, StringLiteral<Elements::name>...>::value;
 			static_assert(index != IndexNotFound::value, "natl: variant error - get() - could not find variant element with name");
 
@@ -838,7 +875,8 @@ namespace natl {
 				}
 			}
 		}
-		template<TemplateStringLiteral name> constexpr static Size getIndexFunction() noexcept {
+		template<TemplateStringLiteral name>
+		constexpr static Size getIndexFunction() noexcept {
 			constexpr Size index = impl::FindIndexofStringLiteral<StringLiteral<name>, StringLiteral<Elements::name>...>::value;
 			static_assert(index != IndexNotFound::value, "natl: variant error - get() - could not find variant element with name");
 			return index;
@@ -846,12 +884,16 @@ namespace natl {
 		constexpr Bool doesNotHaveValue() const noexcept { return variantIndex == emptyVariantValue; }
 		constexpr Bool hasValue() const noexcept { return variantIndex != emptyVariantValue; }
 		constexpr Size getIndex() const noexcept { return variantIndex; }
-		template<TemplateStringLiteral name> constexpr Bool isValue() const noexcept { return variantIndex == getIndexOf<name>(); }
+		template<TemplateStringLiteral name>
+		constexpr Bool isValue() const noexcept {
+			return variantIndex == getIndexOf<name>();
+		}
 		//special
 
 	private:
 		using test_element_str_function = Bool (*)(const ConstAsciiStringView&);
-		template<Size Index, typename Element> constexpr static test_element_str_function getTestElementStrFunction() noexcept {
+		template<Size Index, typename Element>
+		constexpr static test_element_str_function getTestElementStrFunction() noexcept {
 			return [](const ConstAsciiStringView& str) -> Bool {
 				return str == Element::name;
 			};
@@ -889,7 +931,8 @@ namespace natl {
 	};
 	template<typename... Elements>
 	struct IsTriviallyRelocatableV<NamedVariant<Elements...>> : BoolConstant<(IsTriviallyRelocatableC<typename Elements::value_type> && ...)> {};
-	template<typename... Elements> struct IsTriviallyConstructibleV<NamedVariant<Elements...>> : TrueType {};
+	template<typename... Elements>
+	struct IsTriviallyConstructibleV<NamedVariant<Elements...>> : TrueType {};
 	template<typename... Elements>
 	struct IsTriviallyDestructibleV<NamedVariant<Elements...>> : BoolConstant<(IsTriviallyDestructibleC<typename Elements::value_type> && ...)> {};
 	template<typename... Elements>

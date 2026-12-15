@@ -9,7 +9,8 @@
 #include <natl/container/functional.h>
 #include <natl/util/test.h>
 struct FunctionalTestSuite : public natl::TestSuite<FunctionalTestSuite> {};
-template<typename test_suite_type = FunctionalTestSuite> struct FunctionalTestSuiteTests {
+template<typename test_suite_type = FunctionalTestSuite>
+struct FunctionalTestSuiteTests {
 	constexpr static natl::Bool work() noexcept { return true; }
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		auto test = []() noexcept -> natl::Bool {

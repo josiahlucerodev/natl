@@ -40,7 +40,8 @@ public:
 		return true;
 	}
 };
-template<typename test_suite_type = ExampleTestSuite> struct ExampleTestSuiteTests {
+template<typename test_suite_type = ExampleTestSuite>
+struct ExampleTestSuiteTests {
 	constexpr static void testSeed(test_suite_type& ts) noexcept {
 		ts.trace();
 		ts.trace("Test Begin");

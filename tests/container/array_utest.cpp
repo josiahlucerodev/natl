@@ -9,7 +9,8 @@
 #include <natl/container/array.h>
 #include <natl/util/test.h>
 struct ArrayTestSuite : public natl::TestSuite<ArrayTestSuite> {};
-template<typename test_suite_type = ArrayTestSuite> struct ArrayTestSuiteTests {
+template<typename test_suite_type = ArrayTestSuite>
+struct ArrayTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		natl::Array<natl::Size, 5> array = {0, 1, 2, 3, 4};
 		ts.assertEqual(0, array.at(0));

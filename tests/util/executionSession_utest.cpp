@@ -13,7 +13,8 @@
 #include <natl/util/executionSession.h>
 #include <natl/util/test.h>
 struct ExecutionSessionTestSuite : public natl::TestSuite<ExecutionSessionTestSuite> {};
-template<typename test_suite_type = ExecutionSessionTestSuite> struct ExecutionSessionTestSuiteTests {
+template<typename test_suite_type = ExecutionSessionTestSuite>
+struct ExecutionSessionTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		constexpr natl::ConstAsciiStringView sessionName = "ExecutionSessionTest";
 		natl::ObserverPtr<natl::ExecutionSession> session = natl::pushExecutionSession(sessionName);

@@ -14,7 +14,8 @@ class TestStruct {
 };
 NATL_PUBLIC_CAST_HELPER(impl, TestStruct, obj, member)
 struct CastTestSuite : public natl::TestSuite<CastTestSuite> {};
-template<typename test_suite_type = CastTestSuite> struct CastTestSuiteTests {
+template<typename test_suite_type = CastTestSuite>
+struct CastTestSuiteTests {
 	constexpr static void privateCastTest(test_suite_type& ts) noexcept {
 		TestStruct obj;
 		auto& member = NATL_PUBLIC_CAST(impl, obj, member);

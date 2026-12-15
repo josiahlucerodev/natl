@@ -12,7 +12,8 @@
 #include "basicTypes.h"
 //@export
 namespace natl {
-	template<typename Promise = void> using CoroutineHandle = std::coroutine_handle<Promise>;
+	template<typename Promise = void>
+	using CoroutineHandle = std::coroutine_handle<Promise>;
 	struct SuspendAlways {
 		constexpr Bool await_ready() const noexcept { return false; }
 		constexpr void await_suspend(CoroutineHandle<>) const noexcept {}

@@ -10,7 +10,8 @@
 #include <natl/container/string.h>
 #include <natl/util/test.h>
 struct AnyTestSuite : public natl::TestSuite<AnyTestSuite> {};
-template<typename test_suite_type = AnyTestSuite> struct AnyTestSuiteTests {
+template<typename test_suite_type = AnyTestSuite>
+struct AnyTestSuiteTests {
 	constexpr static void constructionTest(test_suite_type& ts) noexcept {
 		using namespace natl::literals;
 		ts.assertEqual(1, natl::makeAny<natl::Size>(1_size).getAs<natl::Size>().value());

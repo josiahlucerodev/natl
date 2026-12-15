@@ -10,8 +10,10 @@
 #include <natl/units/all.h>
 #include <natl/util/test.h>
 struct UnitTestSuite : public natl::TestSuite<UnitTestSuite> {};
-template<typename test_suite_type = UnitTestSuite> struct UnitTestSuiteTests {
-	template<typename UnitType> constexpr static natl::i64 unitsAdd() noexcept {
+template<typename test_suite_type = UnitTestSuite>
+struct UnitTestSuiteTests {
+	template<typename UnitType>
+	constexpr static natl::i64 unitsAdd() noexcept {
 		UnitType unit1(4);
 		UnitType unit2(6);
 		return (unit1 + unit2).value();

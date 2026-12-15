@@ -10,7 +10,8 @@
 #include <natl/container/variant.h>
 #include <natl/util/test.h>
 struct VariantTestSuite : public natl::TestSuite<VariantTestSuite> {};
-template<typename test_suite_type = VariantTestSuite> struct VariantTestSuiteTests {
+template<typename test_suite_type = VariantTestSuite>
+struct VariantTestSuiteTests {
 	using NamedVariantTestType =
 		natl::NamedVariant<natl::NamedElement<"i8", natl::i8>, natl::NamedElement<"i64", natl::i64>, natl::NamedElement<"ui8", natl::ui8>,
 			natl::NamedElement<"ui64", natl::ui64>, natl::NamedElement<"f32", natl::f32>, natl::NamedElement<"f64", natl::f64>>;

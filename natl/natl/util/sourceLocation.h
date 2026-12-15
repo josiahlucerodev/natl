@@ -43,7 +43,8 @@ namespace natl {
 		static_cast(false, "natl: source location not implemented for compiler");
 #endif
 	};
-	template<typename ArgType> struct SourceLocationVaradicWrapper {
+	template<typename ArgType>
+	struct SourceLocationVaradicWrapper {
 	public:
 		//ArgType&& arg;
 		//SourceLocation location;
@@ -56,5 +57,6 @@ namespace natl {
 			//location = locationIn;
 		}
 	};
-	template<typename ArgType> SourceLocationVaradicWrapper(ArgType) -> SourceLocationVaradicWrapper<Decay<ArgType>>;
+	template<typename ArgType>
+	SourceLocationVaradicWrapper(ArgType) -> SourceLocationVaradicWrapper<Decay<ArgType>>;
 } //namespace natl

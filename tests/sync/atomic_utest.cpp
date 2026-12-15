@@ -13,7 +13,8 @@
 #include <natl/util/test.h>
 #include <natl/util/uninitialized.h>
 struct ExampleTestSuite : public natl::TestSuite<ExampleTestSuite> {};
-template<typename test_suite_type = ExampleTestSuite> struct ExampleTestSuiteTests {
+template<typename test_suite_type = ExampleTestSuite>
+struct ExampleTestSuiteTests {
 	constexpr static void incrementTest(test_suite_type& ts) noexcept {
 		natl::AtomicSize atomicSize(2);
 		ts.assertEqual(2, atomicSize);

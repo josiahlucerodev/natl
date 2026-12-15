@@ -11,7 +11,8 @@
 #include <natl/system/timer.h>
 #include <natl/util/test.h>
 struct TimerTestSuite : public natl::TestSuite<TimerTestSuite> {};
-template<typename test_suite_type = TimerTestSuite> struct TimerTestSuiteTests {
+template<typename test_suite_type = TimerTestSuite>
+struct TimerTestSuiteTests {
 	static void tests(test_suite_type& ts) noexcept {
 		natl::Milliseconds<natl::i64> sleepTime(10);
 		for ([[maybe_unused]] natl::Size i : natl::Repeat(10)) {

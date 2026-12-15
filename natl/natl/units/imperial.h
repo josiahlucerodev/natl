@@ -92,25 +92,43 @@ namespace natl {
 			using abbreviation_name = StringLiteral<"lea">;
 		};
 	} //namespace impl
-	template<SSize Magnitude = 1> using ImperialLengthUnit = Unit<impl::ImperialLengthTag, Magnitude>;
-	template<SSize Magnitude = 1> using InchUnit = Unit<impl::InchTag, Magnitude>;
-	template<SSize Magnitude = 1> using HandUnit = Unit<impl::HandTag, Magnitude>;
-	template<SSize Magnitude = 1> using FootUnit = Unit<impl::FootTag, Magnitude>;
-	template<SSize Magnitude = 1> using YardUnit = Unit<impl::YardTag, Magnitude>;
-	template<SSize Magnitude = 1> using ChainUnit = Unit<impl::ChainTag, Magnitude>;
-	template<SSize Magnitude = 1> using FurlongUnit = Unit<impl::FurlongTag, Magnitude>;
-	template<SSize Magnitude = 1> using MileUnit = Unit<impl::MileTag, Magnitude>;
-	template<SSize Magnitude = 1> using LeagueUnit = Unit<impl::LeagueTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using ImperialLengthUnit = Unit<impl::ImperialLengthTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using InchUnit = Unit<impl::InchTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using HandUnit = Unit<impl::HandTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using FootUnit = Unit<impl::FootTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using YardUnit = Unit<impl::YardTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using ChainUnit = Unit<impl::ChainTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using FurlongUnit = Unit<impl::FurlongTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MileUnit = Unit<impl::MileTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using LeagueUnit = Unit<impl::LeagueTag, Magnitude>;
 
-	template<typename DataType, SSize Magnitude = 1> using ImperialLength = BaseUnitValue<DataType, ImperialLengthUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Inch = BaseUnitValue<DataType, InchUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Hand = BaseUnitValue<DataType, HandUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Foot = BaseUnitValue<DataType, FootUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Yard = BaseUnitValue<DataType, YardUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Chain = BaseUnitValue<DataType, ChainUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Furlong = BaseUnitValue<DataType, FurlongUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Mile = BaseUnitValue<DataType, MileUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using League = BaseUnitValue<DataType, LeagueUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using ImperialLength = BaseUnitValue<DataType, ImperialLengthUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Inch = BaseUnitValue<DataType, InchUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Hand = BaseUnitValue<DataType, HandUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Foot = BaseUnitValue<DataType, FootUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Yard = BaseUnitValue<DataType, YardUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Chain = BaseUnitValue<DataType, ChainUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Furlong = BaseUnitValue<DataType, FurlongUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Mile = BaseUnitValue<DataType, MileUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using League = BaseUnitValue<DataType, LeagueUnit<Magnitude>>;
 	namespace value {
 		constexpr inline ImperialLength<Size> imperialLength = ImperialLength<Size>(1);
 		constexpr inline Inch<Size> inch = Inch<Size>(1);
@@ -224,23 +242,39 @@ namespace natl {
 			using abbreviation_name = StringLiteral<"ton">;
 		};
 	} //namespace impl
-	template<SSize Magnitude = 1> using ImperialMassUnit = Unit<impl::ImperialMassTag, Magnitude>;
-	template<SSize Magnitude = 1> using DrachmUnit = Unit<impl::DrachmTag, Magnitude>;
-	template<SSize Magnitude = 1> using OunceUnit = Unit<impl::OunceTag, Magnitude>;
-	template<SSize Magnitude = 1> using PoundUnit = Unit<impl::PoundTag, Magnitude>;
-	template<SSize Magnitude = 1> using StoneUnit = Unit<impl::StoneTag, Magnitude>;
-	template<SSize Magnitude = 1> using QuarterUnit = Unit<impl::QuarterTag, Magnitude>;
-	template<SSize Magnitude = 1> using HundredWeightUnit = Unit<impl::HundredWeightTag, Magnitude>;
-	template<SSize Magnitude = 1> using TonUnit = Unit<impl::TonTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using ImperialMassUnit = Unit<impl::ImperialMassTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DrachmUnit = Unit<impl::DrachmTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using OunceUnit = Unit<impl::OunceTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using PoundUnit = Unit<impl::PoundTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using StoneUnit = Unit<impl::StoneTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using QuarterUnit = Unit<impl::QuarterTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using HundredWeightUnit = Unit<impl::HundredWeightTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using TonUnit = Unit<impl::TonTag, Magnitude>;
 
-	template<typename DataType, SSize Magnitude = 1> using ImperialMass = BaseUnitValue<DataType, ImperialMassUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Drachm = BaseUnitValue<DataType, DrachmUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Ounce = BaseUnitValue<DataType, OunceUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Pound = BaseUnitValue<DataType, PoundUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Stone = BaseUnitValue<DataType, StoneUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Quarter = BaseUnitValue<DataType, QuarterUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using HundredWeight = BaseUnitValue<DataType, HundredWeightUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Ton = BaseUnitValue<DataType, TonUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using ImperialMass = BaseUnitValue<DataType, ImperialMassUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Drachm = BaseUnitValue<DataType, DrachmUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Ounce = BaseUnitValue<DataType, OunceUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Pound = BaseUnitValue<DataType, PoundUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Stone = BaseUnitValue<DataType, StoneUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Quarter = BaseUnitValue<DataType, QuarterUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using HundredWeight = BaseUnitValue<DataType, HundredWeightUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Ton = BaseUnitValue<DataType, TonUnit<Magnitude>>;
 	namespace value {
 		constexpr inline ImperialMass<Size> imperialMass = ImperialMass<Size>(1);
 		constexpr inline Drachm<Size> drachm = Drachm<Size>(1);

@@ -16,7 +16,8 @@ enum class MatchTypeTestKind {
 	f32,
 	f64
 };
-template<MatchTypeTestKind Value, typename ValueType> struct MatchTypeTestElement {
+template<MatchTypeTestKind Value, typename ValueType>
+struct MatchTypeTestElement {
 	constexpr static MatchTypeTestKind value = Value;
 	using value_type = ValueType;
 };
@@ -25,7 +26,8 @@ using MatchTypeI64 = MatchTypeTestElement<MatchTypeTestKind::i64, natl::i64>;
 using MatchTypeF32 = MatchTypeTestElement<MatchTypeTestKind::f32, natl::f32>;
 using MatchTypeF64 = MatchTypeTestElement<MatchTypeTestKind::f64, natl::f64>;
 struct MatchTypeTestSuite : public natl::TestSuite<MatchTypeTestSuite> {};
-template<typename test_suite_type = MatchTypeTestSuite> struct MatchTypeTestSuiteTests {
+template<typename test_suite_type = MatchTypeTestSuite>
+struct MatchTypeTestSuiteTests {
 	constexpr static void matchI8(test_suite_type& ts) noexcept {
 		MatchTypeTestKind kind = MatchTypeTestKind::i8;
 		natl::Bool called = false;

@@ -6,7 +6,8 @@
 //@export
 namespace natl {
 	namespace impl {
-		template<i64 value> struct SmallestIntT {
+		template<i64 value>
+		struct SmallestIntT {
 			static consteval auto getType() noexcept {
 				if constexpr (value <= Limits<i8>::max() && value >= Limits<i8>::min()) {
 					return i8(value);
@@ -21,9 +22,11 @@ namespace natl {
 			using type = decltype(getType());
 		};
 	} //namespace impl
-	template<i64 IntegerValue> using SmallestInt = impl::SmallestIntT<IntegerValue>::type;
+	template<i64 IntegerValue>
+	using SmallestInt = impl::SmallestIntT<IntegerValue>::type;
 	namespace impl {
-		template<ui64 value> struct SmallestUIntT {
+		template<ui64 value>
+		struct SmallestUIntT {
 			static consteval auto getType() noexcept {
 				if constexpr (value <= Limits<ui8>::max()) {
 					return ui8(value);
@@ -38,5 +41,6 @@ namespace natl {
 			using type = decltype(getType());
 		};
 	} //namespace impl
-	template<ui64 IntegerValue> using SmallestUInt = impl::SmallestUIntT<IntegerValue>::type;
+	template<ui64 IntegerValue>
+	using SmallestUInt = impl::SmallestUIntT<IntegerValue>::type;
 } //namespace natl

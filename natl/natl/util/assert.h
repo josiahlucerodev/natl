@@ -6,7 +6,8 @@
 #include "utility.h"
 //@export
 namespace natl {
-	template<typename... ArgTypes> constexpr void cassertPre(const natl::Bool condition, ArgTypes&&... args) noexcept {
+	template<typename... ArgTypes>
+	constexpr void cassertPre(const natl::Bool condition, ArgTypes&&... args) noexcept {
 		if (!condition) {
 			if (natl::isConstantEvaluated()) {
 				natl::constantEvaluatedError();
@@ -15,7 +16,8 @@ namespace natl {
 			natl::terminate();
 		}
 	}
-	template<typename... ArgTypes> constexpr void cassert(const natl::Bool condition, ArgTypes&&... args) noexcept {
+	template<typename... ArgTypes>
+	constexpr void cassert(const natl::Bool condition, ArgTypes&&... args) noexcept {
 		if (!condition) {
 			if (natl::isConstantEvaluated()) {
 				natl::constantEvaluatedError();

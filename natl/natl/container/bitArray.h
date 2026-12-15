@@ -19,7 +19,8 @@ namespace natl {
 		constexpr ~BitIndex() = default;
 		constexpr BitIndex(const Size indexIn) : index(indexIn) {}
 	};
-	template<typename BitStorageType, Size bitCountT> struct BitArrayBase {
+	template<typename BitStorageType, Size bitCountT>
+	struct BitArrayBase {
 	public:
 		constexpr static const Size bitCount = bitCountT;
 		constexpr static const Size bitsPerWordCount = sizeof(BitStorageType) * 8;
@@ -213,6 +214,7 @@ namespace natl {
 		}
 		constexpr operator Bool() const noexcept { return any(); }
 	};
-	template<Size bitCount> using BitArray = BitArrayBase<ui32, bitCount>;
+	template<Size bitCount>
+	using BitArray = BitArrayBase<ui32, bitCount>;
 
 } //namespace natl

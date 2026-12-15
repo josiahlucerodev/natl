@@ -1017,7 +1017,8 @@ namespace natl {
 		bitscanBackward(value, result);
 		return result;
 	}
-	template<typename NumericType> struct BitscanResult {
+	template<typename NumericType>
+	struct BitscanResult {
 		Bool result;
 		NumericType index;
 	};

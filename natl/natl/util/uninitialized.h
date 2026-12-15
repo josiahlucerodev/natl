@@ -5,7 +5,8 @@
 #include "typeTraits.h"
 //@export
 namespace natl {
-	template<typename DataType> struct UninitializedValue {
+	template<typename DataType>
+	struct UninitializedValue {
 	public:
 		using value_type = DataType;
 
@@ -21,7 +22,8 @@ namespace natl {
 		constexpr UninitializedValue(UninitializedValue&&) noexcept = delete;
 		constexpr UninitializedValue(const DataType& dataIn) noexcept { construct(dataIn); }
 		constexpr UninitializedValue(DataType&& dataIn) noexcept { construct(natl::forward<DataType>(dataIn)); }
-		template<typename... ConstructArgTypes> constexpr UninitializedValue(ConstructArgTypes&&... constructArgs) noexcept {
+		template<typename... ConstructArgTypes>
+		constexpr UninitializedValue(ConstructArgTypes&&... constructArgs) noexcept {
 			construct(natl::forward<ConstructArgTypes>(constructArgs)...);
 		}
 		//destructor
@@ -44,7 +46,8 @@ namespace natl {
 		constexpr void copyInto(const UninitializedValue& valueIn) noexcept { data = valueIn.data; }
 		constexpr void moveInto(DataType&& valueIn) noexcept { data = natl::move(valueIn); }
 		constexpr void moveInto(UninitializedValue&& valueIn) noexcept { data = natl::move(valueIn.data); }
-		template<typename... ConstructArgTypes> constexpr DataType* construct(ConstructArgTypes&&... constructArgs) noexcept {
+		template<typename... ConstructArgTypes>
+		constexpr DataType* construct(ConstructArgTypes&&... constructArgs) noexcept {
 			return natl::construct<DataType, ConstructArgTypes...>(valueAsPtr(), natl::forward<ConstructArgTypes>(constructArgs)...);
 		}
 		constexpr void deconstruct() noexcept { natl::deconstruct<DataType>(valueAsPtr()); }

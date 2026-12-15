@@ -174,12 +174,14 @@ namespace natl {
 	template<Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct MonotonicBatchPoolUnboundTypeT {
-		template<typename DataType> using type = MonotonicBatchPool<DataType, BatchSize, Alloc>;
+		template<typename DataType>
+		using type = MonotonicBatchPool<DataType, BatchSize, Alloc>;
 	};
 	template<Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct SmallMonotonicBatchPoolUnboundTypeT {
-		template<typename DataType> using type = SmallMonotonicBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
+		template<typename DataType>
+		using type = SmallMonotonicBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
 	};
 	//RecycleMonotonicBatchPool
 	template<template<typename> typename BatchDynArrayType, template<typename> typename FreeSlotsDynArrayType, typename DataType,
@@ -266,7 +268,8 @@ namespace natl {
 	template<Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct RecycleMonotonicBatchPoolUnboundTypeT {
-		template<typename DataType> using type = RecycleMonotonicBatchPool<DataType, BatchSize, Alloc>;
+		template<typename DataType>
+		using type = RecycleMonotonicBatchPool<DataType, BatchSize, Alloc>;
 	};
 	template<typename Type, Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
@@ -275,7 +278,8 @@ namespace natl {
 	template<Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct SmallRecycleMonotonicBatchPoolUnboundTypeT {
-		template<typename DataType> using type = SmallRecycleMonotonicBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
+		template<typename DataType>
+		using type = SmallRecycleMonotonicBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
 	};
 	//BatchPool
 	template<template<typename> typename BatchsDynArrayType, template<typename> typename FreeSlotsDynArrayType, typename DataType,
@@ -302,8 +306,10 @@ namespace natl {
 		//BatchElement[]
 		using Batch = BatchElement*;
 
-		template<typename Type> using batchs_dyn_array_type = BatchsDynArrayType<Type>;
-		template<typename Type> using free_slots_dyn_array_type = FreeSlotsDynArrayType<Type>;
+		template<typename Type>
+		using batchs_dyn_array_type = BatchsDynArrayType<Type>;
+		template<typename Type>
+		using free_slots_dyn_array_type = FreeSlotsDynArrayType<Type>;
 
 		using batchs_storage_type = batchs_dyn_array_type<Batch>;
 		using free_slots_storage_type = free_slots_dyn_array_type<DataType*>;
@@ -468,11 +474,13 @@ namespace natl {
 	template<Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct BatchPoolUnboundTypeT {
-		template<typename DataType> using type = BatchPool<DataType, BatchSize, Alloc>;
+		template<typename DataType>
+		using type = BatchPool<DataType, BatchSize, Alloc>;
 	};
 	template<Size SmallBatchsNumber, Size BatchSize = defaultBatchSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct SmallBatchPoolUnboundTypeT {
-		template<typename DataType> using type = SmallBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
+		template<typename DataType>
+		using type = SmallBatchPool<DataType, SmallBatchsNumber, BatchSize, Alloc>;
 	};
 } //namespace natl

@@ -83,7 +83,8 @@ namespace natl {
 		}
 	};
 	namespace impl {
-		template<typename RepeatType> struct RepeatBase {
+		template<typename RepeatType>
+		struct RepeatBase {
 		public:
 			using value_type = Size;
 			using reference = Size&;
@@ -167,25 +168,30 @@ namespace natl {
 		constexpr size_type endIndex() const noexcept { return repeatTo + 1; }
 	};
 	namespace impl {
-		template<typename IterationRange> struct IteratorActionPreIncrement {
+		template<typename IterationRange>
+		struct IteratorActionPreIncrement {
 			constexpr void operator()(RemoveReference<IterationRange>& iterationRange) noexcept { ++iterationRange; }
 		};
-		template<template<typename Iterators> typename IteratorAction, typename... Iterators> struct CallActionOnIteratorsStructFunc {
+		template<template<typename Iterators> typename IteratorAction, typename... Iterators>
+		struct CallActionOnIteratorsStructFunc {
 			constexpr void operator()(RemoveReference<Iterators>&... iterationRanges) noexcept {
 				(IteratorAction<Iterators> {}(iterationRanges), ...);
 			}
 		};
-		template<typename Iterator> struct IteratorValueAccessDerefStructFunc {
+		template<typename Iterator>
+		struct IteratorValueAccessDerefStructFunc {
 			constexpr typename Iterator::value_type operator()(Iterator iterator) noexcept { return *iterator; }
 		};
-		template<template<typename Iterator> typename IteratorValueAccess, typename... Iterators> struct IteratorsToValue {
+		template<template<typename Iterator> typename IteratorValueAccess, typename... Iterators>
+		struct IteratorsToValue {
 			constexpr Tuple<typename Iterators::value_type...> operator()(Iterators... iterators) noexcept {
 				using value_storage = Tuple<typename Iterators::value_type...>;
 				return value_storage(IteratorValueAccess<Iterators> {}(iterators)...);
 			}
 		};
 	} //namespace impl
-	template<typename... Types> struct CombinedIterationIterator {};
+	template<typename... Types>
+	struct CombinedIterationIterator {};
 	template<typename... DataTypes, typename... IterationRanges>
 	struct CombinedIterationIterator<TypePack<DataTypes...>, TypePack<IterationRanges...>> {
 	public:
@@ -234,7 +240,8 @@ namespace natl {
 			return self();
 		}
 	};
-	template<typename IterationRange> struct ReverseIteration {
+	template<typename IterationRange>
+	struct ReverseIteration {
 	public:
 		using value_type = IterationRange::value_type;
 		using reference = IterationRange::reference;
@@ -287,10 +294,12 @@ namespace natl {
 		constexpr const_reverse_iterator rend() const noexcept { return iterationRangeRef.end(); }
 		constexpr const_reverse_iterator crend() const noexcept { return iterationRangeRef.end(); }
 	};
-	template<typename IterationRange> constexpr ReverseIteration<IterationRange> makeReverseIteration(IterationRange& iterationRange) noexcept {
+	template<typename IterationRange>
+	constexpr ReverseIteration<IterationRange> makeReverseIteration(IterationRange& iterationRange) noexcept {
 		return ReverseIteration<IterationRange>(iterationRange);
 	}
-	template<typename Container> struct BackInsertIterator {
+	template<typename Container>
+	struct BackInsertIterator {
 	public:
 		using typed_allocator_type = Container::typed_allocator_type;
 
@@ -336,11 +345,13 @@ namespace natl {
 		constexpr BackInsertIterator& operator++() noexcept { return self(); }
 		constexpr BackInsertIterator& operator++(int) noexcept { return self(); }
 	};
-	template<typename Container> constexpr BackInsertIterator<Container> backInserter(Container& container) noexcept {
+	template<typename Container>
+	constexpr BackInsertIterator<Container> backInserter(Container& container) noexcept {
 		return BackInsertIterator<Container>(&container);
 	}
 	namespace impl {
-		template<typename DataType> struct TypeErasedBackInsertIteratorData {
+		template<typename DataType>
+		struct TypeErasedBackInsertIteratorData {
 		public:
 			using reserve_function_type = void (*)(void*, const Size) noexcept;
 			using push_back_function_type = void (*)(void*, const DataType&) noexcept;
@@ -369,7 +380,8 @@ namespace natl {
 				}
 			};
 		}
-		template<typename DataType> struct TypeErasedBackInsertIteratorDataConstexprPolymorphic {
+		template<typename DataType>
+		struct TypeErasedBackInsertIteratorDataConstexprPolymorphic {
 		public:
 			using reserve_function_type = void (*)(TypeErasedBackInsertIteratorDataConstexprPolymorphic*, const Size);
 			using push_back_function_type = void (*)(TypeErasedBackInsertIteratorDataConstexprPolymorphic*, const DataType&);
@@ -445,7 +457,8 @@ namespace natl {
 			dataPtrDst = iterator_data_constexpr::createNew(container);
 		}
 	} //namespace impl
-	template<typename DataType> struct TypeErasedBackInsertIterator {
+	template<typename DataType>
+	struct TypeErasedBackInsertIterator {
 	public:
 		using value_type = DataType;
 		using reference = DataType&;
@@ -491,7 +504,8 @@ namespace natl {
 				other.data = iterator_data();
 			}
 		}
-		template<typename Container> explicit constexpr TypeErasedBackInsertIterator(Container* container) noexcept {
+		template<typename Container>
+		explicit constexpr TypeErasedBackInsertIterator(Container* container) noexcept {
 			if (isConstantEvaluated()) {
 				construct<iterator_data_constexpr_polymorphic*>(&dataConstexprPolymorphic);
 				populateTypeErasedBackInsertIteratorDataConstexpr<DataType, Container>(dataConstexprPolymorphic, container);

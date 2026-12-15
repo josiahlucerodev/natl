@@ -14,7 +14,8 @@
 #include "typeTraits.h"
 //@export
 namespace natl {
-	template<typename DataType> constexpr DataType* addressof(DataType& val) noexcept {
+	template<typename DataType>
+	constexpr DataType* addressof(DataType& val) noexcept {
 		return std::addressof<DataType>(val);
 	}
 	constexpr Bool isInBufferRegion(const Size bufferSize, const Size offset, const Size count) noexcept {
@@ -29,7 +30,8 @@ namespace natl {
 			return std::construct_at<DataType, ConstructArgTypes...>(location, natl::forward<ConstructArgTypes>(constructArgs)...);
 		}
 	}
-	template<typename DataType> constexpr void defaultConstructAll(DataType* dataPtr, const Size count) noexcept {
+	template<typename DataType>
+	constexpr void defaultConstructAll(DataType* dataPtr, const Size count) noexcept {
 		if (!isConstantEvaluated()) {
 			if constexpr (IsIterPtrZeroMemsetAble<DataType*, DataType> && CanGetSizeFormIterPtrSub<DataType*, Size>) {
 				iterPtrMemset<DataType*>(dataPtr, 0, count);
@@ -41,7 +43,8 @@ namespace natl {
 			natl::construct<DataType>(dataPtr);
 		}
 	}
-	template<typename DataType> constexpr void deconstructAll(DataType* dataPtr, const Size count) noexcept {
+	template<typename DataType>
+	constexpr void deconstructAll(DataType* dataPtr, const Size count) noexcept {
 		if (!isConstantEvaluated()) {
 			if constexpr (IsTriviallyDestructible<DataType>) {
 				iterPtrMemset<DataType*>(dataPtr, 0, count);
@@ -53,7 +56,8 @@ namespace natl {
 			std::destroy_at<DataType>(dataPtr);
 		}
 	}
-	template<typename DataType> constexpr void deconstruct(DataType* dataPtr) noexcept {
+	template<typename DataType>
+	constexpr void deconstruct(DataType* dataPtr) noexcept {
 		deconstructAll<DataType>(dataPtr, 1);
 	}
 	template<typename DataType, typename... ConstructArgTypes>
@@ -127,7 +131,8 @@ namespace natl {
 		const void* bPtr = reinterpret_cast<const void*>(&testType);
 		return std::memcmp(aptr, bPtr, sizeof(TestType)) == 0;
 	}
-	template<typename Type> Bool bitTestZero(const Type& value) noexcept {
+	template<typename Type>
+	Bool bitTestZero(const Type& value) noexcept {
 		using ZeroArrayType = std::uint8_t[sizeof(Type)];
 		ZeroArrayType zeroArray = {};
 		return bitCompare<Type, ZeroArrayType>(value, zeroArray);
@@ -333,7 +338,8 @@ namespace natl {
 
 		return true;
 	}
-	template<typename DataType> constexpr Bool typeHasToBeDestructed() noexcept {
+	template<typename DataType>
+	constexpr Bool typeHasToBeDestructed() noexcept {
 		return isConstantEvaluated() || !IsTriviallyDestructible<DataType>;
 	}
 
@@ -365,7 +371,8 @@ namespace natl {
 		using reverse_iterator = ReverseContiguousIterator<DataType>;
 		using const_reverse_iterator = ReverseContiguousIterator<const DataType>;
 
-		template<typename OtherDataType> using rebind = AllocationMoveAdapater<OtherDataType, typename Alloc::template rebind<OtherDataType>>;
+		template<typename OtherDataType>
+		using rebind = AllocationMoveAdapater<OtherDataType, typename Alloc::template rebind<OtherDataType>>;
 
 	private:
 		DataType* arrayDataPtr;
@@ -457,14 +464,22 @@ namespace natl {
 			dataPtrCanBeDealloc = AllocationMoveAdapaterCanDealloc::False;
 		}
 	};
-	template<typename DataType, typename Alloc> struct IsTriviallyCompareableV<AllocationMoveAdapater<DataType, Alloc>> : TrueType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyRelocatableV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstructibleV<AllocationMoveAdapater<DataType, Alloc>> : TrueType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyDestructibleV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstRefConstructibleV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyMoveConstructibleV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstRefAssignableV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyMoveAssignableV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyCompareableV<AllocationMoveAdapater<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyRelocatableV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstructibleV<AllocationMoveAdapater<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyDestructibleV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstRefConstructibleV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyMoveConstructibleV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstRefAssignableV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyMoveAssignableV<AllocationMoveAdapater<DataType, Alloc>> : FalseType {};
 	template<typename ToDataType, typename FromAllocationMoveAdapaterType>
 		requires(IsSpecializationC<FromAllocationMoveAdapaterType, AllocationMoveAdapater> &&
 				 IsSameByteSize<ToDataType, typename FromAllocationMoveAdapaterType::value_type>)

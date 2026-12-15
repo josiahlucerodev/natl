@@ -10,7 +10,8 @@
 #include "typeTraits.h"
 //@export
 namespace natl {
-	template<typename DataType> struct Ptr {
+	template<typename DataType>
+	struct Ptr {
 	public:
 		using value_type = DataType;
 		using reference = DataType&;
@@ -64,7 +65,8 @@ namespace natl {
 		}
 		constexpr const_reference operator->() const noexcept { return *dataPtr; }
 	};
-	template<typename DataType> struct ArrayPtr {
+	template<typename DataType>
+	struct ArrayPtr {
 	public:
 		using value_type = DataType;
 		using reference = DataType&;
@@ -94,17 +96,26 @@ namespace natl {
 		}
 		constexpr const_reference operator[](Size index) const noexcept { return dataPtr[index]; }
 	};
-	template<typename DataType> struct IsTriviallyCompareableV<Ptr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyRelocatableV<Ptr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstructibleV<Ptr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyDestructibleV<Ptr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstRefConstructibleV<Ptr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyMoveConstructibleV<Ptr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstRefAssignableV<Ptr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyMoveAssignableV<Ptr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyCompareableV<Ptr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyRelocatableV<Ptr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstructibleV<Ptr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyDestructibleV<Ptr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefConstructibleV<Ptr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyMoveConstructibleV<Ptr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefAssignableV<Ptr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyMoveAssignableV<Ptr<DataType>> : TrueType {};
 	template<typename Deleter, typename DataType>
 	concept IsDeleter = HasFunctionSignature<Deleter, void, DataType*>;
-	template<typename DataType, typename Alloc = DefaultAllocator> struct DefaultDeleter {
+	template<typename DataType, typename Alloc = DefaultAllocator>
+	struct DefaultDeleter {
 	public:
 		using allocator_type = Alloc;
 		using typed_allocator_type = allocator_type::template rebind<DataType>;
@@ -124,7 +135,8 @@ namespace natl {
 			typed_allocator_type::deallocate(ptr, 1);
 		}
 	};
-	template<typename DataType> struct NewDeleteDeleter {
+	template<typename DataType>
+	struct NewDeleteDeleter {
 	public:
 		//constructor
 		constexpr NewDeleteDeleter() noexcept = default;
@@ -293,7 +305,8 @@ namespace natl {
 	struct IsTriviallyRelocatableV<UniquePtr<DataType, Alloc, Deleter>> : BoolConstant<IsEmpty<Deleter> || IsTriviallyRelocatable<Deleter>> {};
 	template<typename DataType, typename Alloc, typename Deleter>
 	struct IsTriviallyConstructibleV<UniquePtr<DataType, Alloc, Deleter>> : BoolConstant<IsEmpty<Deleter> || IsTriviallyConstructible<Deleter>> {};
-	template<typename DataType, typename Alloc, typename Deleter> struct IsTriviallyDestructibleV<UniquePtr<DataType, Alloc, Deleter>> : FalseType {};
+	template<typename DataType, typename Alloc, typename Deleter>
+	struct IsTriviallyDestructibleV<UniquePtr<DataType, Alloc, Deleter>> : FalseType {};
 	template<typename DataType, typename Alloc, typename Deleter>
 	struct IsTriviallyConstRefConstructibleV<UniquePtr<DataType, Alloc, Deleter>> : FalseType {};
 	template<typename DataType, typename Alloc, typename Deleter>
@@ -302,7 +315,8 @@ namespace natl {
 	struct IsTriviallyConstRefAssignableV<UniquePtr<DataType, Alloc, Deleter>> : FalseType {};
 	template<typename DataType, typename Alloc, typename Deleter>
 	struct IsTriviallyMoveAssignableV<UniquePtr<DataType, Alloc, Deleter>> : FalseType {};
-	template<typename PtrDataType, typename SmallDataType> struct PackedPtrAndSmallData {
+	template<typename PtrDataType, typename SmallDataType>
+	struct PackedPtrAndSmallData {
 	public:
 		constexpr static Bool isConstantEvaluated() noexcept {
 			return true; // natl::isConstantEvaluated();
@@ -536,7 +550,8 @@ namespace natl {
 			virtual Size getUseCount(SharedPtrControlBlockSeperatePolymorphic*) const noexcept = 0;
 			virtual Bool incrementIfNotZero(SharedPtrControlBlockSeperatePolymorphic*) const noexcept = 0;
 		};
-		template<typename DataType> struct SharedPtrControlBlockSeperate : SharedPtrControlBlockSeperatePolymorphic {
+		template<typename DataType>
+		struct SharedPtrControlBlockSeperate : SharedPtrControlBlockSeperatePolymorphic {
 			using control_block_polymorphic_destroy_function =
 				typename SharedPtrControlBlockSeperatePolymorphic::control_block_polymorphic_destroy_function;
 			using control_block_deleter_function_type = Function<void(SharedPtrControlBlockSeperate*)>;
@@ -627,7 +642,8 @@ namespace natl {
 			virtual Size getUseCount(SharedPtrControlBlockFusedPolymorphic*) const noexcept = 0;
 			virtual Bool incrementIfNotZero(SharedPtrControlBlockFusedPolymorphic*) const noexcept = 0;
 		};
-		template<typename DataType> struct SharedPtrControlBlockFused : SharedPtrControlBlockFusedPolymorphic {
+		template<typename DataType>
+		struct SharedPtrControlBlockFused : SharedPtrControlBlockFusedPolymorphic {
 			using control_block_polymorphic_destroy_function =
 				typename SharedPtrControlBlockFusedPolymorphic::control_block_polymorphic_destroy_function;
 			using control_block_deleter_function_type = Function<void(SharedPtrControlBlockFused*)>;
@@ -738,7 +754,8 @@ namespace natl {
 			constexpr virtual control_block_polymorphic_get_count_function getUseCountFunction() const noexcept = 0;
 			constexpr virtual control_block_polymorphic_increment_if_not_zero_function getIncrementIfNotZeroFunction() const noexcept = 0;
 		};
-		template<typename DataType> struct SharedPtrControlBlockSeperateConstexpr final : SharedPtrControlBlockSeperatePolymorphicConstexpr {
+		template<typename DataType>
+		struct SharedPtrControlBlockSeperateConstexpr final : SharedPtrControlBlockSeperatePolymorphicConstexpr {
 			using control_block_polymorphic_destroy_function = SharedPtrControlBlockSeperateConstexpr::control_block_polymorphic_destroy_function;
 			using control_block_polymorphic_increment_function = SharedPtrControlBlockSeperateConstexpr::control_block_polymorphic_increment_function;
 			using control_block_polymorphic_get_count_function = SharedPtrControlBlockSeperateConstexpr::control_block_polymorphic_get_count_function;
@@ -841,11 +858,14 @@ namespace natl {
 #endif // NATL_COMPILER_MSVC
 	struct SharedPtrFusedConstruct {};
 
-	template<typename DataType> struct SharedPtr;
+	template<typename DataType>
+	struct SharedPtr;
 	//weak ptr
-	template<typename DataType> struct WeakPtr {
+	template<typename DataType>
+	struct WeakPtr {
 	public:
-		template<typename O> friend struct SharedPtr;
+		template<typename O>
+		friend struct SharedPtr;
 
 		using element_type = DataType;
 		using element_pointer = DataType*;
@@ -877,7 +897,8 @@ namespace natl {
 			: dataPtrAndControlBlockState(nullptr, impl::SharedPtrControlBlockState::seperate), controlBlockSeperate() {}
 
 	private:
-		template<typename OtherType> constexpr void constructCopy(const OtherType& other) noexcept {
+		template<typename OtherType>
+		constexpr void constructCopy(const OtherType& other) noexcept {
 			if (other.dataPtrAndControlBlockState.getPtr() == nullptr) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -913,7 +934,8 @@ namespace natl {
 				}
 			}
 		}
-		template<typename OtherType> constexpr void constructMove(OtherType&& other) noexcept {
+		template<typename OtherType>
+		constexpr void constructMove(OtherType&& other) noexcept {
 			if (other.dataPtrAndControlBlockState.getPtr() == nullptr) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -940,7 +962,8 @@ namespace natl {
 
 			other.dataPtrAndControlBlockState.setAsNull();
 		}
-		template<typename OtherType> constexpr void constructPolymorphicCopy(const OtherType& other) noexcept {
+		template<typename OtherType>
+		constexpr void constructPolymorphicCopy(const OtherType& other) noexcept {
 			if (other.dataPtrAndControlBlockState.getSmallData() == nullptr) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -981,7 +1004,8 @@ namespace natl {
 				}
 			}
 		}
-		template<typename OtherType> constexpr void constructPolymorphicMove(const OtherType& other) noexcept {
+		template<typename OtherType>
+		constexpr void constructPolymorphicMove(const OtherType& other) noexcept {
 			if (other.dataPtrAndControlBlockState.getPtr() == nullptr) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -1191,17 +1215,27 @@ namespace natl {
 		constexpr Bool isNotEmpty() const noexcept { return !empty(); }
 		explicit constexpr operator Bool() const noexcept { return isNotEmpty(); }
 	};
-	template<typename DataType> struct IsTriviallyCompareableV<WeakPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyRelocatableV<WeakPtr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstructibleV<WeakPtr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyDestructibleV<WeakPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyConstRefConstructibleV<WeakPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyMoveConstructibleV<WeakPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyConstRefAssignableV<WeakPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyMoveAssignableV<WeakPtr<DataType>> : FalseType {};
-	template<typename DataType> struct SharedPtr {
+	template<typename DataType>
+	struct IsTriviallyCompareableV<WeakPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyRelocatableV<WeakPtr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstructibleV<WeakPtr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyDestructibleV<WeakPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefConstructibleV<WeakPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyMoveConstructibleV<WeakPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefAssignableV<WeakPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyMoveAssignableV<WeakPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct SharedPtr {
 	public:
-		template<typename O> friend struct WeakPtr;
+		template<typename O>
+		friend struct WeakPtr;
 
 		using element_type = DataType;
 		using element_pointer = DataType*;
@@ -1230,7 +1264,8 @@ namespace natl {
 		using weak_type = WeakPtr<DataType>;
 
 	private:
-		template<typename OtherType, Bool IncrementRefCount = true> constexpr void constructCopy(const OtherType& other) noexcept {
+		template<typename OtherType, Bool IncrementRefCount = true>
+		constexpr void constructCopy(const OtherType& other) noexcept {
 			if (other.dataPtrAndControlBlockState.getPtr() == nullptr) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -1276,7 +1311,8 @@ namespace natl {
 				}
 			}
 		}
-		template<typename OtherType> constexpr void constructMove(OtherType&& other) noexcept {
+		template<typename OtherType>
+		constexpr void constructMove(OtherType&& other) noexcept {
 			if (other.dataPtrAndControlBlockState.getPtr() == nullptr) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -1303,7 +1339,8 @@ namespace natl {
 
 			other.dataPtr = nullptr;
 		}
-		template<typename OtherType, Bool IncrementRefCount = true> constexpr void constructPolymorphicCopy(const OtherType& other) noexcept {
+		template<typename OtherType, Bool IncrementRefCount = true>
+		constexpr void constructPolymorphicCopy(const OtherType& other) noexcept {
 			if (other.dataPtrAndControlBlockState.getPtr() == nullptr) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -1354,7 +1391,8 @@ namespace natl {
 				}
 			}
 		}
-		template<typename OtherType> constexpr void constructPolymorphicMove(const OtherType& other) noexcept {
+		template<typename OtherType>
+		constexpr void constructPolymorphicMove(const OtherType& other) noexcept {
 			if (other.dataPtrAndControlBlockState == nullptr) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -1430,7 +1468,8 @@ namespace natl {
 		}
 
 	private:
-		template<typename OtherType> constexpr Bool incrementIfNotZero(const OtherType& other) noexcept {
+		template<typename OtherType>
+		constexpr Bool incrementIfNotZero(const OtherType& other) noexcept {
 			switch (other.dataPtrAndControlBlockState.getSmallData()) {
 				case impl::SharedPtrControlBlockState::seperate: return control_block_seperate::incrementIfNotZero(other.controlBlockSeperate);
 				case impl::SharedPtrControlBlockState::fused   : return control_block_fused::incrementIfNotZero(other.controlBlockFused);
@@ -1556,7 +1595,8 @@ namespace natl {
 				otherControlBlockSeperate, dataPtr, deleter, DefaultDeleter<other_control_block_type, other_control_block_type_alloc>());
 			controlBlockSeperatePolymorphic = static_cast<control_block_seperate_polymorphic*>(otherControlBlockSeperate);
 		}
-		template<typename Deleter> constexpr void construct(UniquePtr<DataType, Deleter>&& other) {
+		template<typename Deleter>
+		constexpr void construct(UniquePtr<DataType, Deleter>&& other) {
 			if (other.isEmpty()) {
 				dataPtrAndControlBlockState.setValues(nullptr, impl::SharedPtrControlBlockState::seperate);
 				controlBlockSeperate = nullptr;
@@ -1616,7 +1656,8 @@ namespace natl {
 
 			dataPtrAndControlBlockState.setValues(&controlBlockFused->data, impl::SharedPtrControlBlockState::fused);
 		}
-		template<typename Deleter> constexpr SharedPtr(UniquePtr<DataType, Deleter>&& other) {
+		template<typename Deleter>
+		constexpr SharedPtr(UniquePtr<DataType, Deleter>&& other) {
 			construct<Deleter>(forward<UniquePtr<DataType, Deleter>>(other));
 		}
 		template<typename OtherDataType, typename Deleter>
@@ -1680,7 +1721,8 @@ namespace natl {
 			constructPolymorphicMove<SharedPtr<OtherDataType>>(forward<SharedPtr<OtherDataType>>(other));
 			return self();
 		}
-		template<typename Deleter> constexpr SharedPtr& operator=(UniquePtr<DataType, Deleter>&& other) {
+		template<typename Deleter>
+		constexpr SharedPtr& operator=(UniquePtr<DataType, Deleter>&& other) {
 			destruct();
 			construct<Deleter>(forward<UniquePtr<DataType, Deleter>>(other));
 			return self();
@@ -1790,15 +1832,24 @@ namespace natl {
 		constexpr Bool isNotEmpty() const noexcept { return !empty(); }
 		explicit constexpr operator Bool() const noexcept { return isNotEmpty(); }
 	};
-	template<typename DataType> struct IsTriviallyCompareableV<SharedPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyRelocatableV<SharedPtr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstructibleV<SharedPtr<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyDestructibleV<SharedPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyConstRefConstructibleV<SharedPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyMoveConstructibleV<SharedPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyConstRefAssignableV<SharedPtr<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyMoveAssignableV<SharedPtr<DataType>> : FalseType {};
-	template<typename Type, typename... ArgTypes> constexpr SharedPtr<Type> makeShared(ArgTypes&&... args) noexcept {
+	template<typename DataType>
+	struct IsTriviallyCompareableV<SharedPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyRelocatableV<SharedPtr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstructibleV<SharedPtr<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyDestructibleV<SharedPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefConstructibleV<SharedPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyMoveConstructibleV<SharedPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefAssignableV<SharedPtr<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyMoveAssignableV<SharedPtr<DataType>> : FalseType {};
+	template<typename Type, typename... ArgTypes>
+	constexpr SharedPtr<Type> makeShared(ArgTypes&&... args) noexcept {
 		return SharedPtr<Type>(natl::SharedPtrFusedConstruct {}, natl::DefaultAllocator {}, forward<ArgTypes>(args)...);
 	}
 } //namespace natl

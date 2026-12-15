@@ -14,11 +14,14 @@
 #include "../util/typeTraits.h"
 //@export
 namespace natl {
-	template<typename Type, typename CharType = Ascii> struct Formatter {
+	template<typename Type, typename CharType = Ascii>
+	struct Formatter {
 		using not_formattable = void;
 	};
-	template<typename Type, typename CharType = Ascii> using MakeFormatter = Formatter<RemoveConctVolatile<RemoveReference<Type>>, Ascii>;
-	template<typename OutputIter> struct FormatOutputIter {
+	template<typename Type, typename CharType = Ascii>
+	using MakeFormatter = Formatter<RemoveConctVolatile<RemoveReference<Type>>, Ascii>;
+	template<typename OutputIter>
+	struct FormatOutputIter {
 	public:
 		using value_type = OutputIter::value_type;
 		using reference = OutputIter::reference;
@@ -88,7 +91,8 @@ namespace natl {
 		constexpr arg_type&& getArg() noexcept { return natl::forward<ArgType>(arg); }
 		constexpr ArgFlagsStorageTuple& getArgFlags() noexcept { return argFlagsStorage; }
 	};
-	template<typename... FlagTypes> constexpr auto formatArg(auto&& arg, auto&&... flagArgs) noexcept {
+	template<typename... FlagTypes>
+	constexpr auto formatArg(auto&& arg, auto&&... flagArgs) noexcept {
 		using arg_type = decltype(arg);
 		using arg_flags = TypePack<decltype(flagArgs)...>;
 		using template_flags = TypePack<FlagTypes...>;
@@ -98,10 +102,12 @@ namespace natl {
 		return format_arg_flags(natl::forward<arg_type>(arg),
 			natl::forward<arg_flags_storage_tuple>(arg_flags_storage_tuple(natl::forward<decltype(flagArgs)>(flagArgs)...)));
 	}
-	template<TemplateStringLiteral textFlag> constexpr auto fromatTextFlag() noexcept {
+	template<TemplateStringLiteral textFlag>
+	constexpr auto fromatTextFlag() noexcept {
 		return StringLiteral<textFlag> {};
 	}
-	template<TemplateStringLiteral... textFlags> constexpr auto formatArgText(auto&& arg, auto&&... flagArgs) noexcept {
+	template<TemplateStringLiteral... textFlags>
+	constexpr auto formatArgText(auto&& arg, auto&&... flagArgs) noexcept {
 		using arg_type = decltype(arg);
 		using template_flags = TypePack<StringLiteral<textFlags>...>;
 		using arg_flags = TypePack<decltype(flagArgs)...>;
@@ -110,18 +116,23 @@ namespace natl {
 		return format_arg_flags(natl::forward<arg_type>(arg),
 			natl::forward<arg_flags_storage_tuple>(arg_flags_storage_tuple(natl::forward<decltype(flagArgs)>(flagArgs)...)));
 	}
-	template<typename Type> struct IsFormatArgFlagsV : FalseType {};
-	template<typename ArgType, typename... FlagTypes> struct IsFormatArgFlagsV<FormatArgFlags<ArgType, FlagTypes...>> : TrueType {};
+	template<typename Type>
+	struct IsFormatArgFlagsV : FalseType {};
+	template<typename ArgType, typename... FlagTypes>
+	struct IsFormatArgFlagsV<FormatArgFlags<ArgType, FlagTypes...>> : TrueType {};
 	template<typename Type>
 	concept IsFormatArgFlagC = IsFormatArgFlagsV<Type>::value;
-	template<typename Type> constexpr inline Bool IsFormatArgFlag = IsFormatArgFlagsV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool IsFormatArgFlag = IsFormatArgFlagsV<Type>::value;
 
-	template<typename ArgType, typename CharType, typename... FlagTypes> struct InstantiateFormatterWithTemplateFlagsTypePackT;
+	template<typename ArgType, typename CharType, typename... FlagTypes>
+	struct InstantiateFormatterWithTemplateFlagsTypePackT;
 	template<typename ArgType, typename CharType, typename... FlagTypes>
 	struct InstantiateFormatterWithTemplateFlagsTypePackT<ArgType, CharType, TypePack<FlagTypes...>> {
 		using type = Formatter<ArgType, CharType>::template WithTemplateFlags<FlagTypes...>;
 	};
-	template<typename ArgType, typename CharType> struct InstantiateFormatterWithTemplateFlagsTypePackT<ArgType, CharType, TypePack<>> {
+	template<typename ArgType, typename CharType>
+	struct InstantiateFormatterWithTemplateFlagsTypePackT<ArgType, CharType, TypePack<>> {
 		using type = Formatter<ArgType, CharType>;
 	};
 	template<typename ArgType, typename CharType, typename FlagsTypePack>
@@ -170,16 +181,22 @@ namespace natl {
 		{ impl::formatToArgLevel<decltype(outputIter), ArgType, CharType>(outputIter, natl::forward<ArgType>(arg)) };
 	} && (!requires() { typename Formatter<Decay<ArgType>, CharType>::not_formattable; } || IsFormatArgFlagC<Decay<ArgType>>);
 
-	template<typename ArgType, typename CharType> constexpr inline Bool IsFormattable = IsFormattableC<ArgType, CharType>;
-	template<typename ArgType, typename CharType> struct IsFormattableV : BoolConstant<IsFormattableC<ArgType, CharType>> {};
+	template<typename ArgType, typename CharType>
+	constexpr inline Bool IsFormattable = IsFormattableC<ArgType, CharType>;
+	template<typename ArgType, typename CharType>
+	struct IsFormattableV : BoolConstant<IsFormattableC<ArgType, CharType>> {};
 	template<typename ArgType>
 	concept IsFormattableAsciiC = IsFormattableC<ArgType, Ascii>;
-	template<typename ArgType> constexpr inline Bool IsFormattableAscii = IsFormattableAsciiC<ArgType>;
-	template<typename ArgType> struct IsFormattableAsciiV : BoolConstant<IsFormattableAsciiC<ArgType>> {};
+	template<typename ArgType>
+	constexpr inline Bool IsFormattableAscii = IsFormattableAsciiC<ArgType>;
+	template<typename ArgType>
+	struct IsFormattableAsciiV : BoolConstant<IsFormattableAsciiC<ArgType>> {};
 	template<typename ArgType>
 	concept IsFormattableUtf32C = IsFormattableC<ArgType, Utf32>;
-	template<typename ArgType> constexpr inline Bool IsFormattableUtf32 = IsFormattableUtf32C<ArgType>;
-	template<typename ArgType> struct IsFormattableUtf32V : BoolConstant<IsFormattableUtf32C<ArgType>> {};
+	template<typename ArgType>
+	constexpr inline Bool IsFormattableUtf32 = IsFormattableUtf32C<ArgType>;
+	template<typename ArgType>
+	struct IsFormattableUtf32V : BoolConstant<IsFormattableUtf32C<ArgType>> {};
 	template<typename OutputIter, typename... ArgTypes>
 		requires(IsFormattableC<Decay<ArgTypes>, Ascii> && ...)
 	constexpr OutputIter formatTo(OutputIter outputIter, ArgTypes&&... args) noexcept {
@@ -214,8 +231,10 @@ namespace natl {
 	}
 	template<typename Type, typename CharType>
 	concept IsFormattableTypeInfoC = IsFormattable<Type, CharType> && requires() { typename MakeFormatter<Type, CharType>::formattable_type_info; };
-	template<typename Type, typename CharType> constexpr inline Bool IsFormattableTypeInfo = IsFormattableTypeInfoC<Type, CharType>;
-	template<typename Type, typename CharType> struct IsFormattableTypeInfoV : BoolConstant<IsFormattableTypeInfoC<Type, CharType>> {};
+	template<typename Type, typename CharType>
+	constexpr inline Bool IsFormattableTypeInfo = IsFormattableTypeInfoC<Type, CharType>;
+	template<typename Type, typename CharType>
+	struct IsFormattableTypeInfoV : BoolConstant<IsFormattableTypeInfoC<Type, CharType>> {};
 	struct FormatColumn {
 		Size columnNumber;
 		Ascii fillCharacter;
@@ -226,8 +245,10 @@ namespace natl {
 		//destructor
 		constexpr ~FormatColumn() noexcept = default;
 	};
-	template<typename CharType> struct Formatter<FormatColumn, CharType> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const FormatColumn formatColumn) noexcept {
+	template<typename CharType>
+	struct Formatter<FormatColumn, CharType> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const FormatColumn formatColumn) noexcept {
 			if (outputIter.columnNumber() < formatColumn.columnNumber) {
 				const Size columnDifference = formatColumn.columnNumber - outputIter.columnNumber();
 				for (Size i = 0; i < columnDifference; i++) {
@@ -238,20 +259,26 @@ namespace natl {
 		}
 	};
 	struct FormatNewLine {};
-	template<typename CharType> struct Formatter<FormatNewLine, CharType> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, FormatNewLine) noexcept {
+	template<typename CharType>
+	struct Formatter<FormatNewLine, CharType> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, FormatNewLine) noexcept {
 			outputIter = '\n';
 			return outputIter;
 		}
 	};
-	template<> struct Formatter<Ascii, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const Ascii character) noexcept {
+	template<>
+	struct Formatter<Ascii, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const Ascii character) noexcept {
 			outputIter = character;
 			return outputIter;
 		}
 	};
-	template<> struct Formatter<Ascii*, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const Ascii* str) noexcept {
+	template<>
+	struct Formatter<Ascii*, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const Ascii* str) noexcept {
 			if (str == nullptr) {
 				return outputIter;
 			}
@@ -266,8 +293,10 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<> struct Formatter<const Ascii*, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const Ascii* str) noexcept {
+	template<>
+	struct Formatter<const Ascii*, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const Ascii* str) noexcept {
 			if (str == nullptr) {
 				return outputIter;
 			}
@@ -282,32 +311,40 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<Size StringSize> struct Formatter<Ascii[StringSize], Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const Ascii* str) noexcept {
+	template<Size StringSize>
+	struct Formatter<Ascii[StringSize], Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const Ascii* str) noexcept {
 			for (Size i = 0; i < StringSize - 1; i++) {
 				outputIter = str[i];
 			}
 			return outputIter;
 		}
 	};
-	template<Size StringSize> struct Formatter<const Ascii[StringSize], Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const Ascii* str) noexcept {
+	template<Size StringSize>
+	struct Formatter<const Ascii[StringSize], Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const Ascii* str) noexcept {
 			for (Size i = 0; i < StringSize - 1; i++) {
 				outputIter = str[i];
 			}
 			return outputIter;
 		}
 	};
-	template<> struct Formatter<BaseStringView<Ascii>, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const ConstAsciiStringView stringView) noexcept {
+	template<>
+	struct Formatter<BaseStringView<Ascii>, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const ConstAsciiStringView stringView) noexcept {
 			for (const Ascii character : stringView) {
 				outputIter = character;
 			}
 			return outputIter;
 		}
 	};
-	template<> struct Formatter<BaseStringView<const Ascii>, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const ConstAsciiStringView stringView) noexcept {
+	template<>
+	struct Formatter<BaseStringView<const Ascii>, Ascii> {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const ConstAsciiStringView stringView) noexcept {
 			for (const Ascii character : stringView) {
 				outputIter = character;
 			}
@@ -316,16 +353,19 @@ namespace natl {
 	};
 	template<Size bufferSize, typename Alloc, Bool EnableDynAllocation, Bool EnableIncreasedSmallBufferSize>
 	struct Formatter<BaseString<Ascii, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>, Ascii> {
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const ConstAsciiStringView stringView) noexcept {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const ConstAsciiStringView stringView) noexcept {
 			for (const Ascii character : stringView) {
 				outputIter = character;
 			}
 			return outputIter;
 		}
 	};
-	template<TemplateStringLiteral TStringL, typename CharType> struct Formatter<StringLiteral<TStringL>, CharType> {
+	template<TemplateStringLiteral TStringL, typename CharType>
+	struct Formatter<StringLiteral<TStringL>, CharType> {
 		using value_type = StringLiteral<TStringL>;
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, value_type = value_type {}) noexcept {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, value_type = value_type {}) noexcept {
 			outputIter = Formatter<ConstAsciiStringView, CharType>::template format<OutputIter>(outputIter, value_type::toStringView());
 			return outputIter;
 		}
@@ -350,7 +390,8 @@ namespace natl {
 	using FormatBoolFullFlag = FormatBoolFullLowercaseFlag;
 	using FormatBoolShorthandFlag = FormatBoolShorthandLowercaseFlag;
 	using FormatBoolStandardFlag = FormatBoolFullFlag;
-	template<typename CharType> struct Formatter<Bool, CharType> {
+	template<typename CharType>
+	struct Formatter<Bool, CharType> {
 		using value_type = Bool;
 		template<typename OutputIter>
 		constexpr static void universalFormat(OutputIter& outputIter, const Bool booleanValue, const BoolFormat boolFormat) noexcept {
@@ -414,9 +455,11 @@ namespace natl {
 				default: unreachable();
 			}
 		}
-		template<typename... TemplateFlags> struct WithTemplateFlags {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags {
 		public:
-			template<typename TemplateFlag> constexpr static void handelTemplateFlag(BoolFormat& boolFormat) noexcept {
+			template<typename TemplateFlag>
+			constexpr static void handelTemplateFlag(BoolFormat& boolFormat) noexcept {
 				if constexpr (IsStringLiteral<TemplateFlag>) {
 					constexpr ConstAsciiStringView tflagName = TemplateFlag::toStringView();
 					if constexpr (tflagName == "shorthand" || tflagName == "s") {
@@ -478,18 +521,22 @@ namespace natl {
 	using FormatIntBinFlag = FormatIntBinaryFlag;
 	using FormatIntDecFlag = FormatIntDecimalFlag;
 	namespace impl {
-		template<typename InteagerType, typename CharType> struct IntegerFormatter {
+		template<typename InteagerType, typename CharType>
+		struct IntegerFormatter {
 		public:
 			using value_type = InteagerType;
-			template<typename OutputIter> constexpr static void formatHexadecimal(OutputIter& outputIter, const value_type number) noexcept {
+			template<typename OutputIter>
+			constexpr static void formatHexadecimal(OutputIter& outputIter, const value_type number) noexcept {
 				natl::String numberAsString = intToStringHexadecimal<value_type>(number);
 				outputIter = copyNoOverlap<natl::String::const_iterator, OutputIter>(numberAsString.cbegin(), numberAsString.cend(), outputIter);
 			}
-			template<typename OutputIter> constexpr static void formatBinary(OutputIter& outputIter, const value_type number) noexcept {
+			template<typename OutputIter>
+			constexpr static void formatBinary(OutputIter& outputIter, const value_type number) noexcept {
 				natl::String numberAsString = intToStringBinary<value_type>(number);
 				outputIter = copyNoOverlap<natl::String::const_iterator, OutputIter>(numberAsString.cbegin(), numberAsString.cend(), outputIter);
 			}
-			template<typename OutputIter> constexpr static void formatDecimal(OutputIter& outputIter, const value_type number) noexcept {
+			template<typename OutputIter>
+			constexpr static void formatDecimal(OutputIter& outputIter, const value_type number) noexcept {
 				natl::String numberAsString = intToStringDecimal<value_type>(number);
 				outputIter = copyNoOverlap<natl::String::const_iterator, OutputIter>(numberAsString.cbegin(), numberAsString.cend(), outputIter);
 			}
@@ -502,9 +549,11 @@ namespace natl {
 					default                    : unreachable();
 				}
 			}
-			template<typename... TemplateFlags> struct WithTemplateFlags {
+			template<typename... TemplateFlags>
+			struct WithTemplateFlags {
 			public:
-				template<typename TemplateFlag> constexpr static void handelTemplateFlag(IntFormat& intFormat) noexcept {
+				template<typename TemplateFlag>
+				constexpr static void handelTemplateFlag(IntFormat& intFormat) noexcept {
 					if constexpr (IsStringLiteral<TemplateFlag>) {
 						constexpr ConstAsciiStringView tflagName = TemplateFlag::toStringView();
 
@@ -548,14 +597,22 @@ namespace natl {
 			}
 		};
 	} //namespace impl
-	template<typename CharType> struct Formatter<i8, CharType> : impl::IntegerFormatter<i8, CharType> {};
-	template<typename CharType> struct Formatter<i16, CharType> : impl::IntegerFormatter<i16, CharType> {};
-	template<typename CharType> struct Formatter<i32, CharType> : impl::IntegerFormatter<i32, CharType> {};
-	template<typename CharType> struct Formatter<i64, CharType> : impl::IntegerFormatter<i64, CharType> {};
-	template<typename CharType> struct Formatter<ui8, CharType> : impl::IntegerFormatter<ui8, CharType> {};
-	template<typename CharType> struct Formatter<ui16, CharType> : impl::IntegerFormatter<ui16, CharType> {};
-	template<typename CharType> struct Formatter<ui32, CharType> : impl::IntegerFormatter<ui32, CharType> {};
-	template<typename CharType> struct Formatter<ui64, CharType> : impl::IntegerFormatter<ui64, CharType> {};
+	template<typename CharType>
+	struct Formatter<i8, CharType> : impl::IntegerFormatter<i8, CharType> {};
+	template<typename CharType>
+	struct Formatter<i16, CharType> : impl::IntegerFormatter<i16, CharType> {};
+	template<typename CharType>
+	struct Formatter<i32, CharType> : impl::IntegerFormatter<i32, CharType> {};
+	template<typename CharType>
+	struct Formatter<i64, CharType> : impl::IntegerFormatter<i64, CharType> {};
+	template<typename CharType>
+	struct Formatter<ui8, CharType> : impl::IntegerFormatter<ui8, CharType> {};
+	template<typename CharType>
+	struct Formatter<ui16, CharType> : impl::IntegerFormatter<ui16, CharType> {};
+	template<typename CharType>
+	struct Formatter<ui32, CharType> : impl::IntegerFormatter<ui32, CharType> {};
+	template<typename CharType>
+	struct Formatter<ui64, CharType> : impl::IntegerFormatter<ui64, CharType> {};
 
 	enum struct FloatFormat {
 		standard,
@@ -565,13 +622,15 @@ namespace natl {
 		struct FormatFloatPrecisionTag {};
 	} //namespace impl
 	using FormatFloatPrecision = StrongType<Size, impl::FormatFloatPrecisionTag>;
-	template<Size PrecisionValue> using FormatFloatPrecisionType = TypeValue<FormatFloatPrecision(PrecisionValue)>;
+	template<Size PrecisionValue>
+	using FormatFloatPrecisionType = TypeValue<FormatFloatPrecision(PrecisionValue)>;
 	namespace impl {
 		template<typename FormatArgType>
 		concept IsValidFloatFormatArgType = IsSame<Decay<FormatArgType>, FloatFormat> || IsSame<Decay<FormatArgType>, FormatFloatPrecision>;
 	}
 	namespace impl {
-		template<typename FloatType, typename CharType> struct FloatFormatter {
+		template<typename FloatType, typename CharType>
+		struct FloatFormatter {
 		public:
 			using value_type = FloatType;
 			template<typename OutputIter>
@@ -587,9 +646,11 @@ namespace natl {
 					default                   : unreachable();
 				}
 			}
-			template<typename... TemplateFlags> struct WithTemplateFlags {
+			template<typename... TemplateFlags>
+			struct WithTemplateFlags {
 			public:
-				template<typename TemplateFlag> constexpr static void handelTemplateFlag(Size& precision, FloatFormat& floatFormat) noexcept {
+				template<typename TemplateFlag>
+				constexpr static void handelTemplateFlag(Size& precision, FloatFormat& floatFormat) noexcept {
 					if constexpr (IsStringLiteral<TemplateFlag>) {
 						constexpr ConstAsciiStringView tflagName = TemplateFlag::toStringView();
 
@@ -643,16 +704,23 @@ namespace natl {
 			}
 		};
 	} //namespace impl
-	template<typename CharType> struct Formatter<f32, CharType> : impl::FloatFormatter<f32, CharType> {};
-	template<typename CharType> struct Formatter<f64, CharType> : impl::FloatFormatter<f64, CharType> {};
-	template<Size Index, typename... TemplateFlags> struct FormatElement {
+	template<typename CharType>
+	struct Formatter<f32, CharType> : impl::FloatFormatter<f32, CharType> {};
+	template<typename CharType>
+	struct Formatter<f64, CharType> : impl::FloatFormatter<f64, CharType> {};
+	template<Size Index, typename... TemplateFlags>
+	struct FormatElement {
 		using template_flags = TypePack<TemplateFlags...>;
 	};
 	namespace impl {
-		template<typename> struct IsFormatElementV : FalseType {};
-		template<Size Index, typename... TemplateFlags> struct IsFormatElementV<FormatElement<Index, TemplateFlags...>> : TrueType {};
-		template<typename Type> constexpr inline Bool IsFormatElement = IsFormatElementV<Type>::value;
-		template<Size Index, typename... ArgTypes> struct FormatElementArg {
+		template<typename>
+		struct IsFormatElementV : FalseType {};
+		template<Size Index, typename... TemplateFlags>
+		struct IsFormatElementV<FormatElement<Index, TemplateFlags...>> : TrueType {};
+		template<typename Type>
+		constexpr inline Bool IsFormatElement = IsFormatElementV<Type>::value;
+		template<Size Index, typename... ArgTypes>
+		struct FormatElementArg {
 			constexpr static Size index = Index;
 			using arg_types = TypePack<ArgTypes...>;
 			using storage_tuple_type = Tuple<ArgTypes&&...>;
@@ -660,27 +728,35 @@ namespace natl {
 		public:
 			storage_tuple_type argStorage;
 		};
-		template<typename> struct IsFormatElementArgV : FalseType {};
-		template<Size Index, typename... ArgTypes> struct IsFormatElementArgV<FormatElementArg<Index, ArgTypes...>> : TrueType {};
-		template<typename Type> constexpr inline Bool IsFormatElementArg = IsFormatElementArgV<Type>::value;
+		template<typename>
+		struct IsFormatElementArgV : FalseType {};
+		template<Size Index, typename... ArgTypes>
+		struct IsFormatElementArgV<FormatElementArg<Index, ArgTypes...>> : TrueType {};
+		template<typename Type>
+		constexpr inline Bool IsFormatElementArg = IsFormatElementArgV<Type>::value;
 	} //namespace impl
 	template<typename... DataTypes, typename CharType>
 		requires(IsFormattableC<Decay<DataTypes>, CharType> && ...)
 	struct Formatter<Tuple<DataTypes...>, CharType> {
 		using value_type = Tuple<DataTypes...>;
 		constexpr static Size tupleArgSize = sizeof...(DataTypes);
-		template<Size Index, typename... FormatArgTypes> struct HandelFormatArgT {
-			template<Size IndexArg, typename FormatArgType> struct IndexAndFormatArgPair {
+		template<Size Index, typename... FormatArgTypes>
+		struct HandelFormatArgT {
+			template<Size IndexArg, typename FormatArgType>
+			struct IndexAndFormatArgPair {
 				constexpr static Bool index = IndexArg;
 				using format_arg_type = FormatArgType;
 			};
 
-			template<typename> struct GeneratePairedTypePackT;
-			template<Size... Indices> struct GeneratePairedTypePackT<IndexSequence<Indices...>> {
+			template<typename>
+			struct GeneratePairedTypePackT;
+			template<Size... Indices>
+			struct GeneratePairedTypePackT<IndexSequence<Indices...>> {
 				using type = TypePack<IndexAndFormatArgPair<Indices, FormatArgTypes>...>;
 			};
 			using index_and_arg_pairs = GeneratePairedTypePackT<MakeIndexSequence<tupleArgSize>>;
-			template<typename IndexAndArgPairType> struct IsArgOfIndexV {
+			template<typename IndexAndArgPairType>
+			struct IsArgOfIndexV {
 				consteval static Bool testType() noexcept {
 					if constexpr (impl::IsFormatElementArg<typename IndexAndArgPairType::format_arg_type>) {
 						return IndexAndArgPairType::format_arg_type::index == Index;
@@ -695,9 +771,12 @@ namespace natl {
 		};
 
 	public:
-		template<typename... TemplateFlags> struct WithTemplateFlags {
-			template<Size Index, typename... TemplateFlagsArg> struct HandelTemplateFlags {
-				template<typename TemplateFlag> struct IsFlagOfIndexV {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags {
+			template<Size Index, typename... TemplateFlagsArg>
+			struct HandelTemplateFlags {
+				template<typename TemplateFlag>
+				struct IsFlagOfIndexV {
 					consteval static Bool testTemplateFlag() noexcept {
 						if constexpr (impl::IsFormatElementArg<TemplateFlag>) {
 							return TemplateFlag::index == Index;
@@ -715,7 +794,8 @@ namespace natl {
 					constexpr static Bool value = testTemplateFlag();
 				};
 				using filitered_template_flags = TemplatePackFilter<IsFlagOfIndexV, TemplateFlagsArg...>;
-				template<typename TemplateFlag> struct ReduceTemplateFlagT {
+				template<typename TemplateFlag>
+				struct ReduceTemplateFlagT {
 					using type = TypePack<TemplateFlag>;
 				};
 				template<typename TemplateFlag>
@@ -738,14 +818,17 @@ namespace natl {
 				};
 				using reduced_template_flags = TypePackTransform<ReduceTemplateFlagT, filitered_template_flags>;
 
-				template<typename TypePack> struct TypePackExtractTemplateFlagsArgT;
-				template<typename... TemplateFlagTypePacks> struct TypePackExtractTemplateFlagsArgT<TypePack<TemplateFlagTypePacks...>> {
+				template<typename TypePack>
+				struct TypePackExtractTemplateFlagsArgT;
+				template<typename... TemplateFlagTypePacks>
+				struct TypePackExtractTemplateFlagsArgT<TypePack<TemplateFlagTypePacks...>> {
 					using type = TypePackMergeBlend<TemplateFlagTypePacks...>;
 				};
 				using extracted_template_flags = TypePackExtractTemplateFlagsArgT<reduced_template_flags>::type;
 				using type = extracted_template_flags;
 			};
-			template<Size Index> struct FormatTupleElement {
+			template<Size Index>
+			struct FormatTupleElement {
 				using template_flags = HandelTemplateFlags<Index, TemplateFlags...>::type;
 				template<typename OutputIter, typename ArgType, typename... FormatArgTypes>
 				constexpr static void baseFormat(OutputIter& outputIter, ArgType&& arg, FormatArgTypes&&... formatArgs) noexcept {
@@ -779,7 +862,8 @@ namespace natl {
 					}
 				}
 			};
-			template<typename... FormatArgTypes> struct FormatElementsWithArgs {
+			template<typename... FormatArgTypes>
+			struct FormatElementsWithArgs {
 				template<typename OutputIter, typename FormatArgsStorageTuple, Size... Indices>
 				constexpr static void format(OutputIter outputIter, const value_type& tuple, FormatArgsStorageTuple& formatArgsStorageTuple,
 					IndexSequence<Indices...>) noexcept {
@@ -837,7 +921,8 @@ namespace natl {
 					outputIter, formatArgsStorageTuple, natl::forward<ArgType>(arg), MakeIndexSequence<format_arg_indices::size> {});
 			}
 		}
-		template<typename... FormatArgTypes> struct FormatElementsWithArgs {
+		template<typename... FormatArgTypes>
+		struct FormatElementsWithArgs {
 			template<typename OutputIter, typename FormatArgsStorageTuple, Size... Indices>
 			constexpr static void format(
 				OutputIter outputIter, const value_type& tuple, FormatArgsStorageTuple& formatArgsStorageTuple, IndexSequence<Indices...>) noexcept {
@@ -878,9 +963,11 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<typename CharType> struct Formatter<TypeInfo, CharType> {
+	template<typename CharType>
+	struct Formatter<TypeInfo, CharType> {
 		using value_type = TypeInfo;
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const TypeInfo typeInfo = TypeInfo {}) noexcept {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const TypeInfo typeInfo = TypeInfo {}) noexcept {
 			outputIter = '<';
 			outputIter = 'h';
 			outputIter = ':';
@@ -897,9 +984,11 @@ namespace natl {
 		}
 	};
 	struct FormatTypePackAsValues {};
-	template<typename... Types, typename CharType> struct Formatter<TypePack<Types...>, CharType> {
+	template<typename... Types, typename CharType>
+	struct Formatter<TypePack<Types...>, CharType> {
 		using value_type = TypePack<Types...>;
-		template<typename OutputIter, Bool AsValues, typename Type, Size Index> constexpr static void formatType(OutputIter& outputIter) noexcept {
+		template<typename OutputIter, Bool AsValues, typename Type, Size Index>
+		constexpr static void formatType(OutputIter& outputIter) noexcept {
 			if constexpr (Index > 0) {
 				outputIter = ',';
 				outputIter = ' ';
@@ -916,9 +1005,11 @@ namespace natl {
 			(formatType<OutputIter, AsValues, Types, Indices>(outputIter), ...);
 			outputIter = '}';
 		}
-		template<typename... TemplateFlags> struct WithTemplateFlags {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlags {
 		public:
-			template<typename TemplateFlag> constexpr static void handelTemplateFlag() noexcept {
+			template<typename TemplateFlag>
+			constexpr static void handelTemplateFlag() noexcept {
 				if constexpr (IsStringLiteral<TemplateFlag>) {
 					constexpr ConstAsciiStringView tflagName = TemplateFlag::toStringView();
 					if constexpr (!(tflagName == "asvalues" || tflagName == "as values" || tflagName == "as_values")) {
@@ -932,13 +1023,15 @@ namespace natl {
 			}
 
 		public:
-			template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, value_type = value_type {}) noexcept {
+			template<typename OutputIter>
+			constexpr static OutputIter format(OutputIter outputIter, value_type = value_type {}) noexcept {
 				(handelTemplateFlag<TemplateFlags>(), ...);
 				formatTypes<OutputIter, true>(outputIter, MakeIndexSequence<value_type::size> {});
 				return outputIter;
 			}
 		};
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, value_type = value_type {}) noexcept {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, value_type = value_type {}) noexcept {
 			formatTypes<OutputIter, false>(outputIter, MakeIndexSequence<value_type::size> {});
 			return outputIter;
 		}
@@ -947,7 +1040,8 @@ namespace natl {
 		requires(IsFormattableC<Decay<ElementType>, CharType>)
 	struct Formatter<ArrayView<ElementType>, CharType> {
 		using value_type = ArrayView<ElementType>;
-		template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const value_type arrayView) noexcept {
+		template<typename OutputIter>
+		constexpr static OutputIter format(OutputIter outputIter, const value_type arrayView) noexcept {
 			outputIter = '{';
 			for (Size i = 0; i < arrayView.size(); i++) {
 				outputIter = MakeFormatter<ElementType, CharType>::template format<OutputIter>(outputIter, arrayView[i]);
@@ -960,29 +1054,40 @@ namespace natl {
 			return outputIter;
 		}
 	};
-	template<typename... TemplateFlags> struct FormatKey {
+	template<typename... TemplateFlags>
+	struct FormatKey {
 		using template_flags = TypePack<TemplateFlags...>;
 	};
-	template<typename... TemplateFlags> struct FormatValue {
+	template<typename... TemplateFlags>
+	struct FormatValue {
 		using template_flags = TypePack<TemplateFlags...>;
 	};
 	namespace impl {
-		template<typename Type> struct IsFormatKeyV : FalseType {};
-		template<typename... TemplateFlags> struct IsFormatKeyV<FormatKey<TemplateFlags...>> : TrueType {};
-		template<typename Type> constexpr inline Bool IsFormatKey = IsFormatKeyV<Type>::value;
+		template<typename Type>
+		struct IsFormatKeyV : FalseType {};
+		template<typename... TemplateFlags>
+		struct IsFormatKeyV<FormatKey<TemplateFlags...>> : TrueType {};
+		template<typename Type>
+		constexpr inline Bool IsFormatKey = IsFormatKeyV<Type>::value;
 		template<typename Type>
 		concept IsFormatKeyC = IsFormatKeyV<Type>::value;
-		template<typename Type> struct IsFormatValueV : FalseType {};
-		template<typename... TemplateFlags> struct IsFormatValueV<FormatValue<TemplateFlags...>> : TrueType {};
-		template<typename Type> constexpr inline Bool IsFormatValue = IsFormatValueV<Type>::value;
+		template<typename Type>
+		struct IsFormatValueV : FalseType {};
+		template<typename... TemplateFlags>
+		struct IsFormatValueV<FormatValue<TemplateFlags...>> : TrueType {};
+		template<typename Type>
+		constexpr inline Bool IsFormatValue = IsFormatValueV<Type>::value;
 		template<typename Type>
 		concept IsFormatValueC = IsFormatValueV<Type>::value;
 
 		template<typename Type>
 		concept IsFormatKeyOrValueC = IsFormatKeyC<Type> || IsFormatValueC<Type>;
-		template<typename Type> struct IsFormatKeyOrValueV : BoolConstant<IsFormatKeyOrValueC<Type>> {};
-		template<typename Type> constexpr inline Bool IsFormatKeyOrValue = IsFormatKeyOrValueC<Type>;
-		template<typename... ArgTypes> struct FormatKeyArg {
+		template<typename Type>
+		struct IsFormatKeyOrValueV : BoolConstant<IsFormatKeyOrValueC<Type>> {};
+		template<typename Type>
+		constexpr inline Bool IsFormatKeyOrValue = IsFormatKeyOrValueC<Type>;
+		template<typename... ArgTypes>
+		struct FormatKeyArg {
 		public:
 			using arg_types = TypePack<ArgTypes...>;
 			using storage_tuple_type = Tuple<ArgTypes&&...>;
@@ -991,7 +1096,8 @@ namespace natl {
 			storage_tuple_type argStorage;
 			constexpr FormatKeyArg(ArgTypes&&... formatArgs) noexcept : argStorage(natl::forward<ArgTypes>(formatArgs)...) {}
 		};
-		template<typename... ArgTypes> struct FormatValueArg {
+		template<typename... ArgTypes>
+		struct FormatValueArg {
 		public:
 			using arg_types = TypePack<ArgTypes...>;
 			using storage_tuple_type = Tuple<ArgTypes&&...>;
@@ -1001,13 +1107,16 @@ namespace natl {
 			constexpr FormatValueArg(ArgTypes&&... formatArgs) noexcept : argStorage(natl::forward<ArgTypes>(formatArgs)...) {}
 		};
 	} //namespace impl
-	template<typename... ArgTypes> constexpr impl::FormatKeyArg<ArgTypes...> formatKey(ArgTypes&&... formatArgs) noexcept {
+	template<typename... ArgTypes>
+	constexpr impl::FormatKeyArg<ArgTypes...> formatKey(ArgTypes&&... formatArgs) noexcept {
 		return impl::FormatKeyArg<ArgTypes...>(natl::forward<ArgTypes>(formatArgs)...);
 	}
-	template<typename... ArgTypes> constexpr impl::FormatValueArg<ArgTypes...> formatValue(ArgTypes&&... formatArgs) noexcept {
+	template<typename... ArgTypes>
+	constexpr impl::FormatValueArg<ArgTypes...> formatValue(ArgTypes&&... formatArgs) noexcept {
 		return impl::FormatValueArg<ArgTypes...>(natl::forward<ArgTypes>(formatArgs)...);
 	}
-	template<typename TemplateFlag> struct IsKeyFormatTemplateFlagV {
+	template<typename TemplateFlag>
+	struct IsKeyFormatTemplateFlagV {
 		consteval static Bool getValue() noexcept {
 			if constexpr (IsStringLiteralC<TemplateFlag>) {
 				constexpr ConstAsciiStringView tflagName = TemplateFlag::toStringView();
@@ -1018,10 +1127,12 @@ namespace natl {
 		}
 		constexpr static Bool value = getValue();
 	};
-	template<typename Type> constexpr inline Bool IsKeyFormatTemplateFlag = IsKeyFormatTemplateFlagV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool IsKeyFormatTemplateFlag = IsKeyFormatTemplateFlagV<Type>::value;
 	template<typename Type>
 	concept IsKeyFormatTemplateFlagC = IsKeyFormatTemplateFlagV<Type>::value;
-	template<typename TemplateFlag> struct IsValueFormatTemplateFlagV {
+	template<typename TemplateFlag>
+	struct IsValueFormatTemplateFlagV {
 		consteval static Bool getValue() noexcept {
 			if constexpr (IsStringLiteralC<TemplateFlag>) {
 				constexpr ConstAsciiStringView tflagName = TemplateFlag::toStringView();
@@ -1032,15 +1143,19 @@ namespace natl {
 		}
 		constexpr static Bool value = getValue();
 	};
-	template<typename Type> constexpr inline Bool IsValueFormatTemplateFlag = IsValueFormatTemplateFlagV<Type>::value;
+	template<typename Type>
+	constexpr inline Bool IsValueFormatTemplateFlag = IsValueFormatTemplateFlagV<Type>::value;
 	template<typename Type>
 	concept IsValueFormatTemplateFlagC = IsValueFormatTemplateFlagV<Type>::value;
 
 	template<typename Type>
 	concept IsKeyOrValueFormatTemplateFlagC = IsKeyFormatTemplateFlagC<Type> || IsValueFormatTemplateFlagC<Type>;
-	template<typename Type> constexpr inline Bool IsKeyOrValueFormatTemplateFlag = IsKeyOrValueFormatTemplateFlagC<Type>;
-	template<typename Type> struct IsKeyOrValueFormatTemplateFlagV : BoolConstant<IsKeyOrValueFormatTemplateFlagC<Type>> {};
-	template<typename TemplateFlag> struct ReduceToTemplateFlagsT {
+	template<typename Type>
+	constexpr inline Bool IsKeyOrValueFormatTemplateFlag = IsKeyOrValueFormatTemplateFlagC<Type>;
+	template<typename Type>
+	struct IsKeyOrValueFormatTemplateFlagV : BoolConstant<IsKeyOrValueFormatTemplateFlagC<Type>> {};
+	template<typename TemplateFlag>
+	struct ReduceToTemplateFlagsT {
 		using type = TypePack<TemplateFlag>;
 	};
 	template<typename KeyTemplateFlag>

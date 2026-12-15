@@ -26,7 +26,8 @@ constexpr void statefulTypePackTestImpl(StatefulTestSuite& ts) noexcept {
 	ts.assertEqual(natl::Size(4), TestTypePack<>::size);
 	ts.assertEqual(natl::getNameOfType<natl::TypePack<natl::i8, natl::i16, natl::i32, natl::i64>>(), natl::getNameOfType<TestTypePack<>>());
 }
-template<typename test_suite_type = StatefulTestSuite> struct StatefulTestSuiteTests {
+template<typename test_suite_type = StatefulTestSuite>
+struct StatefulTestSuiteTests {
 	constexpr static void statefulCounterTest(test_suite_type& ts) noexcept {
 		ts.assertEqual(natl::Size(0), TestCounter<>);
 		ts.assertEqual(natl::Size(1), TestCounter<>);

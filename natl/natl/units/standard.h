@@ -193,45 +193,83 @@ namespace natl {
 			using abbreviation_name = StringLiteral<"ctrys">;
 		};
 	} //namespace impl
-	template<SSize Magnitude = 1> using NanosecondsUnit = Unit<impl::NanosecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using MicrosecondsUnit = Unit<impl::MicrosecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using MillisecondsUnit = Unit<impl::MillisecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using CentisecondsUnit = Unit<impl::CentisecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using DecisecondsUnit = Unit<impl::DecisecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using SecondsUnit = Unit<impl::SecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using DecasecondsUnit = Unit<impl::DecasecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using MinutesUnit = Unit<impl::MinutesTag, Magnitude>;
-	template<SSize Magnitude = 1> using HectosecondsUnit = Unit<impl::HectosecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using KilosecondsUnit = Unit<impl::KilosecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using HoursUnit = Unit<impl::HoursTag, Magnitude>;
-	template<SSize Magnitude = 1> using DaysUnit = Unit<impl::DaysTag, Magnitude>;
-	template<SSize Magnitude = 1> using WeeksUnit = Unit<impl::WeeksTag, Magnitude>;
-	template<SSize Magnitude = 1> using MegasecondsUnit = Unit<impl::MegasecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using FortnightsUnit = Unit<impl::FortnightsTag, Magnitude>;
-	template<SSize Magnitude = 1> using YearsUnit = Unit<impl::YearsTag, Magnitude>;
-	template<SSize Magnitude = 1> using DecadesUnit = Unit<impl::DecadesTag, Magnitude>;
-	template<SSize Magnitude = 1> using GigasecondsUnit = Unit<impl::GigasecondsTag, Magnitude>;
-	template<SSize Magnitude = 1> using CenturysUnit = Unit<impl::CenturysTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using NanosecondsUnit = Unit<impl::NanosecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MicrosecondsUnit = Unit<impl::MicrosecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MillisecondsUnit = Unit<impl::MillisecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using CentisecondsUnit = Unit<impl::CentisecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DecisecondsUnit = Unit<impl::DecisecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using SecondsUnit = Unit<impl::SecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DecasecondsUnit = Unit<impl::DecasecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MinutesUnit = Unit<impl::MinutesTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using HectosecondsUnit = Unit<impl::HectosecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using KilosecondsUnit = Unit<impl::KilosecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using HoursUnit = Unit<impl::HoursTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DaysUnit = Unit<impl::DaysTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using WeeksUnit = Unit<impl::WeeksTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MegasecondsUnit = Unit<impl::MegasecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using FortnightsUnit = Unit<impl::FortnightsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using YearsUnit = Unit<impl::YearsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DecadesUnit = Unit<impl::DecadesTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using GigasecondsUnit = Unit<impl::GigasecondsTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using CenturysUnit = Unit<impl::CenturysTag, Magnitude>;
 
-	template<typename DataType, SSize Magnitude = 1> using Nanoseconds = BaseUnitValue<DataType, NanosecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Microseconds = BaseUnitValue<DataType, MicrosecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Milliseconds = BaseUnitValue<DataType, MillisecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Centiseconds = BaseUnitValue<DataType, CentisecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Deciseconds = BaseUnitValue<DataType, DecisecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Seconds = BaseUnitValue<DataType, SecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Decaseconds = BaseUnitValue<DataType, DecasecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Minutes = BaseUnitValue<DataType, MinutesUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Hectoseconds = BaseUnitValue<DataType, HectosecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Kiloseconds = BaseUnitValue<DataType, KilosecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Hours = BaseUnitValue<DataType, HoursUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Days = BaseUnitValue<DataType, DaysUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Weeks = BaseUnitValue<DataType, WeeksUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Megaseconds = BaseUnitValue<DataType, MegasecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Fortnights = BaseUnitValue<DataType, FortnightsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Years = BaseUnitValue<DataType, YearsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Decades = BaseUnitValue<DataType, DecadesUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Gigaseconds = BaseUnitValue<DataType, GigasecondsUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Centurys = BaseUnitValue<DataType, CenturysUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Nanoseconds = BaseUnitValue<DataType, NanosecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Microseconds = BaseUnitValue<DataType, MicrosecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Milliseconds = BaseUnitValue<DataType, MillisecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Centiseconds = BaseUnitValue<DataType, CentisecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Deciseconds = BaseUnitValue<DataType, DecisecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Seconds = BaseUnitValue<DataType, SecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Decaseconds = BaseUnitValue<DataType, DecasecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Minutes = BaseUnitValue<DataType, MinutesUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Hectoseconds = BaseUnitValue<DataType, HectosecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Kiloseconds = BaseUnitValue<DataType, KilosecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Hours = BaseUnitValue<DataType, HoursUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Days = BaseUnitValue<DataType, DaysUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Weeks = BaseUnitValue<DataType, WeeksUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Megaseconds = BaseUnitValue<DataType, MegasecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Fortnights = BaseUnitValue<DataType, FortnightsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Years = BaseUnitValue<DataType, YearsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Decades = BaseUnitValue<DataType, DecadesUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Gigaseconds = BaseUnitValue<DataType, GigasecondsUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Centurys = BaseUnitValue<DataType, CenturysUnit<Magnitude>>;
 	namespace unit {
 		constexpr inline Nanoseconds<Size> nanoseconds = Nanoseconds<Size>(1);
 		constexpr inline Microseconds<Size> microseconds = Microseconds<Size>(1);
@@ -376,23 +414,39 @@ namespace natl {
 			using abbreviation_name = StringLiteral<"PB">;
 		};
 	} //namespace impl
-	template<SSize Magnitude = 1> using StandardDataUnit = Unit<impl::StandardDataTag, Magnitude>;
-	template<SSize Magnitude = 1> using BitUnit = Unit<impl::BitTag, Magnitude>;
-	template<SSize Magnitude = 1> using ByteUnit = Unit<impl::ByteTag, Magnitude>;
-	template<SSize Magnitude = 1> using KilobyteUnit = Unit<impl::KilobyteTag, Magnitude>;
-	template<SSize Magnitude = 1> using MegabyteUnit = Unit<impl::MegabyteTag, Magnitude>;
-	template<SSize Magnitude = 1> using GigabyteUnit = Unit<impl::GigabyteTag, Magnitude>;
-	template<SSize Magnitude = 1> using TerabyteUnit = Unit<impl::TerabyteTag, Magnitude>;
-	template<SSize Magnitude = 1> using PetabyteUnit = Unit<impl::PetabyteTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using StandardDataUnit = Unit<impl::StandardDataTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using BitUnit = Unit<impl::BitTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using ByteUnit = Unit<impl::ByteTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using KilobyteUnit = Unit<impl::KilobyteTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MegabyteUnit = Unit<impl::MegabyteTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using GigabyteUnit = Unit<impl::GigabyteTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using TerabyteUnit = Unit<impl::TerabyteTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using PetabyteUnit = Unit<impl::PetabyteTag, Magnitude>;
 
-	template<typename DataType, SSize Magnitude = 1> using StandardData = BaseUnitValue<DataType, StandardDataUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Bit = BaseUnitValue<DataType, BitUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using ByteV = BaseUnitValue<DataType, ByteUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Kilobyte = BaseUnitValue<DataType, KilobyteUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Megabyte = BaseUnitValue<DataType, MegabyteUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Gigabyte = BaseUnitValue<DataType, GigabyteUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Terabyte = BaseUnitValue<DataType, TerabyteUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Petabyte = BaseUnitValue<DataType, PetabyteUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using StandardData = BaseUnitValue<DataType, StandardDataUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Bit = BaseUnitValue<DataType, BitUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using ByteV = BaseUnitValue<DataType, ByteUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Kilobyte = BaseUnitValue<DataType, KilobyteUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Megabyte = BaseUnitValue<DataType, MegabyteUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Gigabyte = BaseUnitValue<DataType, GigabyteUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Terabyte = BaseUnitValue<DataType, TerabyteUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Petabyte = BaseUnitValue<DataType, PetabyteUnit<Magnitude>>;
 	namespace value {
 		constexpr inline StandardData<Size> standardData = StandardData<Size>(1);
 		constexpr inline Bit<Size> bit = Bit<Size>(1);

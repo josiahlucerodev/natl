@@ -13,7 +13,8 @@
 
 //@export
 namespace natl {
-	template<typename ToType, typename FormType> ToType& punCast(FormType& from) noexcept {
+	template<typename ToType, typename FormType>
+	ToType& punCast(FormType& from) noexcept {
 		return *reinterpret_cast<ToType*>(&from);
 	}
 

@@ -11,7 +11,8 @@
 #include "stringLiteral.h"
 //@export
 namespace natl {
-	template<typename Type> consteval auto getNameOfType() noexcept {
+	template<typename Type>
+	consteval auto getNameOfType() noexcept {
 		TypeNameStr name = getTypeNameStrOfType<Type>();
 		return ConstAsciiStringView(name.data(), name.length());
 	}
@@ -59,52 +60,67 @@ namespace natl {
 		}
 		constexpr Bool operator!=(const TypeInfo& rhs) const noexcept { return nameOfType != rhs.nameOfType; }
 	};
-	template<typename Type> consteval TypeInfo getTypeInfo() noexcept {
+	template<typename Type>
+	consteval TypeInfo getTypeInfo() noexcept {
 		return TypeInfo(getNameOfType<Type>());
 	}
-	template<typename Type> const TypeInfo* getTypeInfoPtr() noexcept {
+	template<typename Type>
+	const TypeInfo* getTypeInfoPtr() noexcept {
 		constinit static TypeInfo typeInfo = getTypeInfo<Type>();
 		return &typeInfo;
 	}
-	template<typename LhsType, typename RhsType> struct TypeCompareTypenameLessThanV {
+	template<typename LhsType, typename RhsType>
+	struct TypeCompareTypenameLessThanV {
 		constexpr static Bool value = getNameOfType<LhsType>() < getNameOfType<RhsType>();
 	};
 
-	template<typename Type> struct NameOfBuiltInNumericV;
-	template<> struct NameOfBuiltInNumericV<i8> {
+	template<typename Type>
+	struct NameOfBuiltInNumericV;
+	template<>
+	struct NameOfBuiltInNumericV<i8> {
 		constexpr static ConstAsciiStringView value = "i8";
 	};
-	template<> struct NameOfBuiltInNumericV<i16> {
+	template<>
+	struct NameOfBuiltInNumericV<i16> {
 		constexpr static ConstAsciiStringView value = "i16";
 	};
-	template<> struct NameOfBuiltInNumericV<i32> {
+	template<>
+	struct NameOfBuiltInNumericV<i32> {
 		constexpr static ConstAsciiStringView value = "i32";
 	};
-	template<> struct NameOfBuiltInNumericV<i64> {
+	template<>
+	struct NameOfBuiltInNumericV<i64> {
 		constexpr static ConstAsciiStringView value = "i64";
 	};
-	template<> struct NameOfBuiltInNumericV<ui8> {
+	template<>
+	struct NameOfBuiltInNumericV<ui8> {
 		constexpr static ConstAsciiStringView value = "ui8";
 	};
-	template<> struct NameOfBuiltInNumericV<ui16> {
+	template<>
+	struct NameOfBuiltInNumericV<ui16> {
 		constexpr static ConstAsciiStringView value = "ui16";
 	};
-	template<> struct NameOfBuiltInNumericV<ui32> {
+	template<>
+	struct NameOfBuiltInNumericV<ui32> {
 		constexpr static ConstAsciiStringView value = "ui32";
 	};
-	template<> struct NameOfBuiltInNumericV<ui64> {
+	template<>
+	struct NameOfBuiltInNumericV<ui64> {
 		constexpr static ConstAsciiStringView value = "ui64";
 	};
-	template<> struct NameOfBuiltInNumericV<f32> {
+	template<>
+	struct NameOfBuiltInNumericV<f32> {
 		constexpr static ConstAsciiStringView value = "f32";
 	};
-	template<> struct NameOfBuiltInNumericV<f64> {
+	template<>
+	struct NameOfBuiltInNumericV<f64> {
 		constexpr static ConstAsciiStringView value = "f64";
 	};
 	template<typename NumericType>
 		requires(IsBuiltInNumericC<NumericType>)
 	constexpr inline ConstAsciiStringView NameOfBuiltInNumeric = NameOfBuiltInNumericV<NumericType>::value;
-	template<typename NumericType> constexpr ConstAsciiStringView getNameOfBuiltInNumeric() noexcept {
+	template<typename NumericType>
+	constexpr ConstAsciiStringView getNameOfBuiltInNumeric() noexcept {
 		return NameOfBuiltInNumeric<NumericType>;
 	}
 } //namespace natl

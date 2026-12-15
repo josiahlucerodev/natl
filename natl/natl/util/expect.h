@@ -12,7 +12,8 @@
 #include "optionPtr.h"
 //@export
 namespace natl {
-	template<typename ErrorType> struct Unexpected {
+	template<typename ErrorType>
+	struct Unexpected {
 	public:
 		using error_type = ErrorType;
 
@@ -41,7 +42,8 @@ namespace natl {
 		value,
 		error,
 	};
-	template<typename DataType, typename ErrorType> struct Expect {
+	template<typename DataType, typename ErrorType>
+	struct Expect {
 	public:
 		using ValueType = DataType;
 		using value_type = DataType;
@@ -291,15 +293,20 @@ namespace natl {
 			self() = move(temp);
 		}
 	};
-	template<typename ErrorType> constexpr Unexpected<Decay<ErrorType>> unexpected(const ErrorType& error) {
+	template<typename ErrorType>
+	constexpr Unexpected<Decay<ErrorType>> unexpected(const ErrorType& error) {
 		return Unexpected<Decay<ErrorType>>(error);
 	}
-	template<typename ErrorType> constexpr Unexpected<Decay<ErrorType>> unexpected(ErrorType&& error) {
+	template<typename ErrorType>
+	constexpr Unexpected<Decay<ErrorType>> unexpected(ErrorType&& error) {
 		return Unexpected<Decay<ErrorType>>(move(error));
 	}
-	template<typename Type> struct IsExpectV : FalseType {};
-	template<typename Type> constexpr inline Bool IsExpect = IsExpectV<Type>::value;
+	template<typename Type>
+	struct IsExpectV : FalseType {};
+	template<typename Type>
+	constexpr inline Bool IsExpect = IsExpectV<Type>::value;
 	template<typename Type>
 	concept IsExpectC = IsExpect<Type>;
-	template<typename DataType, typename ErrorType> struct IsExpectV<Expect<DataType, ErrorType>> : TrueType {};
+	template<typename DataType, typename ErrorType>
+	struct IsExpectV<Expect<DataType, ErrorType>> : TrueType {};
 } //namespace natl

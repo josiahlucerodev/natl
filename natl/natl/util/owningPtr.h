@@ -4,7 +4,8 @@
 #include "basicTypes.h"
 //@export
 namespace natl {
-	template<typename DataType> struct OwningPtr {
+	template<typename DataType>
+	struct OwningPtr {
 	public:
 		using element_type = DataType;
 		using value_type = DataType;
@@ -70,7 +71,8 @@ namespace natl {
 		friend constexpr Bool operator>=(NullptrType, const OwningPtr rhs) noexcept { return nullptr >= rhs.dataPtr; }
 		friend constexpr auto operator<=>(NullptrType, const OwningPtr rhs) noexcept { return nullptr <=> rhs.dataPtr; }
 	};
-	template<typename DataType> constexpr OwningPtr<DataType> makeOwning(DataType* ptr) noexcept {
+	template<typename DataType>
+	constexpr OwningPtr<DataType> makeOwning(DataType* ptr) noexcept {
 		return OwningPtr<DataType>(ptr);
 	}
 } //namespace natl

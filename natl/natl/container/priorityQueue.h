@@ -104,7 +104,8 @@ namespace natl {
 			sequentialContainer.pushBack(natl::move(value));
 			pushHeapInternalContainer();
 		}
-		template<typename... Args> constexpr void emplace(Args&&... args) noexcept {
+		template<typename... Args>
+		constexpr void emplace(Args&&... args) noexcept {
 			sequentialContainer.emplaceBack(natl::forward<Args>(args)...);
 			pushHeapInternalContainer();
 		}

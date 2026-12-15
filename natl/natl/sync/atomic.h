@@ -274,7 +274,8 @@ namespace natl {
 #ifdef _MSC_VER
 #pragma warning(default : 6'031)
 #endif
-	template<typename DataType> struct Atomic : public impl::AtomicBase<DataType> {
+	template<typename DataType>
+	struct Atomic : public impl::AtomicBase<DataType> {
 	public:
 		using impl::AtomicBase<DataType>::AtomicBase;
 	};
@@ -462,7 +463,8 @@ namespace natl {
 		constexpr value_type operator-=(value_type arg) noexcept { return fetch_sub(arg) - arg; }
 		constexpr value_type operator-=(value_type arg) volatile noexcept { return fetch_sub(arg) - arg; }
 	};
-	template<typename DataType> struct Atomic<DataType*> : public impl::AtomicBase<DataType> {
+	template<typename DataType>
+	struct Atomic<DataType*> : public impl::AtomicBase<DataType> {
 	public:
 		using value_type = DataType;
 		using atomic_value_type = std::atomic<DataType>;

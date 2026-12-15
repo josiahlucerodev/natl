@@ -77,18 +77,22 @@ namespace natl {
 		using reference = IteratorTraits<typename Contanier::iterator>::reference;
 		using iterator_category = IteratorTraits<typename Contanier::iterator>::iterator_category;
 	};
-	template<typename... Contaniers> constexpr Size sumContaniersSizes(const Contaniers&... contaniers) noexcept {
+	template<typename... Contaniers>
+	constexpr Size sumContaniersSizes(const Contaniers&... contaniers) noexcept {
 		return (contaniers.size() + ...);
 	}
-	template<typename DataType> constexpr void exchange(DataType& a, DataType& b) noexcept {
+	template<typename DataType>
+	constexpr void exchange(DataType& a, DataType& b) noexcept {
 		DataType temp = move(a);
 		a = move(b);
 		b = move(temp);
 	}
-	template<typename ForwardIter1, typename ForwardIter2> constexpr void iterSwap(ForwardIter1 a, ForwardIter2 b) noexcept {
+	template<typename ForwardIter1, typename ForwardIter2>
+	constexpr void iterSwap(ForwardIter1 a, ForwardIter2 b) noexcept {
 		swap<typename IteratorTraits<ForwardIter1>::value_type>(*a, *b);
 	}
-	template<typename BidirectionalIter> constexpr void reverse(BidirectionalIter first, BidirectionalIter last) noexcept {
+	template<typename BidirectionalIter>
+	constexpr void reverse(BidirectionalIter first, BidirectionalIter last) noexcept {
 		using iterator_category = typename natl::IteratorTraits<BidirectionalIter>::iterator_category;
 		if constexpr (IsSameC<RandomAccessIteratorTag, iterator_category>) {
 			if (first == last) {

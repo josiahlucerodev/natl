@@ -7,7 +7,8 @@
 #include "jump.h"
 //@export
 namespace natl {
-	template<Size SmallBufferSize> struct FullDeserializeErrorHandler {
+	template<Size SmallBufferSize>
+	struct FullDeserializeErrorHandler {
 		String256 errorMessage;
 		String256 locationDetails;
 		DeserializeErrorLocation errorLocation;
@@ -25,7 +26,8 @@ namespace natl {
 			sourceInfos.pushBack(source);
 			return *this;
 		}
-		template<typename StringDstType> constexpr StringDstType getMessage() const noexcept {
+		template<typename StringDstType>
+		constexpr StringDstType getMessage() const noexcept {
 			StringDstType output;
 
 			natl::formatToBack(output, deserializeErrorFlagToString(errorFlag), " error at ", deserializeErrorLocationToString(errorLocation), ", ",
@@ -40,10 +42,14 @@ namespace natl {
 			}
 			return output;
 		}
-		template<typename DynStringType> constexpr void getMessageTo(DynStringType& dst) const noexcept { dst = errorMessage.toStringView(); }
+		template<typename DynStringType>
+		constexpr void getMessageTo(DynStringType& dst) const noexcept {
+			dst = errorMessage.toStringView();
+		}
 	};
 	static_assert(IsDeserializeErrorHandlerC<FullDeserializeErrorHandler<8>>);
-	template<Size SmallBufferSize> struct FullSerializeErrorHandler {
+	template<Size SmallBufferSize>
+	struct FullSerializeErrorHandler {
 		String256 errorMessage;
 		SerializeErrorLocation errorLocation;
 		SerializeErrorFlag errorFlag;
@@ -56,7 +62,8 @@ namespace natl {
 			sourceInfos.pushBack(source);
 			return *this;
 		}
-		template<typename StringDstType> constexpr StringDstType toMessage() noexcept {
+		template<typename StringDstType>
+		constexpr StringDstType toMessage() noexcept {
 			StringDstType output;
 
 			natl::formatToBack(output, serializeErrorFlagToString(errorFlag), " error at ", deserializeErrorLocationToString(errorLocation), ", ",
@@ -71,7 +78,10 @@ namespace natl {
 			}
 			return output;
 		}
-		template<typename DynStringType> constexpr void getErrorMessage(DynStringType& dst) { dst = errorMessage.toStringView(); }
+		template<typename DynStringType>
+		constexpr void getErrorMessage(DynStringType& dst) {
+			dst = errorMessage.toStringView();
+		}
 	};
 	template<typename Deserializer, DeserializeReadFlag Flags, CustomDeserializeReadFlag<Deserializer> CustomFlags, typename SerializeComponentType,
 		natl::Size SmallBufferSize, typename IdNumberType, typename ParentType>

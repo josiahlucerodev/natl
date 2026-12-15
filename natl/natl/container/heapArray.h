@@ -237,12 +237,20 @@ namespace natl {
 			natl::fill<pointer, value_type>(fillDstFirst, fillDstLast, value);
 		}
 	};
-	template<typename DataType, typename Alloc> struct IsTriviallyCompareableV<HeapArray<DataType, Alloc>> : TrueType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyRelocatableV<HeapArray<DataType, Alloc>> : TrueType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstructibleV<HeapArray<DataType, Alloc>> : TrueType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyDestructibleV<HeapArray<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstRefConstructibleV<HeapArray<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyMoveConstructibleV<HeapArray<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstRefAssignableV<HeapArray<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyMoveAssignableV<HeapArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyCompareableV<HeapArray<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyRelocatableV<HeapArray<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstructibleV<HeapArray<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyDestructibleV<HeapArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstRefConstructibleV<HeapArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyMoveConstructibleV<HeapArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstRefAssignableV<HeapArray<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyMoveAssignableV<HeapArray<DataType, Alloc>> : FalseType {};
 } //namespace natl

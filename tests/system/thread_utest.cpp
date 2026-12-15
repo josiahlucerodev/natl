@@ -11,7 +11,8 @@
 #include <natl/sync/thread.h>
 #include <natl/util/test.h>
 struct ThreadTestSuite : public natl::TestSuite<ThreadTestSuite> {};
-template<typename test_suite_type = ThreadTestSuite> struct ThreadTestSuiteTests {
+template<typename test_suite_type = ThreadTestSuite>
+struct ThreadTestSuiteTests {
 	static void work(natl::ThreadStopAlert stopControl, natl::Bool* stopped) noexcept {
 		while (!stopControl.stopRequested()) {
 			natl::thisThreadSleep(natl::Milliseconds<natl::i64>(20));

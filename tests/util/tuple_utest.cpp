@@ -10,7 +10,8 @@
 #include <natl/util/test.h>
 #include <natl/util/tuple.h>
 struct TupleTestSuite : public natl::TestSuite<TupleTestSuite> {};
-template<typename test_suite_type = TupleTestSuite> struct TupleTestSuiteTests {
+template<typename test_suite_type = TupleTestSuite>
+struct TupleTestSuiteTests {
 	constexpr static natl::i64 add(natl::i64 a, natl::i64 b) noexcept { return a + b; }
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		ts.assertEqual("{FALSE, t}", natl::sformat(natl::formatArgText<"0: FULL", "1: s">(natl::Tuple<natl::Bool, natl::Bool>(false, true))));

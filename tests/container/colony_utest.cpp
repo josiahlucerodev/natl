@@ -9,7 +9,8 @@
 #include <natl/container/colony.h>
 #include <natl/util/test.h>
 struct ColonyTestSuite : public natl::TestSuite<ColonyTestSuite> {};
-template<typename test_suite_type = ColonyTestSuite> struct ColonyTestSuiteTests {
+template<typename test_suite_type = ColonyTestSuite>
+struct ColonyTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		natl::Colony<natl::Size> colony(natl::ColonyLimits(30, 300));
 

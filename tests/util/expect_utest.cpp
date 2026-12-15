@@ -9,7 +9,8 @@
 #include <natl/util/expect.h>
 #include <natl/util/test.h>
 struct ExpectTestSuite : public natl::TestSuite<ExpectTestSuite> {};
-template<typename test_suite_type = ExpectTestSuite> struct ExpectTestSuiteTests {
+template<typename test_suite_type = ExpectTestSuite>
+struct ExpectTestSuiteTests {
 	enum struct TestError {
 		none,
 		invalid,

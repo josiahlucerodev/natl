@@ -12,10 +12,12 @@
 #include <natl/math/all.h>
 #include <natl/system/timer.h>
 #include <natl/util/test.h>
-template<typename Type> struct MathIntegerTestSuite : public natl::TestSuite<MathIntegerTestSuite<Type>> {
+template<typename Type>
+struct MathIntegerTestSuite : public natl::TestSuite<MathIntegerTestSuite<Type>> {
 	using type = Type;
 };
-template<typename test_suite_type = MathIntegerTestSuite<natl::i8>> struct MathIntegerTestSuiteTests {
+template<typename test_suite_type = MathIntegerTestSuite<natl::i8>>
+struct MathIntegerTestSuiteTests {
 	using type = test_suite_type::type;
 	constexpr static void addsatTest(test_suite_type& ts) noexcept {
 		ts.assertEqual(natl::Limits<type>::max(), natlm::addsat<type>(natl::Limits<type>::max(), natl::Limits<type>::max()));
@@ -45,7 +47,8 @@ template<typename test_suite_type = MathIntegerTestSuite<natl::i8>> struct MathI
 };
 using namespace natl::literals;
 struct MathFloatTestSuite : public natl::TestSuite<MathFloatTestSuite> {};
-template<typename test_suite_type = MathFloatTestSuite> struct MathFloatTestSuiteTests {
+template<typename test_suite_type = MathFloatTestSuite>
+struct MathFloatTestSuiteTests {
 	constexpr static void isnanTest(test_suite_type& ts) noexcept {
 		ts.assertTrue(natlm::isnanF32(natl::Limits<natl::f32>::quietNaN()));
 		ts.assertFalse(natlm::isnanF32(1.0_f32));

@@ -841,7 +841,8 @@ namespace natl {
 		constexpr iterator insert(const_iterator pos, std::initializer_list<value_type> ilist) noexcept {
 			return insert(pos, ilist.begin(), ilist.size());
 		}
-		template<typename... Args> constexpr iterator emplace(const_iterator pos, Args&&... args) {
+		template<typename... Args>
+		constexpr iterator emplace(const_iterator pos, Args&&... args) {
 			const size_type index = iterDistance<typename const_iterator::pointer>(&*cbegin(), &*pos);
 			const size_type newSize = size() + 1;
 			factorReserve(newSize);
@@ -902,7 +903,8 @@ namespace natl {
 			return set(index, forward<value_type>(value));
 			;
 		}
-		template<typename... Args> constexpr reference emplaceBack(Args&&... args) noexcept {
+		template<typename... Args>
+		constexpr reference emplaceBack(Args&&... args) noexcept {
 			const size_type index = size();
 			const size_type newSize = index + 1;
 			factorReserve(newSize);
@@ -973,7 +975,8 @@ namespace natl {
 
 			copyNoOverlap<const_pointer, pointer>(srcPtr, srcPtrLast, dstPtr);
 		}
-		template<typename Iter> constexpr void internalCopyNoOverlap(Iter first, Iter last, pointer dstPtr) {
+		template<typename Iter>
+		constexpr void internalCopyNoOverlap(Iter first, Iter last, pointer dstPtr) {
 			if (!isConstantEvaluated()) {
 				if constexpr (IsTriviallyDestructible<value_type>) {
 					uninitializedCopyNoOverlap<Iter, pointer>(first, last, dstPtr);
@@ -991,7 +994,8 @@ namespace natl {
 			}
 			copy<const_pointer, pointer>(srcPtr, srcPtrLast, dstPtr);
 		}
-		template<typename Iter> constexpr void internalCopy(Iter first, Iter last, pointer dstPtr) noexcept {
+		template<typename Iter>
+		constexpr void internalCopy(Iter first, Iter last, pointer dstPtr) noexcept {
 			if (!isConstantEvaluated()) {
 				if constexpr (IsTriviallyDestructible<value_type>) {
 					uninitializedCopy<Iter, pointer>(first, last, dstPtr);
@@ -1165,6 +1169,7 @@ namespace natl {
 	template<Size bufferSize, typename Alloc = DefaultAllocator>
 		requires(IsAllocatorC<Alloc>)
 	struct SmallDynArrayUnboundTypeT {
-		template<typename DataType> using type = SmallDynArray<DataType, bufferSize, Alloc>;
+		template<typename DataType>
+		using type = SmallDynArray<DataType, bufferSize, Alloc>;
 	};
 } //namespace natl

@@ -13,7 +13,8 @@
 #include "smallDynArray.h"
 //@export
 namespace natl {
-	template<typename IterType> struct SetInsertResult {
+	template<typename IterType>
+	struct SetInsertResult {
 	public:
 		using iterator = IterType;
 
@@ -54,7 +55,8 @@ namespace natl {
 			using iterator = BaseFlatHashSetIterator;
 
 			//friends
-			template<template<typename> typename, typename, typename, typename, typename> friend struct BaseFlatHashMap;
+			template<template<typename> typename, typename, typename, typename, typename>
+			friend struct BaseFlatHashMap;
 
 		private:
 			unit_type* dataPtr;
@@ -473,15 +475,18 @@ namespace natl {
 		typename Compare = CompareEqual<DataType>>
 	using SmallFlatHashSetAlloc = impl::BaseFlatHashSet<SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, DataType, Hash, Compare>;
 	namespace impl {
-		template<typename SetType, typename ValueFormatter> struct SetBaseFormatImpl {
-			template<typename Type> constexpr static auto getValue(const Type& value) noexcept {
+		template<typename SetType, typename ValueFormatter>
+		struct SetBaseFormatImpl {
+			template<typename Type>
+			constexpr static auto getValue(const Type& value) noexcept {
 				if constexpr (requires(const Type& value) { value.value(); }) {
 					return value.value();
 				} else {
 					return value;
 				}
 			}
-			template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const SetType& set) noexcept {
+			template<typename OutputIter>
+			constexpr static OutputIter format(OutputIter outputIter, const SetType& set) noexcept {
 				Size index = 0;
 				const Size setSize = set.size();
 
@@ -527,7 +532,8 @@ namespace natl {
 	struct Formatter<impl::BaseFlatHashSet<DynArrayType, DataType, Hash, Compare>, CharType>
 		: impl::SetBaseFormatImpl<impl::BaseFlatHashSet<DynArrayType, DataType, Hash, Compare>, MakeFormatter<DataType, DataType>> {
 		using hash_set_type = impl::BaseFlatHashSet<DynArrayType, DataType, Hash, Compare>;
-		template<typename... TemplateFlags> struct WithTemplateFlagsImplT {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlagsImplT {
 			using template_flags = TypePack<TemplateFlags...>;
 			using unreduced_value_template_flags = TypePackFilter<IsValueFormatTemplateFlagV, template_flags>;
 			using value_template_flags = TypePackTransform<ReduceToTemplateFlagsT, unreduced_value_template_flags>;

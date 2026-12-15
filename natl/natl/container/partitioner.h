@@ -71,14 +71,22 @@ namespace natl {
 		constexpr const_reverse_iterator rend() const noexcept { return const_reverse_iterator(beginPtr()); }
 		constexpr const_reverse_iterator crend() const noexcept { return const_reverse_iterator(beginPtr()); }
 	};
-	template<typename DataType, typename Alloc> struct IsTriviallyCompareableV<DynPartitioner<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyRelocatableV<DynPartitioner<DataType, Alloc>> : TrueType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstructibleV<DynPartitioner<DataType, Alloc>> : TrueType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyDestructibleV<DynPartitioner<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstRefConstructibleV<DynPartitioner<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyMoveConstructibleV<DynPartitioner<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyConstRefAssignableV<DynPartitioner<DataType, Alloc>> : FalseType {};
-	template<typename DataType, typename Alloc> struct IsTriviallyMoveAssignableV<DynPartitioner<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyCompareableV<DynPartitioner<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyRelocatableV<DynPartitioner<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstructibleV<DynPartitioner<DataType, Alloc>> : TrueType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyDestructibleV<DynPartitioner<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstRefConstructibleV<DynPartitioner<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyMoveConstructibleV<DynPartitioner<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyConstRefAssignableV<DynPartitioner<DataType, Alloc>> : FalseType {};
+	template<typename DataType, typename Alloc>
+	struct IsTriviallyMoveAssignableV<DynPartitioner<DataType, Alloc>> : FalseType {};
 	inline Size alignmentOffset(ui8* ptr, Size alignment) noexcept {
 		Size offset = static_cast<Size>(reinterpret_cast<UIntPtrSized>(ptr) & (alignment - 1));
 		if (offset != 0) {
@@ -113,7 +121,8 @@ namespace natl {
 		DynBytePartitioner() : DynPartitioner<ui8, Alloc>() {}
 
 	public:
-		template<typename value_type> ArrayView<value_type> newPartition(const size_type partiationSize) noexcept {
+		template<typename value_type>
+		ArrayView<value_type> newPartition(const size_type partiationSize) noexcept {
 			const size_type offset = alignmentOffset(this->data.data(), alignof(value_type));
 			const size_type partiationByteSize = partiationSize * sizeof(value_type) + offset;
 			if (this->capacity() < partiationByteSize) {
@@ -126,15 +135,24 @@ namespace natl {
 			return partition;
 		}
 	};
-	template<typename Alloc> struct IsTriviallyCompareableV<DynBytePartitioner<Alloc>> : FalseType {};
-	template<typename Alloc> struct IsTriviallyRelocatableV<DynBytePartitioner<Alloc>> : TrueType {};
-	template<typename Alloc> struct IsTriviallyConstructibleV<DynBytePartitioner<Alloc>> : TrueType {};
-	template<typename Alloc> struct IsTriviallyDestructibleV<DynBytePartitioner<Alloc>> : FalseType {};
-	template<typename Alloc> struct IsTriviallyConstRefConstructibleV<DynBytePartitioner<Alloc>> : FalseType {};
-	template<typename Alloc> struct IsTriviallyMoveConstructibleV<DynBytePartitioner<Alloc>> : FalseType {};
-	template<typename Alloc> struct IsTriviallyConstRefAssignableV<DynBytePartitioner<Alloc>> : FalseType {};
-	template<typename Alloc> struct IsTriviallyMoveAssignableV<DynBytePartitioner<Alloc>> : FalseType {};
-	template<typename DataType> struct SubPartitioner {
+	template<typename Alloc>
+	struct IsTriviallyCompareableV<DynBytePartitioner<Alloc>> : FalseType {};
+	template<typename Alloc>
+	struct IsTriviallyRelocatableV<DynBytePartitioner<Alloc>> : TrueType {};
+	template<typename Alloc>
+	struct IsTriviallyConstructibleV<DynBytePartitioner<Alloc>> : TrueType {};
+	template<typename Alloc>
+	struct IsTriviallyDestructibleV<DynBytePartitioner<Alloc>> : FalseType {};
+	template<typename Alloc>
+	struct IsTriviallyConstRefConstructibleV<DynBytePartitioner<Alloc>> : FalseType {};
+	template<typename Alloc>
+	struct IsTriviallyMoveConstructibleV<DynBytePartitioner<Alloc>> : FalseType {};
+	template<typename Alloc>
+	struct IsTriviallyConstRefAssignableV<DynBytePartitioner<Alloc>> : FalseType {};
+	template<typename Alloc>
+	struct IsTriviallyMoveAssignableV<DynBytePartitioner<Alloc>> : FalseType {};
+	template<typename DataType>
+	struct SubPartitioner {
 		using value_type = DataType;
 		using size_type = Size;
 
@@ -161,12 +179,20 @@ namespace natl {
 			return outputPartition;
 		}
 	};
-	template<typename DataType> struct IsTriviallyCompareableV<SubPartitioner<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyRelocatableV<SubPartitioner<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstructibleV<SubPartitioner<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyDestructibleV<SubPartitioner<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstRefConstructibleV<SubPartitioner<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyMoveConstructibleV<SubPartitioner<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstRefAssignableV<SubPartitioner<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyMoveAssignableV<SubPartitioner<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyCompareableV<SubPartitioner<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyRelocatableV<SubPartitioner<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstructibleV<SubPartitioner<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyDestructibleV<SubPartitioner<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefConstructibleV<SubPartitioner<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyMoveConstructibleV<SubPartitioner<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefAssignableV<SubPartitioner<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyMoveAssignableV<SubPartitioner<DataType>> : TrueType {};
 } //namespace natl

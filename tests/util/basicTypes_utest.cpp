@@ -9,7 +9,8 @@
 #include <natl/util/basicTypes.h>
 #include <natl/util/test.h>
 struct BasicTypesTestSuite : public natl::TestSuite<BasicTypesTestSuite> {};
-template<typename test_suite_type = BasicTypesTestSuite> struct BasicTypesTestSuiteTests {
+template<typename test_suite_type = BasicTypesTestSuite>
+struct BasicTypesTestSuiteTests {
 	constexpr static void byteSizeTest(test_suite_type& ts) noexcept {
 		ts.assertEqual(static_cast<natl::Size>(1), natl::TypeByteSize<natl::Bool>);
 		ts.assertEqual(static_cast<natl::Size>(1), natl::TypeByteSize<natl::i8>);

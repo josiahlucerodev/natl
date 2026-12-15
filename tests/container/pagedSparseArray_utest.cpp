@@ -8,10 +8,12 @@
 //natl
 #include <natl/container/pagedSparseArray.h>
 #include <natl/util/test.h>
-template<typename PagedSparseArrayType> struct PagedSparseArrayTestSuite : public natl::TestSuite<PagedSparseArrayTestSuite<PagedSparseArrayType>> {
+template<typename PagedSparseArrayType>
+struct PagedSparseArrayTestSuite : public natl::TestSuite<PagedSparseArrayTestSuite<PagedSparseArrayType>> {
 	using paged_sparse_array_type = PagedSparseArrayType;
 };
-template<typename test_suite_type = PagedSparseArrayTestSuite<natl::PagedSparseArray<natl::Size>>> struct PagedSparseArrayTestSuiteTests {
+template<typename test_suite_type = PagedSparseArrayTestSuite<natl::PagedSparseArray<natl::Size>>>
+struct PagedSparseArrayTestSuiteTests {
 	using paged_sparse_array_type = test_suite_type::paged_sparse_array_type;
 	using value_type = paged_sparse_array_type::value_type;
 	constexpr static void constructionTest(test_suite_type& ts) noexcept {

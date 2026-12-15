@@ -6,7 +6,8 @@
 #include "hash.h"
 //@export
 namespace natl {
-	template<typename DataType> struct Option {
+	template<typename DataType>
+	struct Option {
 	public:
 		using value_type = DataType;
 
@@ -18,7 +19,8 @@ namespace natl {
 		};
 
 	public:
-		template<typename OtherDataType> friend struct Option;
+		template<typename OtherDataType>
+		friend struct Option;
 		//constructor
 		constexpr Option() noexcept : isValid(false) { constructAsDummy(); }
 		constexpr Option(const Option& other) noexcept : isValid(false) {

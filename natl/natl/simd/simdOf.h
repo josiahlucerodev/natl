@@ -3304,15 +3304,23 @@ namespace natl::simd {
 
 		//reg f64
 	};
-	template<typename DataType, typename Arch> using SimdRegister = SimdOfType<DataType, Arch>::simd_register;
-	template<typename DataType, typename Arch> using SimdRegisterInfo = SimdOfType<DataType, Arch>::simd_register_info;
-	template<typename DataType, typename Arch> using SimdMask = SimdOfType<DataType, Arch>::simd_mmask;
-	template<typename DataType, typename Arch> using SimdMaskInfo = SimdOfType<DataType, Arch>::simd_mask_info;
-	template<typename DataType, typename Arch> using SimdCMask = SimdOfType<DataType, Arch>::simd_cmask;
-	template<typename DataType, typename Arch> using SimdCMaskInfo = SimdOfType<DataType, Arch>::simd_cmask_info;
+	template<typename DataType, typename Arch>
+	using SimdRegister = SimdOfType<DataType, Arch>::simd_register;
+	template<typename DataType, typename Arch>
+	using SimdRegisterInfo = SimdOfType<DataType, Arch>::simd_register_info;
+	template<typename DataType, typename Arch>
+	using SimdMask = SimdOfType<DataType, Arch>::simd_mmask;
+	template<typename DataType, typename Arch>
+	using SimdMaskInfo = SimdOfType<DataType, Arch>::simd_mask_info;
+	template<typename DataType, typename Arch>
+	using SimdCMask = SimdOfType<DataType, Arch>::simd_cmask;
+	template<typename DataType, typename Arch>
+	using SimdCMaskInfo = SimdOfType<DataType, Arch>::simd_cmask_info;
 
-	template<typename DataType, typename Arch> using SimdRegisterBit = SimdOfType<DataType, Arch>::simd_register_bit;
-	template<typename DataType, typename Arch> using SimdRegisterBitInfo = SimdOfType<DataType, Arch>::simd_register_info_bit;
+	template<typename DataType, typename Arch>
+	using SimdRegisterBit = SimdOfType<DataType, Arch>::simd_register_bit;
+	template<typename DataType, typename Arch>
+	using SimdRegisterBitInfo = SimdOfType<DataType, Arch>::simd_register_info_bit;
 
 	template<typename DataType, typename Arch>
 	constexpr inline SimdRegister<DataType, Arch> (&simd_add)(

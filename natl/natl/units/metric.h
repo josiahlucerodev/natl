@@ -73,23 +73,39 @@ namespace natl {
 			using abbreviation_name = StringLiteral<"km">;
 		};
 	} //namespace impl
-	template<SSize Magnitude = 1> using MetricLengthUnit = Unit<impl::MetricLengthTag, Magnitude>;
-	template<SSize Magnitude = 1> using MillimeterUnit = Unit<impl::MillimeterTag, Magnitude>;
-	template<SSize Magnitude = 1> using CentimeterUnit = Unit<impl::CentimeterTag, Magnitude>;
-	template<SSize Magnitude = 1> using DecimeterUnit = Unit<impl::DecimeterTag, Magnitude>;
-	template<SSize Magnitude = 1> using MeterUnit = Unit<impl::MeterTag, Magnitude>;
-	template<SSize Magnitude = 1> using DecameterUnit = Unit<impl::DecameterTag, Magnitude>;
-	template<SSize Magnitude = 1> using HectometerUnit = Unit<impl::HectometerTag, Magnitude>;
-	template<SSize Magnitude = 1> using KilometerUnit = Unit<impl::KilometerTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MetricLengthUnit = Unit<impl::MetricLengthTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MillimeterUnit = Unit<impl::MillimeterTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using CentimeterUnit = Unit<impl::CentimeterTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DecimeterUnit = Unit<impl::DecimeterTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MeterUnit = Unit<impl::MeterTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DecameterUnit = Unit<impl::DecameterTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using HectometerUnit = Unit<impl::HectometerTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using KilometerUnit = Unit<impl::KilometerTag, Magnitude>;
 
-	template<typename DataType, SSize Magnitude = 1> using MetricLength = BaseUnitValue<DataType, MetricLengthUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Millimeter = BaseUnitValue<DataType, MillimeterUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Centimeter = BaseUnitValue<DataType, CentimeterUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Decimeter = BaseUnitValue<DataType, DecimeterUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Meter = BaseUnitValue<DataType, MeterUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Decameter = BaseUnitValue<DataType, DecameterUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Hectometer = BaseUnitValue<DataType, HectometerUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Kilometer = BaseUnitValue<DataType, KilometerUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using MetricLength = BaseUnitValue<DataType, MetricLengthUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Millimeter = BaseUnitValue<DataType, MillimeterUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Centimeter = BaseUnitValue<DataType, CentimeterUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Decimeter = BaseUnitValue<DataType, DecimeterUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Meter = BaseUnitValue<DataType, MeterUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Decameter = BaseUnitValue<DataType, DecameterUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Hectometer = BaseUnitValue<DataType, HectometerUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Kilometer = BaseUnitValue<DataType, KilometerUnit<Magnitude>>;
 	namespace value {
 		constexpr inline MetricLength<Size> metricLength = MetricLength<Size>(1);
 		constexpr inline Millimeter<Size> millimeter = Millimeter<Size>(1);
@@ -199,25 +215,43 @@ namespace natl {
 			using abbreviation_name = StringLiteral<"mt">;
 		};
 	} //namespace impl
-	template<SSize Magnitude = 1> using MetricMassUnit = Unit<impl::MetricMassTag, Magnitude>;
-	template<SSize Magnitude = 1> using MilligramUnit = Unit<impl::MilligramTag, Magnitude>;
-	template<SSize Magnitude = 1> using CentigramUnit = Unit<impl::CentigramTag, Magnitude>;
-	template<SSize Magnitude = 1> using DecigramUnit = Unit<impl::DecigramTag, Magnitude>;
-	template<SSize Magnitude = 1> using GramUnit = Unit<impl::GramTag, Magnitude>;
-	template<SSize Magnitude = 1> using DecagramUnit = Unit<impl::DecagramTag, Magnitude>;
-	template<SSize Magnitude = 1> using HectogramUnit = Unit<impl::HectogramTag, Magnitude>;
-	template<SSize Magnitude = 1> using KilogramUnit = Unit<impl::KilogramTag, Magnitude>;
-	template<SSize Magnitude = 1> using MetricTonUnit = Unit<impl::MetricTonTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MetricMassUnit = Unit<impl::MetricMassTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MilligramUnit = Unit<impl::MilligramTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using CentigramUnit = Unit<impl::CentigramTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DecigramUnit = Unit<impl::DecigramTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using GramUnit = Unit<impl::GramTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using DecagramUnit = Unit<impl::DecagramTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using HectogramUnit = Unit<impl::HectogramTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using KilogramUnit = Unit<impl::KilogramTag, Magnitude>;
+	template<SSize Magnitude = 1>
+	using MetricTonUnit = Unit<impl::MetricTonTag, Magnitude>;
 
-	template<typename DataType, SSize Magnitude = 1> using MetricMass = BaseUnitValue<DataType, MetricMassUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Milligram = BaseUnitValue<DataType, MilligramUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Centigram = BaseUnitValue<DataType, CentigramUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Decigram = BaseUnitValue<DataType, DecigramUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Gram = BaseUnitValue<DataType, GramUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Decagram = BaseUnitValue<DataType, DecagramUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Hectogram = BaseUnitValue<DataType, HectogramUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using Kilogram = BaseUnitValue<DataType, KilogramUnit<Magnitude>>;
-	template<typename DataType, SSize Magnitude = 1> using MetricTon = BaseUnitValue<DataType, MetricTonUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using MetricMass = BaseUnitValue<DataType, MetricMassUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Milligram = BaseUnitValue<DataType, MilligramUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Centigram = BaseUnitValue<DataType, CentigramUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Decigram = BaseUnitValue<DataType, DecigramUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Gram = BaseUnitValue<DataType, GramUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Decagram = BaseUnitValue<DataType, DecagramUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Hectogram = BaseUnitValue<DataType, HectogramUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using Kilogram = BaseUnitValue<DataType, KilogramUnit<Magnitude>>;
+	template<typename DataType, SSize Magnitude = 1>
+	using MetricTon = BaseUnitValue<DataType, MetricTonUnit<Magnitude>>;
 	namespace value {
 		constexpr inline MetricMass<Size> metricMass = MetricMass<Size>(1);
 		constexpr inline Milligram<Size> milligram = Milligram<Size>(1);

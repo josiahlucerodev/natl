@@ -26,7 +26,8 @@ namespace natl {
 		largePages = 1 << 3,
 	};
 	NATL_ADD_BIT_FLAG_OPERATIONS(AllocateFlags);
-	template<typename Type> struct AllocResult {
+	template<typename Type>
+	struct AllocResult {
 	public:
 		using value_type = Type;
 
@@ -43,7 +44,8 @@ namespace natl {
 	constexpr void zeroMemory(ByteAllocResult allocResult) noexcept {
 		zeroMemory(allocResult.mPtr, allocResult.mSize);
 	}
-	template<typename Type> struct DefaultAllocFunc {
+	template<typename Type>
+	struct DefaultAllocFunc {
 		constexpr static Bool allocatePre(const AllocateFlags flags) noexcept {
 			return flags != AllocateFlags::remappable && flags != AllocateFlags::largePages;
 		}
@@ -79,9 +81,12 @@ namespace natl {
 		{ Alloc::deallocate(natl::declval<typename Alloc::pointer>()) } -> IsSameC<Bool>;
 		{ typename Alloc::value_type {} } -> IsSameC<natl::Byte>;
 	};
-	template<typename Type> constexpr inline Bool IsAllocator = IsAllocatorC<Type>;
-	template<typename Type> struct IsAllocatorV : BoolConstant<IsAllocatorC<Type>> {};
-	template<typename Alloc, typename Type> struct AllocatorTraits {
+	template<typename Type>
+	constexpr inline Bool IsAllocator = IsAllocatorC<Type>;
+	template<typename Type>
+	struct IsAllocatorV : BoolConstant<IsAllocatorC<Type>> {};
+	template<typename Alloc, typename Type>
+	struct AllocatorTraits {
 		using allocator_type = Alloc;
 
 		using value_type = Type;
@@ -101,7 +106,8 @@ namespace natl {
 	void stdAlignedDeallocate(Byte* ptr) noexcept;
 
 	using AllocatorDefaultType = natl::Byte;
-	template<typename DataType = AllocatorDefaultType> struct UntrackedStandardAllocator {
+	template<typename DataType = AllocatorDefaultType>
+	struct UntrackedStandardAllocator {
 	public:
 		using value_type = DataType;
 		using reference = DataType&;
@@ -112,7 +118,8 @@ namespace natl {
 		using size_type = Size;
 		using alloc_result = AllocResult<DataType>;
 
-		template<typename Other> using rebind = UntrackedStandardAllocator<Other>;
+		template<typename Other>
+		using rebind = UntrackedStandardAllocator<Other>;
 		using allocator_type = UntrackedStandardAllocator<value_type>;
 
 	private:
@@ -196,7 +203,8 @@ namespace natl {
 	} //namespace impl
 	Bool isStandardAllocatorTrackingEnabled() noexcept;
 	Bool enableStadardAllocatorTracking() noexcept;
-	template<typename DataType = AllocatorDefaultType> struct StandardAllocator {
+	template<typename DataType = AllocatorDefaultType>
+	struct StandardAllocator {
 	public:
 		using support_allocator = UntrackedStandardAllocator<Byte>;
 		using typed_support_allocator = UntrackedStandardAllocator<DataType>;
@@ -210,7 +218,8 @@ namespace natl {
 		using size_type = typed_support_allocator::size_type;
 		using alloc_result = AllocResult<DataType>;
 
-		template<typename Other> using rebind = StandardAllocator<Other>;
+		template<typename Other>
+		using rebind = StandardAllocator<Other>;
 		using allocator_type = StandardAllocator<Byte>;
 		using typed_allocator_type = StandardAllocator<DataType>;
 
@@ -272,7 +281,8 @@ namespace natl {
 		using size_type = typed_support_allocator::size_type;
 		using alloc_result = AllocResult<DataType>;
 
-		template<typename Other> using rebind = MinAlignmentAllocator<Other, MinAlignment, Alloc>;
+		template<typename Other>
+		using rebind = MinAlignmentAllocator<Other, MinAlignment, Alloc>;
 		using allocator_type = MinAlignmentAllocator<Byte, MinAlignment, Alloc>;
 		using typed_allocator_type = MinAlignmentAllocator<DataType, MinAlignment, Alloc>;
 
@@ -295,7 +305,8 @@ namespace natl {
 #ifdef NATL_COMPILER_MSVC
 #pragma warning(pop)
 #endif // NATL_COMPILER_MSVC
-	template<typename Type, typename Alloc, typename... ConstructArgs> constexpr Type* make(ConstructArgs&&... constructArgs) noexcept {
+	template<typename Type, typename Alloc, typename... ConstructArgs>
+	constexpr Type* make(ConstructArgs&&... constructArgs) noexcept {
 		Type* ptr = Alloc::template rebind<Type>::allocate(1);
 		if (ptr == nullptr) {
 			return ptr;
@@ -303,7 +314,8 @@ namespace natl {
 		construct<Type, ConstructArgs...>(ptr, forward<ConstructArgs>(constructArgs)...);
 		return ptr;
 	}
-	template<typename Type, typename Alloc> constexpr void destory(Type* ptr) noexcept {
+	template<typename Type, typename Alloc>
+	constexpr void destory(Type* ptr) noexcept {
 		if (ptr == nullptr) {
 			return;
 		}

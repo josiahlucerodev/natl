@@ -351,7 +351,8 @@ namespace natl {
 
 			return write;
 		}
-		template<typename SerializeType> constexpr void pushNewWrite(Bool named, typename WriteState::Type fromType) noexcept {
+		template<typename SerializeType>
+		constexpr void pushNewWrite(Bool named, typename WriteState::Type fromType) noexcept {
 			WriteState write {};
 			write.fromType = fromType;
 			write.typeInfo = getTypeInfo<SerializeType>();

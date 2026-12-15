@@ -6,7 +6,8 @@
 #include "dataMovement.h"
 //@export
 namespace natl {
-	template<Size StringSize> struct TemplateStringLiteral {
+	template<Size StringSize>
+	struct TemplateStringLiteral {
 		Ascii stringStorage[StringSize];
 		constexpr static Size stringSize = StringSize;
 		constexpr TemplateStringLiteral() noexcept = default;
@@ -54,7 +55,8 @@ namespace natl {
 		(impl::concatTemplateStringLiteralArg<concat_string_literal_type, TemplatStringLiterals>(stringLiteral, index), ...);
 		return stringLiteral;
 	}
-	template<TemplateStringLiteral StringL> struct StringLiteral {
+	template<TemplateStringLiteral StringL>
+	struct StringLiteral {
 		using size_type = Size;
 		constexpr static size_type npos = size_type(-1);
 		constexpr static TemplateStringLiteral value = StringL;
@@ -76,16 +78,23 @@ namespace natl {
 
 		template<TemplateStringLiteral... StringLiteralsRhs>
 		using ConcatV = StringLiteral<concatTemplateStringLiterals<StringL, StringLiteralsRhs...>()>;
-		template<TemplateStringLiteral... StringLiteralsRhs> constexpr static TemplateStringLiteral Concat = ConcatV<StringLiteralsRhs...>::value;
+		template<TemplateStringLiteral... StringLiteralsRhs>
+		constexpr static TemplateStringLiteral Concat = ConcatV<StringLiteralsRhs...>::value;
 	};
-	template<typename Type> struct IsStringLiteralV : FalseType {};
-	template<TemplateStringLiteral TStringL> struct IsStringLiteralV<StringLiteral<TStringL>> : TrueType {};
-	template<typename Type> constexpr inline Bool IsStringLiteral = IsStringLiteralV<Type>::value;
+	template<typename Type>
+	struct IsStringLiteralV : FalseType {};
+	template<TemplateStringLiteral TStringL>
+	struct IsStringLiteralV<StringLiteral<TStringL>> : TrueType {};
+	template<typename Type>
+	constexpr inline Bool IsStringLiteral = IsStringLiteralV<Type>::value;
 	template<typename Type>
 	concept IsStringLiteralC = IsStringLiteralV<Type>::value;
-	template<auto> struct AsStringLiteralT {};
-	template<auto Value> using AsStringLiteral = AsStringLiteralT<Value>::type;
-	template<ConstAsciiStringView Name> consteval inline TemplateStringLiteral<Name.size() + 1> makeTemplateStringLiteral() noexcept {
+	template<auto>
+	struct AsStringLiteralT {};
+	template<auto Value>
+	using AsStringLiteral = AsStringLiteralT<Value>::type;
+	template<ConstAsciiStringView Name>
+	consteval inline TemplateStringLiteral<Name.size() + 1> makeTemplateStringLiteral() noexcept {
 		return TemplateStringLiteral<Name.size() + 1>(Name);
 	}
 } //namespace natl

@@ -19,7 +19,8 @@ namespace natl {
 #pragma warning(push)
 #pragma warning(disable : 4'180)
 #endif // NATL_COMPILER_MSVC
-	template<typename DataType> struct DefaultIteratorTraits {
+	template<typename DataType>
+	struct DefaultIteratorTraits {
 		using value_type = DataType;
 		using reference = DataType&;
 		using const_reference = const DataType&;
@@ -37,21 +38,24 @@ namespace natl {
 	using BidirectionalIteratorTag = std::bidirectional_iterator_tag;
 	using OutputIteratorTag = std::output_iterator_tag;
 	using InputIteratorTag = std::input_iterator_tag;
-	template<typename Iter> struct IteratorTraits {
+	template<typename Iter>
+	struct IteratorTraits {
 		using value_type = Iter::value_type;
 		using reference = Iter::reference;
 		using difference_type = Iter::difference_type;
 		using pointer = Iter::pointer;
 		using iterator_category = Iter::iterator_category;
 	};
-	template<typename Type> struct IteratorTraits<Type*> {
+	template<typename Type>
+	struct IteratorTraits<Type*> {
 		using value_type = Type;
 		using reference = Type&;
 		using difference_type = PtrDiff;
 		using pointer = Type*;
 		using iterator_category = RandomAccessIteratorTag;
 	};
-	template<typename Type> struct IteratorTraits<const Type*> {
+	template<typename Type>
+	struct IteratorTraits<const Type*> {
 		using value_type = const Type;
 		using reference = const Type&;
 		using difference_type = PtrDiff;
@@ -61,12 +65,14 @@ namespace natl {
 	template<typename Type>
 	concept HasIteratorType = requires { typename Type::iterator; };
 
-	template<typename Iter> using IteratorCategory = typename IteratorTraits<Iter>::iterator_category;
+	template<typename Iter>
+	using IteratorCategory = typename IteratorTraits<Iter>::iterator_category;
 
 	template<typename Iter>
 	concept IsIterator = requires() { typename Iter::iterator_category; };
 
-	template<typename Iter> constexpr inline Bool IsIteratorV = IsIterator<Iter>;
+	template<typename Iter>
+	constexpr inline Bool IsIteratorV = IsIterator<Iter>;
 
 	template<typename Iter>
 	concept IsIterPtr = IsPointer<Iter> || IsIterator<Iter>;
@@ -178,17 +184,24 @@ namespace natl {
 	}
 	template<typename Iter>
 	concept IsContiguousIteratorC = IsIterPtr<Iter> && IsSame<IteratorCategory<Iter>, ContiguousIteratorTag>;
-	template<typename Iter> constexpr inline Bool IsContiguousIterator = IsContiguousIteratorC<Iter>;
-	template<typename Iter> struct IsContiguousIteratorV : BoolConstant<IsContiguousIteratorC<Iter>> {};
+	template<typename Iter>
+	constexpr inline Bool IsContiguousIterator = IsContiguousIteratorC<Iter>;
+	template<typename Iter>
+	struct IsContiguousIteratorV : BoolConstant<IsContiguousIteratorC<Iter>> {};
 	template<typename Iter>
 	concept IsRandomAccessIteratorC = IsIterPtr<Iter> && (IsSame<IteratorCategory<Iter>, RandomAccessIteratorTag> || IsContiguousIteratorC<Iter>);
-	template<typename Iter> constexpr inline Bool IsRandomAccessIterator = IsRandomAccessIteratorC<Iter>;
-	template<typename Iter> struct IsRandomAccessIteratorV : BoolConstant<IsRandomAccessIteratorC<Iter>> {};
+	template<typename Iter>
+	constexpr inline Bool IsRandomAccessIterator = IsRandomAccessIteratorC<Iter>;
+	template<typename Iter>
+	struct IsRandomAccessIteratorV : BoolConstant<IsRandomAccessIteratorC<Iter>> {};
 	template<typename Iter>
 	concept IsBidirectionalIteratorC = IsIterPtr<Iter> && IsSame<IteratorCategory<Iter>, BidirectionalIteratorTag>;
-	template<typename Iter> constexpr inline Bool IsBidirectionalIterator = IsBidirectionalIteratorC<Iter>;
-	template<typename Iter> struct IsBidirectionalIteratorV : BoolConstant<IsBidirectionalIteratorC<Iter>> {};
-	template<typename Iter> constexpr typename IteratorCategory<Iter>::difference_type iterDistance(Iter first, Iter last) noexcept {
+	template<typename Iter>
+	constexpr inline Bool IsBidirectionalIterator = IsBidirectionalIteratorC<Iter>;
+	template<typename Iter>
+	struct IsBidirectionalIteratorV : BoolConstant<IsBidirectionalIteratorC<Iter>> {};
+	template<typename Iter>
+	constexpr typename IteratorCategory<Iter>::difference_type iterDistance(Iter first, Iter last) noexcept {
 		typename IteratorTraits<Iter>::difference_type distance = 0;
 		while (first != last) {
 			++distance;
@@ -328,7 +341,8 @@ namespace natl {
 	constexpr CompareThreeWayResult<LhsIter, RhsIter> operator<=>(const ReverseIterator<LhsIter>& lhs, const ReverseIterator<RhsIter> rhs) noexcept {
 		return rhs.base() <=> lhs.base();
 	}
-	template<typename DataType> struct ContiguousIterator {
+	template<typename DataType>
+	struct ContiguousIterator {
 	public:
 		using iterator = ContiguousIterator<DataType>;
 		using difference_type = PtrDiff;
@@ -502,11 +516,14 @@ namespace natl {
 		}
 		constexpr difference_type operator-(const iterator rhs) const noexcept { return self().dataPtr - rhs.dataPtr; }
 	};
-	template<typename DataType> using ConstContiguousIterator = ContiguousIterator<const DataType>;
+	template<typename DataType>
+	using ConstContiguousIterator = ContiguousIterator<const DataType>;
 
-	template<typename DataType> using ReverseContiguousIterator = ReverseIterator<ContiguousIterator<DataType>>;
+	template<typename DataType>
+	using ReverseContiguousIterator = ReverseIterator<ContiguousIterator<DataType>>;
 
-	template<typename DataType> using ReverseConstContiguousIterator = ReverseIterator<ConstContiguousIterator<DataType>>;
+	template<typename DataType>
+	using ReverseConstContiguousIterator = ReverseIterator<ConstContiguousIterator<DataType>>;
 	template<typename DataType, typename Alloc>
 		requires(IsAllocatorC<Alloc>)
 	struct ContiguousIteratorAlloc {
@@ -604,7 +621,8 @@ namespace natl {
 	template<typename DataType, typename Alloc>
 		requires(IsAllocatorC<Alloc>)
 	using ReverseConstContiguousIteratorAlloc = ReverseIterator<ConstContiguousIteratorAlloc<DataType, Alloc>>;
-	template<typename OutputIter> constexpr void callReserveOnOutputIterator(const OutputIter& outputIter, const Size newCapacity) noexcept {
+	template<typename OutputIter>
+	constexpr void callReserveOnOutputIterator(const OutputIter& outputIter, const Size newCapacity) noexcept {
 		if constexpr (requires(OutputIter testOutputIter) {
 						  { testOutputIter.reserve(Size()) };
 					  }) {

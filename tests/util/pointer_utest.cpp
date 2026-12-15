@@ -11,7 +11,8 @@
 #include <natl/util/pointer.h>
 #include <natl/util/test.h>
 struct PointerTestSuite : public natl::TestSuite<PointerTestSuite> {};
-template<typename test_suite_type = PointerTestSuite> struct PointerTestSuiteTests {
+template<typename test_suite_type = PointerTestSuite>
+struct PointerTestSuiteTests {
 	constexpr static void sharedPtrTest(test_suite_type& ts) noexcept {
 		natl::WeakPtr<int> weakPtr {};
 		{

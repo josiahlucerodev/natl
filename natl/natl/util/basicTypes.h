@@ -70,25 +70,32 @@ namespace natl {
 	static_assert("natl: basic types not implemented");
 #endif
 
-	template<Size> struct IntPtrSizedT;
-	template<> struct IntPtrSizedT<4> {
+	template<Size>
+	struct IntPtrSizedT;
+	template<>
+	struct IntPtrSizedT<4> {
 		using type = ui32;
 	};
-	template<> struct IntPtrSizedT<8> {
+	template<>
+	struct IntPtrSizedT<8> {
 		using type = ui64;
 	};
 	using IntPtrSized = IntPtrSizedT<sizeof(void*)>::type;
 
-	template<Size> struct UIntPtrSizedT;
-	template<> struct UIntPtrSizedT<4> {
+	template<Size>
+	struct UIntPtrSizedT;
+	template<>
+	struct UIntPtrSizedT<4> {
 		using type = ui32;
 	};
-	template<> struct UIntPtrSizedT<8> {
+	template<>
+	struct UIntPtrSizedT<8> {
 		using type = ui64;
 	};
 	using UIntPtrSized = UIntPtrSizedT<sizeof(void*)>::type;
 	namespace impl {
-		template<typename DataType> DataType ptrDiffDeclval() noexcept {
+		template<typename DataType>
+		DataType ptrDiffDeclval() noexcept {
 			return DataType();
 		}
 	} //namespace impl
@@ -102,7 +109,8 @@ namespace natl {
 	using Utf32 = char32_t;
 
 	using NullptrType = decltype(nullptr);
-	template<typename DataType, typename TypeToAlignTo> struct alignas(TypeToAlignTo) AlignToType {
+	template<typename DataType, typename TypeToAlignTo>
+	struct alignas(TypeToAlignTo) AlignToType {
 	private:
 		DataType internalValue;
 
@@ -120,7 +128,8 @@ namespace natl {
 		constexpr DataType& value() noexcept { return internalValue; }
 		constexpr const DataType& value() const noexcept { return internalValue; }
 	};
-	template<typename DataType, Size Alignment> struct alignas(Alignment) AlignedType {
+	template<typename DataType, Size Alignment>
+	struct alignas(Alignment) AlignedType {
 	public:
 		using value_type = DataType;
 
@@ -145,12 +154,15 @@ namespace natl {
 	enum struct Byte : ui8 {
 	};
 
-	template<typename DataType> using ByteAlignedToType = AlignToType<Byte, DataType>;
+	template<typename DataType>
+	using ByteAlignedToType = AlignToType<Byte, DataType>;
 
-	template<Size Alignment> using AlignedByte = AlignedType<Byte, Alignment>;
+	template<Size Alignment>
+	using AlignedByte = AlignedType<Byte, Alignment>;
 	struct Dummy {};
 	struct IgnoreType {
-		template<typename AnyType> constexpr void operator=(AnyType&&) const noexcept {}
+		template<typename AnyType>
+		constexpr void operator=(AnyType&&) const noexcept {}
 	};
 	constexpr inline IgnoreType ignore;
 
@@ -167,44 +179,60 @@ namespace natl {
 	static_assert(sizeof(f32) == 4, "natl: f32 should be 4 bytes");
 	static_assert(sizeof(f64) == 8, "natl: f64 should be 8 bytes");
 
-	template<Size ByteSize> struct IntOfByteSizeT;
-	template<> struct IntOfByteSizeT<sizeof(i8)> {
+	template<Size ByteSize>
+	struct IntOfByteSizeT;
+	template<>
+	struct IntOfByteSizeT<sizeof(i8)> {
 		using type = i8;
 	};
-	template<> struct IntOfByteSizeT<sizeof(i16)> {
+	template<>
+	struct IntOfByteSizeT<sizeof(i16)> {
 		using type = i16;
 	};
-	template<> struct IntOfByteSizeT<sizeof(i32)> {
+	template<>
+	struct IntOfByteSizeT<sizeof(i32)> {
 		using type = i32;
 	};
-	template<> struct IntOfByteSizeT<sizeof(i64)> {
+	template<>
+	struct IntOfByteSizeT<sizeof(i64)> {
 		using type = i64;
 	};
 
-	template<Size ByteSize> struct UIntOfByteSizeT;
-	template<> struct UIntOfByteSizeT<sizeof(ui8)> {
+	template<Size ByteSize>
+	struct UIntOfByteSizeT;
+	template<>
+	struct UIntOfByteSizeT<sizeof(ui8)> {
 		using type = ui8;
 	};
-	template<> struct UIntOfByteSizeT<sizeof(ui16)> {
+	template<>
+	struct UIntOfByteSizeT<sizeof(ui16)> {
 		using type = ui16;
 	};
-	template<> struct UIntOfByteSizeT<sizeof(ui32)> {
+	template<>
+	struct UIntOfByteSizeT<sizeof(ui32)> {
 		using type = ui32;
 	};
-	template<> struct UIntOfByteSizeT<sizeof(ui64)> {
+	template<>
+	struct UIntOfByteSizeT<sizeof(ui64)> {
 		using type = ui64;
 	};
-	template<Size ByteSize> using IntOfByteSize = typename IntOfByteSizeT<ByteSize>::type;
-	template<Size ByteSize> using UIntOfByteSize = typename UIntOfByteSizeT<ByteSize>::type;
+	template<Size ByteSize>
+	using IntOfByteSize = typename IntOfByteSizeT<ByteSize>::type;
+	template<Size ByteSize>
+	using UIntOfByteSize = typename UIntOfByteSizeT<ByteSize>::type;
 
-	template<Size ByteSize> struct FloatOfByteSizeT;
-	template<> struct FloatOfByteSizeT<sizeof(f32)> {
+	template<Size ByteSize>
+	struct FloatOfByteSizeT;
+	template<>
+	struct FloatOfByteSizeT<sizeof(f32)> {
 		using type = f32;
 	};
-	template<> struct FloatOfByteSizeT<sizeof(f64)> {
+	template<>
+	struct FloatOfByteSizeT<sizeof(f64)> {
 		using type = f64;
 	};
-	template<Size ByteSize> using FloatOfByteSize = typename FloatOfByteSizeT<ByteSize>::type;
+	template<Size ByteSize>
+	using FloatOfByteSize = typename FloatOfByteSizeT<ByteSize>::type;
 
 	using SSize = IntOfByteSize<sizeof(Size)>;
 	struct Empty {};

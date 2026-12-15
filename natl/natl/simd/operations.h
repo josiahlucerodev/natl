@@ -1058,12 +1058,18 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_min_f64;
 
 	//abs
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&abs_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::abs_i8;
-	template<typename Arch> constexpr inline SimdRegisterI16<Arch> (&abs_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::abs_i16;
-	template<typename Arch> constexpr inline SimdRegisterI32<Arch> (&abs_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::abs_i32;
-	template<typename Arch> constexpr inline SimdRegisterI64<Arch> (&abs_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::abs_i64;
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&abs_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::abs_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&abs_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::abs_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&abs_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::abs_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI16<Arch> (&abs_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::abs_i16;
+	template<typename Arch>
+	constexpr inline SimdRegisterI32<Arch> (&abs_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::abs_i32;
+	template<typename Arch>
+	constexpr inline SimdRegisterI64<Arch> (&abs_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::abs_i64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&abs_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::abs_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&abs_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::abs_f64;
 
 	//mmasked abs
 	template<typename Arch>
@@ -1100,12 +1106,18 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_abs_f64;
 
 	//negate
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&negate_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::negate_i8;
-	template<typename Arch> constexpr inline SimdRegisterI16<Arch> (&negate_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::negate_i16;
-	template<typename Arch> constexpr inline SimdRegisterI32<Arch> (&negate_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::negate_i32;
-	template<typename Arch> constexpr inline SimdRegisterI64<Arch> (&negate_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::negate_i64;
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&negate_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::negate_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&negate_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::negate_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&negate_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::negate_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI16<Arch> (&negate_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::negate_i16;
+	template<typename Arch>
+	constexpr inline SimdRegisterI32<Arch> (&negate_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::negate_i32;
+	template<typename Arch>
+	constexpr inline SimdRegisterI64<Arch> (&negate_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::negate_i64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&negate_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::negate_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&negate_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::negate_f64;
 
 	//mmasked negate
 	template<typename Arch>
@@ -1149,8 +1161,10 @@ namespace natl::simd {
 	//round//
 
 	//ceil
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&ceil_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::ceil_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&ceil_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::ceil_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&ceil_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::ceil_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&ceil_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::ceil_f64;
 
 	//mmasked ceil
 	template<typename Arch>
@@ -1169,8 +1183,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_ceil_f64;
 
 	//floor
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&floor_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::floor_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&floor_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::floor_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&floor_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::floor_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&floor_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::floor_f64;
 
 	//mmasked floor
 	template<typename Arch>
@@ -1189,8 +1205,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_floor_f64;
 
 	//trunc
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&trunc_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::trunc_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&trunc_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::trunc_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&trunc_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::trunc_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&trunc_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::trunc_f64;
 
 	//mmasked trunc
 	template<typename Arch>
@@ -1209,8 +1227,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_trunc_f64;
 
 	//round
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&round_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::round_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&round_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::round_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&round_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::round_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&round_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::round_f64;
 
 	//mmasked round
 	template<typename Arch>
@@ -1231,8 +1251,10 @@ namespace natl::simd {
 	//trig//
 
 	//basic_sin
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&basic_sin_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::basic_sin_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&basic_sin_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::basic_sin_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&basic_sin_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::basic_sin_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&basic_sin_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::basic_sin_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_basic_sin_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_basic_sin_f32;
@@ -1247,8 +1269,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_sin_f64;
 
 	//sin
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&sin_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::sin_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&sin_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::sin_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&sin_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::sin_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&sin_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::sin_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_sin_f32)(SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_sin_f32;
 	template<typename Arch>
@@ -1261,8 +1285,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_sin_f64;
 
 	//basic_cos
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&basic_cos_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::basic_cos_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&basic_cos_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::basic_cos_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&basic_cos_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::basic_cos_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&basic_cos_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::basic_cos_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_basic_cos_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_basic_cos_f32;
@@ -1277,8 +1303,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_cos_f64;
 
 	//cos
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&cos_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::cos_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&cos_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::cos_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&cos_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::cos_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&cos_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::cos_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_cos_f32)(SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_cos_f32;
 	template<typename Arch>
@@ -1291,8 +1319,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_cos_f64;
 
 	//basic_tan
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&basic_tan_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::basic_tan_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&basic_tan_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::basic_tan_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&basic_tan_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::basic_tan_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&basic_tan_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::basic_tan_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_basic_tan_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_basic_tan_f32;
@@ -1307,8 +1337,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_tan_f64;
 
 	//tan
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&tan_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::tan_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&tan_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::tan_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&tan_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::tan_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&tan_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::tan_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_tan_f32)(SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_tan_f32;
 	template<typename Arch>
@@ -1339,8 +1371,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_asin_f64;
 
 	//asin
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&asin_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::asin_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&asin_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::asin_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&asin_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::asin_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&asin_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::asin_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_asin_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_asin_f32;
@@ -1373,8 +1407,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_acos_f64;
 
 	//acos
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&acos_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::acos_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&acos_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::acos_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&acos_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::acos_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&acos_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::acos_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_acos_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_acos_f32;
@@ -1407,8 +1443,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_atan_f64;
 
 	//atan
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&atan_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::atan_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&atan_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::atan_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&atan_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::atan_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&atan_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::atan_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_atan_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_atan_f32;
@@ -1441,8 +1479,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_sinh_f64;
 
 	//sinh
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&sinh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::sinh_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&sinh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::sinh_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&sinh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::sinh_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&sinh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::sinh_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_sinh_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_sinh_f32;
@@ -1475,8 +1515,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_cosh_f64;
 
 	//cosh
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&cosh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::cosh_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&cosh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::cosh_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&cosh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::cosh_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&cosh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::cosh_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_cosh_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_cosh_f32;
@@ -1509,8 +1551,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_tanh_f64;
 
 	//tanh
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&tanh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::tanh_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&tanh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::tanh_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&tanh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::tanh_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&tanh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::tanh_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_tanh_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_tanh_f32;
@@ -1543,8 +1587,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_asinh_f64;
 
 	//asinh
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&asinh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::asinh_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&asinh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::asinh_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&asinh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::asinh_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&asinh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::asinh_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_asinh_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_asinh_f32;
@@ -1577,8 +1623,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_acosh_f64;
 
 	//acosh
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&acosh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::acosh_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&acosh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::acosh_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&acosh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::acosh_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&acosh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::acosh_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_acosh_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_acosh_f32;
@@ -1611,8 +1659,10 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_basic_atanh_f64;
 
 	//atanh
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&atanh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::atanh_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&atanh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::atanh_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&atanh_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::atanh_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&atanh_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::atanh_f64;
 	template<typename Arch>
 	constexpr inline SimdRegisterF32<Arch> (&mmasked_atanh_f32)(
 		SimdRegisterF32<Arch>, SimdMaskF32<Arch>) noexcept = SimdArchOp<Arch>::mmasked_atanh_f32;
@@ -2141,7 +2191,8 @@ namespace natl::simd {
 		SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_bitwise_xor_f64;
 
 	//bitwise_not
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&bitwise_not_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::bitwise_not_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&bitwise_not_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::bitwise_not_i8;
 	template<typename Arch>
 	constexpr inline SimdRegisterI16<Arch> (&bitwise_not_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::bitwise_not_i16;
 	template<typename Arch>
@@ -2226,19 +2277,26 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_bitwise_not_f64;
 
 	//popcount
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&popcount_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::popcount_i8;
-	template<typename Arch> constexpr inline SimdRegisterI16<Arch> (&popcount_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::popcount_i16;
-	template<typename Arch> constexpr inline SimdRegisterI32<Arch> (&popcount_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::popcount_i32;
-	template<typename Arch> constexpr inline SimdRegisterI64<Arch> (&popcount_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::popcount_i64;
-	template<typename Arch> constexpr inline SimdRegisterUI8<Arch> (&popcount_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::popcount_ui8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&popcount_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::popcount_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI16<Arch> (&popcount_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::popcount_i16;
+	template<typename Arch>
+	constexpr inline SimdRegisterI32<Arch> (&popcount_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::popcount_i32;
+	template<typename Arch>
+	constexpr inline SimdRegisterI64<Arch> (&popcount_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::popcount_i64;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI8<Arch> (&popcount_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::popcount_ui8;
 	template<typename Arch>
 	constexpr inline SimdRegisterUI16<Arch> (&popcount_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::popcount_ui16;
 	template<typename Arch>
 	constexpr inline SimdRegisterUI32<Arch> (&popcount_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::popcount_ui32;
 	template<typename Arch>
 	constexpr inline SimdRegisterUI64<Arch> (&popcount_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::popcount_ui64;
-	template<typename Arch> constexpr inline SimdRegisterUI32<Arch> (&popcount_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::popcount_f32;
-	template<typename Arch> constexpr inline SimdRegisterUI64<Arch> (&popcount_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::popcount_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI32<Arch> (&popcount_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::popcount_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI64<Arch> (&popcount_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::popcount_f64;
 
 	//mmasked popcount
 	template<typename Arch>
@@ -2499,16 +2557,26 @@ namespace natl::simd {
 	//reduce//
 
 	//reduce_min
-	template<typename Arch> constexpr inline i8 (&reduce_min_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_i8;
-	template<typename Arch> constexpr inline i16 (&reduce_min_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_i16;
-	template<typename Arch> constexpr inline i32 (&reduce_min_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_i32;
-	template<typename Arch> constexpr inline i64 (&reduce_min_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_i64;
-	template<typename Arch> constexpr inline ui8 (&reduce_min_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_ui8;
-	template<typename Arch> constexpr inline ui16 (&reduce_min_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_ui16;
-	template<typename Arch> constexpr inline ui32 (&reduce_min_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_ui32;
-	template<typename Arch> constexpr inline ui64 (&reduce_min_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_ui64;
-	template<typename Arch> constexpr inline f32 (&reduce_min_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_f32;
-	template<typename Arch> constexpr inline f64 (&reduce_min_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_f64;
+	template<typename Arch>
+	constexpr inline i8 (&reduce_min_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_i8;
+	template<typename Arch>
+	constexpr inline i16 (&reduce_min_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_i16;
+	template<typename Arch>
+	constexpr inline i32 (&reduce_min_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_i32;
+	template<typename Arch>
+	constexpr inline i64 (&reduce_min_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_i64;
+	template<typename Arch>
+	constexpr inline ui8 (&reduce_min_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_ui8;
+	template<typename Arch>
+	constexpr inline ui16 (&reduce_min_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_ui16;
+	template<typename Arch>
+	constexpr inline ui32 (&reduce_min_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&reduce_min_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_ui64;
+	template<typename Arch>
+	constexpr inline f32 (&reduce_min_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_f32;
+	template<typename Arch>
+	constexpr inline f64 (&reduce_min_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_min_f64;
 
 	//mmasked reduce_min
 	template<typename Arch>
@@ -2565,16 +2633,26 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_reduce_min_f64;
 
 	//reduce_max
-	template<typename Arch> constexpr inline i8 (&reduce_max_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_i8;
-	template<typename Arch> constexpr inline i16 (&reduce_max_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_i16;
-	template<typename Arch> constexpr inline i32 (&reduce_max_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_i32;
-	template<typename Arch> constexpr inline i64 (&reduce_max_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_i64;
-	template<typename Arch> constexpr inline ui8 (&reduce_max_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_ui8;
-	template<typename Arch> constexpr inline ui16 (&reduce_max_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_ui16;
-	template<typename Arch> constexpr inline ui32 (&reduce_max_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_ui32;
-	template<typename Arch> constexpr inline ui64 (&reduce_max_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_ui64;
-	template<typename Arch> constexpr inline f32 (&reduce_max_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_f32;
-	template<typename Arch> constexpr inline f64 (&reduce_max_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_f64;
+	template<typename Arch>
+	constexpr inline i8 (&reduce_max_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_i8;
+	template<typename Arch>
+	constexpr inline i16 (&reduce_max_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_i16;
+	template<typename Arch>
+	constexpr inline i32 (&reduce_max_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_i32;
+	template<typename Arch>
+	constexpr inline i64 (&reduce_max_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_i64;
+	template<typename Arch>
+	constexpr inline ui8 (&reduce_max_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_ui8;
+	template<typename Arch>
+	constexpr inline ui16 (&reduce_max_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_ui16;
+	template<typename Arch>
+	constexpr inline ui32 (&reduce_max_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&reduce_max_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_ui64;
+	template<typename Arch>
+	constexpr inline f32 (&reduce_max_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_f32;
+	template<typename Arch>
+	constexpr inline f64 (&reduce_max_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_max_f64;
 
 	//mmasked reduce_max
 	template<typename Arch>
@@ -2631,16 +2709,26 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_reduce_max_f64;
 
 	//reduce_add
-	template<typename Arch> constexpr inline i8 (&reduce_add_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_i8;
-	template<typename Arch> constexpr inline i16 (&reduce_add_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_i16;
-	template<typename Arch> constexpr inline i32 (&reduce_add_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_i32;
-	template<typename Arch> constexpr inline i64 (&reduce_add_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_i64;
-	template<typename Arch> constexpr inline ui8 (&reduce_add_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_ui8;
-	template<typename Arch> constexpr inline ui16 (&reduce_add_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_ui16;
-	template<typename Arch> constexpr inline ui32 (&reduce_add_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_ui32;
-	template<typename Arch> constexpr inline ui64 (&reduce_add_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_ui64;
-	template<typename Arch> constexpr inline f32 (&reduce_add_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_f32;
-	template<typename Arch> constexpr inline f64 (&reduce_add_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_f64;
+	template<typename Arch>
+	constexpr inline i8 (&reduce_add_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_i8;
+	template<typename Arch>
+	constexpr inline i16 (&reduce_add_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_i16;
+	template<typename Arch>
+	constexpr inline i32 (&reduce_add_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_i32;
+	template<typename Arch>
+	constexpr inline i64 (&reduce_add_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_i64;
+	template<typename Arch>
+	constexpr inline ui8 (&reduce_add_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_ui8;
+	template<typename Arch>
+	constexpr inline ui16 (&reduce_add_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_ui16;
+	template<typename Arch>
+	constexpr inline ui32 (&reduce_add_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&reduce_add_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_ui64;
+	template<typename Arch>
+	constexpr inline f32 (&reduce_add_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_f32;
+	template<typename Arch>
+	constexpr inline f64 (&reduce_add_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_add_f64;
 
 	//mmasked reduce_add
 	template<typename Arch>
@@ -2697,16 +2785,26 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_reduce_add_f64;
 
 	//reduce_mul
-	template<typename Arch> constexpr inline i8 (&reduce_mul_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_i8;
-	template<typename Arch> constexpr inline i16 (&reduce_mul_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_i16;
-	template<typename Arch> constexpr inline i32 (&reduce_mul_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_i32;
-	template<typename Arch> constexpr inline i64 (&reduce_mul_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_i64;
-	template<typename Arch> constexpr inline ui8 (&reduce_mul_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_ui8;
-	template<typename Arch> constexpr inline ui16 (&reduce_mul_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_ui16;
-	template<typename Arch> constexpr inline ui32 (&reduce_mul_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_ui32;
-	template<typename Arch> constexpr inline ui64 (&reduce_mul_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_ui64;
-	template<typename Arch> constexpr inline f32 (&reduce_mul_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_f32;
-	template<typename Arch> constexpr inline f64 (&reduce_mul_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_f64;
+	template<typename Arch>
+	constexpr inline i8 (&reduce_mul_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_i8;
+	template<typename Arch>
+	constexpr inline i16 (&reduce_mul_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_i16;
+	template<typename Arch>
+	constexpr inline i32 (&reduce_mul_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_i32;
+	template<typename Arch>
+	constexpr inline i64 (&reduce_mul_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_i64;
+	template<typename Arch>
+	constexpr inline ui8 (&reduce_mul_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_ui8;
+	template<typename Arch>
+	constexpr inline ui16 (&reduce_mul_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_ui16;
+	template<typename Arch>
+	constexpr inline ui32 (&reduce_mul_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&reduce_mul_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_ui64;
+	template<typename Arch>
+	constexpr inline f32 (&reduce_mul_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_f32;
+	template<typename Arch>
+	constexpr inline f64 (&reduce_mul_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_mul_f64;
 
 	//mmasked reduce_mul
 	template<typename Arch>
@@ -2763,16 +2861,26 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_reduce_mul_f64;
 
 	//reduce_and
-	template<typename Arch> constexpr inline i8 (&reduce_and_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_i8;
-	template<typename Arch> constexpr inline i16 (&reduce_and_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_i16;
-	template<typename Arch> constexpr inline i32 (&reduce_and_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_i32;
-	template<typename Arch> constexpr inline i64 (&reduce_and_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_i64;
-	template<typename Arch> constexpr inline ui8 (&reduce_and_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_ui8;
-	template<typename Arch> constexpr inline ui16 (&reduce_and_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_ui16;
-	template<typename Arch> constexpr inline ui32 (&reduce_and_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_ui32;
-	template<typename Arch> constexpr inline ui64 (&reduce_and_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_ui64;
-	template<typename Arch> constexpr inline f32 (&reduce_and_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_f32;
-	template<typename Arch> constexpr inline f64 (&reduce_and_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_f64;
+	template<typename Arch>
+	constexpr inline i8 (&reduce_and_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_i8;
+	template<typename Arch>
+	constexpr inline i16 (&reduce_and_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_i16;
+	template<typename Arch>
+	constexpr inline i32 (&reduce_and_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_i32;
+	template<typename Arch>
+	constexpr inline i64 (&reduce_and_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_i64;
+	template<typename Arch>
+	constexpr inline ui8 (&reduce_and_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_ui8;
+	template<typename Arch>
+	constexpr inline ui16 (&reduce_and_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_ui16;
+	template<typename Arch>
+	constexpr inline ui32 (&reduce_and_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&reduce_and_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_ui64;
+	template<typename Arch>
+	constexpr inline f32 (&reduce_and_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_f32;
+	template<typename Arch>
+	constexpr inline f64 (&reduce_and_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_and_f64;
 
 	//mmasked reduce_and
 	template<typename Arch>
@@ -2829,16 +2937,26 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_reduce_and_f64;
 
 	//reduce_or
-	template<typename Arch> constexpr inline i8 (&reduce_or_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_i8;
-	template<typename Arch> constexpr inline i16 (&reduce_or_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_i16;
-	template<typename Arch> constexpr inline i32 (&reduce_or_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_i32;
-	template<typename Arch> constexpr inline i64 (&reduce_or_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_i64;
-	template<typename Arch> constexpr inline ui8 (&reduce_or_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_ui8;
-	template<typename Arch> constexpr inline ui16 (&reduce_or_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_ui16;
-	template<typename Arch> constexpr inline ui32 (&reduce_or_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_ui32;
-	template<typename Arch> constexpr inline ui64 (&reduce_or_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_ui64;
-	template<typename Arch> constexpr inline f32 (&reduce_or_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_f32;
-	template<typename Arch> constexpr inline f64 (&reduce_or_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_f64;
+	template<typename Arch>
+	constexpr inline i8 (&reduce_or_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_i8;
+	template<typename Arch>
+	constexpr inline i16 (&reduce_or_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_i16;
+	template<typename Arch>
+	constexpr inline i32 (&reduce_or_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_i32;
+	template<typename Arch>
+	constexpr inline i64 (&reduce_or_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_i64;
+	template<typename Arch>
+	constexpr inline ui8 (&reduce_or_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_ui8;
+	template<typename Arch>
+	constexpr inline ui16 (&reduce_or_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_ui16;
+	template<typename Arch>
+	constexpr inline ui32 (&reduce_or_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&reduce_or_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_ui64;
+	template<typename Arch>
+	constexpr inline f32 (&reduce_or_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_f32;
+	template<typename Arch>
+	constexpr inline f64 (&reduce_or_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_or_f64;
 
 	//mmasked reduce_or
 	template<typename Arch>
@@ -2895,16 +3013,26 @@ namespace natl::simd {
 		SimdRegisterF64<Arch>, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_reduce_or_f64;
 
 	//reduce_xor
-	template<typename Arch> constexpr inline i8 (&reduce_xor_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_i8;
-	template<typename Arch> constexpr inline i16 (&reduce_xor_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_i16;
-	template<typename Arch> constexpr inline i32 (&reduce_xor_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_i32;
-	template<typename Arch> constexpr inline i64 (&reduce_xor_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_i64;
-	template<typename Arch> constexpr inline ui8 (&reduce_xor_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_ui8;
-	template<typename Arch> constexpr inline ui16 (&reduce_xor_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_ui16;
-	template<typename Arch> constexpr inline ui32 (&reduce_xor_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_ui32;
-	template<typename Arch> constexpr inline ui64 (&reduce_xor_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_ui64;
-	template<typename Arch> constexpr inline f32 (&reduce_xor_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_f32;
-	template<typename Arch> constexpr inline f64 (&reduce_xor_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_f64;
+	template<typename Arch>
+	constexpr inline i8 (&reduce_xor_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_i8;
+	template<typename Arch>
+	constexpr inline i16 (&reduce_xor_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_i16;
+	template<typename Arch>
+	constexpr inline i32 (&reduce_xor_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_i32;
+	template<typename Arch>
+	constexpr inline i64 (&reduce_xor_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_i64;
+	template<typename Arch>
+	constexpr inline ui8 (&reduce_xor_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_ui8;
+	template<typename Arch>
+	constexpr inline ui16 (&reduce_xor_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_ui16;
+	template<typename Arch>
+	constexpr inline ui32 (&reduce_xor_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&reduce_xor_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_ui64;
+	template<typename Arch>
+	constexpr inline f32 (&reduce_xor_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_f32;
+	template<typename Arch>
+	constexpr inline f64 (&reduce_xor_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::reduce_xor_f64;
 
 	//mmasked reduce_xor
 	template<typename Arch>
@@ -3540,16 +3668,26 @@ namespace natl::simd {
 	//load//
 
 	//load
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&load_i8)(const i8*) noexcept = SimdArchOp<Arch>::load_i8;
-	template<typename Arch> constexpr inline SimdRegisterI16<Arch> (&load_i16)(const i16*) noexcept = SimdArchOp<Arch>::load_i16;
-	template<typename Arch> constexpr inline SimdRegisterI32<Arch> (&load_i32)(const i32*) noexcept = SimdArchOp<Arch>::load_i32;
-	template<typename Arch> constexpr inline SimdRegisterI64<Arch> (&load_i64)(const i64*) noexcept = SimdArchOp<Arch>::load_i64;
-	template<typename Arch> constexpr inline SimdRegisterUI8<Arch> (&load_ui8)(const ui8*) noexcept = SimdArchOp<Arch>::load_ui8;
-	template<typename Arch> constexpr inline SimdRegisterUI16<Arch> (&load_ui16)(const ui16*) noexcept = SimdArchOp<Arch>::load_ui16;
-	template<typename Arch> constexpr inline SimdRegisterUI32<Arch> (&load_ui32)(const ui32*) noexcept = SimdArchOp<Arch>::load_ui32;
-	template<typename Arch> constexpr inline SimdRegisterUI64<Arch> (&load_ui64)(const ui64*) noexcept = SimdArchOp<Arch>::load_ui64;
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&load_f32)(const f32*) noexcept = SimdArchOp<Arch>::load_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&load_f64)(const f64*) noexcept = SimdArchOp<Arch>::load_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&load_i8)(const i8*) noexcept = SimdArchOp<Arch>::load_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI16<Arch> (&load_i16)(const i16*) noexcept = SimdArchOp<Arch>::load_i16;
+	template<typename Arch>
+	constexpr inline SimdRegisterI32<Arch> (&load_i32)(const i32*) noexcept = SimdArchOp<Arch>::load_i32;
+	template<typename Arch>
+	constexpr inline SimdRegisterI64<Arch> (&load_i64)(const i64*) noexcept = SimdArchOp<Arch>::load_i64;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI8<Arch> (&load_ui8)(const ui8*) noexcept = SimdArchOp<Arch>::load_ui8;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI16<Arch> (&load_ui16)(const ui16*) noexcept = SimdArchOp<Arch>::load_ui16;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI32<Arch> (&load_ui32)(const ui32*) noexcept = SimdArchOp<Arch>::load_ui32;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI64<Arch> (&load_ui64)(const ui64*) noexcept = SimdArchOp<Arch>::load_ui64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&load_f32)(const f32*) noexcept = SimdArchOp<Arch>::load_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&load_f64)(const f64*) noexcept = SimdArchOp<Arch>::load_f64;
 
 	//mmasked load
 	template<typename Arch>
@@ -3596,16 +3734,26 @@ namespace natl::simd {
 	constexpr inline SimdRegisterF64<Arch> (&rmasked_load_f64)(const f64*, SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::rmasked_load_f64;
 
 	//load aligned
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&load_aligned_i8)(const i8*) noexcept = SimdArchOp<Arch>::load_aligned_i8;
-	template<typename Arch> constexpr inline SimdRegisterI16<Arch> (&load_aligned_i16)(const i16*) noexcept = SimdArchOp<Arch>::load_aligned_i16;
-	template<typename Arch> constexpr inline SimdRegisterI32<Arch> (&load_aligned_i32)(const i32*) noexcept = SimdArchOp<Arch>::load_aligned_i32;
-	template<typename Arch> constexpr inline SimdRegisterI64<Arch> (&load_aligned_i64)(const i64*) noexcept = SimdArchOp<Arch>::load_aligned_i64;
-	template<typename Arch> constexpr inline SimdRegisterUI8<Arch> (&load_aligned_ui8)(const ui8*) noexcept = SimdArchOp<Arch>::load_aligned_ui8;
-	template<typename Arch> constexpr inline SimdRegisterUI16<Arch> (&load_aligned_ui16)(const ui16*) noexcept = SimdArchOp<Arch>::load_aligned_ui16;
-	template<typename Arch> constexpr inline SimdRegisterUI32<Arch> (&load_aligned_ui32)(const ui32*) noexcept = SimdArchOp<Arch>::load_aligned_ui32;
-	template<typename Arch> constexpr inline SimdRegisterUI64<Arch> (&load_aligned_ui64)(const ui64*) noexcept = SimdArchOp<Arch>::load_aligned_ui64;
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&load_aligned_f32)(const f32*) noexcept = SimdArchOp<Arch>::load_aligned_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&load_aligned_f64)(const f64*) noexcept = SimdArchOp<Arch>::load_aligned_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&load_aligned_i8)(const i8*) noexcept = SimdArchOp<Arch>::load_aligned_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI16<Arch> (&load_aligned_i16)(const i16*) noexcept = SimdArchOp<Arch>::load_aligned_i16;
+	template<typename Arch>
+	constexpr inline SimdRegisterI32<Arch> (&load_aligned_i32)(const i32*) noexcept = SimdArchOp<Arch>::load_aligned_i32;
+	template<typename Arch>
+	constexpr inline SimdRegisterI64<Arch> (&load_aligned_i64)(const i64*) noexcept = SimdArchOp<Arch>::load_aligned_i64;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI8<Arch> (&load_aligned_ui8)(const ui8*) noexcept = SimdArchOp<Arch>::load_aligned_ui8;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI16<Arch> (&load_aligned_ui16)(const ui16*) noexcept = SimdArchOp<Arch>::load_aligned_ui16;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI32<Arch> (&load_aligned_ui32)(const ui32*) noexcept = SimdArchOp<Arch>::load_aligned_ui32;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI64<Arch> (&load_aligned_ui64)(const ui64*) noexcept = SimdArchOp<Arch>::load_aligned_ui64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&load_aligned_f32)(const f32*) noexcept = SimdArchOp<Arch>::load_aligned_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&load_aligned_f64)(const f64*) noexcept = SimdArchOp<Arch>::load_aligned_f64;
 
 	//mmasked load aligned
 	template<typename Arch>
@@ -3674,16 +3822,26 @@ namespace natl::simd {
 	//store//
 
 	//store
-	template<typename Arch> constexpr inline void (&store_i8)(const i8*, SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::store_i8;
-	template<typename Arch> constexpr inline void (&store_i16)(const i16*, SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::store_i16;
-	template<typename Arch> constexpr inline void (&store_i32)(const i32*, SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::store_i32;
-	template<typename Arch> constexpr inline void (&store_i64)(const i64*, SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::store_i64;
-	template<typename Arch> constexpr inline void (&store_ui8)(const ui8*, SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::store_ui8;
-	template<typename Arch> constexpr inline void (&store_ui16)(const ui16*, SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::store_ui16;
-	template<typename Arch> constexpr inline void (&store_ui32)(const ui32*, SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::store_ui32;
-	template<typename Arch> constexpr inline void (&store_ui64)(const ui64*, SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::store_ui64;
-	template<typename Arch> constexpr inline void (&store_f32)(const f32*, SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::store_f32;
-	template<typename Arch> constexpr inline void (&store_f64)(const f64*, SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::store_f64;
+	template<typename Arch>
+	constexpr inline void (&store_i8)(const i8*, SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::store_i8;
+	template<typename Arch>
+	constexpr inline void (&store_i16)(const i16*, SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::store_i16;
+	template<typename Arch>
+	constexpr inline void (&store_i32)(const i32*, SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::store_i32;
+	template<typename Arch>
+	constexpr inline void (&store_i64)(const i64*, SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::store_i64;
+	template<typename Arch>
+	constexpr inline void (&store_ui8)(const ui8*, SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::store_ui8;
+	template<typename Arch>
+	constexpr inline void (&store_ui16)(const ui16*, SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::store_ui16;
+	template<typename Arch>
+	constexpr inline void (&store_ui32)(const ui32*, SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::store_ui32;
+	template<typename Arch>
+	constexpr inline void (&store_ui64)(const ui64*, SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::store_ui64;
+	template<typename Arch>
+	constexpr inline void (&store_f32)(const f32*, SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::store_f32;
+	template<typename Arch>
+	constexpr inline void (&store_f64)(const f64*, SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::store_f64;
 
 	//mmasked store
 	template<typename Arch>
@@ -3742,7 +3900,8 @@ namespace natl::simd {
 		const f64*, SimdRegisterF64<Arch>, SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::rmasked_store_f64;
 
 	//store aligned
-	template<typename Arch> constexpr inline void (&store_aligned_i8)(const i8*, SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::store_aligned_i8;
+	template<typename Arch>
+	constexpr inline void (&store_aligned_i8)(const i8*, SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::store_aligned_i8;
 	template<typename Arch>
 	constexpr inline void (&store_aligned_i16)(const i16*, SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::store_aligned_i16;
 	template<typename Arch>
@@ -3829,16 +3988,26 @@ namespace natl::simd {
 	//set//
 
 	//set
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&set_i8)(const i8) noexcept = SimdArchOp<Arch>::set_i8;
-	template<typename Arch> constexpr inline SimdRegisterI16<Arch> (&set_i16)(const i16) noexcept = SimdArchOp<Arch>::set_i16;
-	template<typename Arch> constexpr inline SimdRegisterI32<Arch> (&set_i32)(const i32) noexcept = SimdArchOp<Arch>::set_i32;
-	template<typename Arch> constexpr inline SimdRegisterI64<Arch> (&set_i64)(const i64) noexcept = SimdArchOp<Arch>::set_i64;
-	template<typename Arch> constexpr inline SimdRegisterUI8<Arch> (&set_ui8)(const ui8) noexcept = SimdArchOp<Arch>::set_ui8;
-	template<typename Arch> constexpr inline SimdRegisterUI16<Arch> (&set_ui16)(const ui16) noexcept = SimdArchOp<Arch>::set_ui16;
-	template<typename Arch> constexpr inline SimdRegisterUI32<Arch> (&set_ui32)(const ui32) noexcept = SimdArchOp<Arch>::set_ui32;
-	template<typename Arch> constexpr inline SimdRegisterUI64<Arch> (&set_ui64)(const ui64) noexcept = SimdArchOp<Arch>::set_ui64;
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&set_f32)(const f32) noexcept = SimdArchOp<Arch>::set_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&set_f64)(const f64) noexcept = SimdArchOp<Arch>::set_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&set_i8)(const i8) noexcept = SimdArchOp<Arch>::set_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI16<Arch> (&set_i16)(const i16) noexcept = SimdArchOp<Arch>::set_i16;
+	template<typename Arch>
+	constexpr inline SimdRegisterI32<Arch> (&set_i32)(const i32) noexcept = SimdArchOp<Arch>::set_i32;
+	template<typename Arch>
+	constexpr inline SimdRegisterI64<Arch> (&set_i64)(const i64) noexcept = SimdArchOp<Arch>::set_i64;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI8<Arch> (&set_ui8)(const ui8) noexcept = SimdArchOp<Arch>::set_ui8;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI16<Arch> (&set_ui16)(const ui16) noexcept = SimdArchOp<Arch>::set_ui16;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI32<Arch> (&set_ui32)(const ui32) noexcept = SimdArchOp<Arch>::set_ui32;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI64<Arch> (&set_ui64)(const ui64) noexcept = SimdArchOp<Arch>::set_ui64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&set_f32)(const f32) noexcept = SimdArchOp<Arch>::set_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&set_f64)(const f64) noexcept = SimdArchOp<Arch>::set_f64;
 
 	//mmasked set
 	template<typename Arch>
@@ -3895,16 +4064,26 @@ namespace natl::simd {
 		const f64, SimdRegisterF64<Arch>, SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmasked_src_set_f64;
 
 	//set zero
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&set_zero_i8)(void) noexcept = SimdArchOp<Arch>::set_zero_i8;
-	template<typename Arch> constexpr inline SimdRegisterI16<Arch> (&set_zero_i16)(void) noexcept = SimdArchOp<Arch>::set_zero_i16;
-	template<typename Arch> constexpr inline SimdRegisterI32<Arch> (&set_zero_i32)(void) noexcept = SimdArchOp<Arch>::set_zero_i32;
-	template<typename Arch> constexpr inline SimdRegisterI64<Arch> (&set_zero_i64)(void) noexcept = SimdArchOp<Arch>::set_zero_i64;
-	template<typename Arch> constexpr inline SimdRegisterUI8<Arch> (&set_zero_ui8)(void) noexcept = SimdArchOp<Arch>::set_zero_ui8;
-	template<typename Arch> constexpr inline SimdRegisterUI16<Arch> (&set_zero_ui16)(void) noexcept = SimdArchOp<Arch>::set_zero_ui16;
-	template<typename Arch> constexpr inline SimdRegisterUI32<Arch> (&set_zero_ui32)(void) noexcept = SimdArchOp<Arch>::set_zero_ui32;
-	template<typename Arch> constexpr inline SimdRegisterUI64<Arch> (&set_zero_ui64)(void) noexcept = SimdArchOp<Arch>::set_zero_ui64;
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&set_zero_f32)(void) noexcept = SimdArchOp<Arch>::set_zero_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&set_zero_f64)(void) noexcept = SimdArchOp<Arch>::set_zero_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&set_zero_i8)(void) noexcept = SimdArchOp<Arch>::set_zero_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI16<Arch> (&set_zero_i16)(void) noexcept = SimdArchOp<Arch>::set_zero_i16;
+	template<typename Arch>
+	constexpr inline SimdRegisterI32<Arch> (&set_zero_i32)(void) noexcept = SimdArchOp<Arch>::set_zero_i32;
+	template<typename Arch>
+	constexpr inline SimdRegisterI64<Arch> (&set_zero_i64)(void) noexcept = SimdArchOp<Arch>::set_zero_i64;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI8<Arch> (&set_zero_ui8)(void) noexcept = SimdArchOp<Arch>::set_zero_ui8;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI16<Arch> (&set_zero_ui16)(void) noexcept = SimdArchOp<Arch>::set_zero_ui16;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI32<Arch> (&set_zero_ui32)(void) noexcept = SimdArchOp<Arch>::set_zero_ui32;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI64<Arch> (&set_zero_ui64)(void) noexcept = SimdArchOp<Arch>::set_zero_ui64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&set_zero_f32)(void) noexcept = SimdArchOp<Arch>::set_zero_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&set_zero_f64)(void) noexcept = SimdArchOp<Arch>::set_zero_f64;
 
 	//mmasked set zero
 	template<typename Arch>
@@ -4112,28 +4291,48 @@ namespace natl::simd {
 	//test//
 
 	//test all zeros
-	template<typename Arch> constexpr inline Bool (&test_all_zero_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_i8;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_i16;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_i32;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_i64;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_ui8;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_ui16;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_ui32;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_ui64;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_f32;
-	template<typename Arch> constexpr inline Bool (&test_all_zero_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_f64;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_i8;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_i16;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_i32;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_i64;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_ui8;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_ui16;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_ui32;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_ui64;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_f32;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_zero_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::test_all_zero_f64;
 
 	//test all ones
-	template<typename Arch> constexpr inline Bool (&test_all_one_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_i8;
-	template<typename Arch> constexpr inline Bool (&test_all_one_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_i16;
-	template<typename Arch> constexpr inline Bool (&test_all_one_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_i32;
-	template<typename Arch> constexpr inline Bool (&test_all_one_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_i64;
-	template<typename Arch> constexpr inline Bool (&test_all_one_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_ui8;
-	template<typename Arch> constexpr inline Bool (&test_all_one_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_ui16;
-	template<typename Arch> constexpr inline Bool (&test_all_one_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_ui32;
-	template<typename Arch> constexpr inline Bool (&test_all_one_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_ui64;
-	template<typename Arch> constexpr inline Bool (&test_all_one_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_f32;
-	template<typename Arch> constexpr inline Bool (&test_all_one_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_f64;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_i8)(SimdRegisterI8<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_i8;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_i16)(SimdRegisterI16<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_i16;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_i32)(SimdRegisterI32<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_i32;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_i64)(SimdRegisterI64<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_i64;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_ui8)(SimdRegisterUI8<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_ui8;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_ui16)(SimdRegisterUI16<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_ui16;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_ui32)(SimdRegisterUI32<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_ui32;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_ui64)(SimdRegisterUI64<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_ui64;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_f32)(SimdRegisterF32<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_f32;
+	template<typename Arch>
+	constexpr inline Bool (&test_all_one_f64)(SimdRegisterF64<Arch>) noexcept = SimdArchOp<Arch>::test_all_one_f64;
 
 	//mmasked test all zeros
 	template<typename Arch>
@@ -4471,16 +4670,26 @@ namespace natl::simd {
 	constexpr inline SimdRegisterF64<Arch> (&insert_f64)(SimdRegisterF64<Arch>, const f64, const Size) noexcept = SimdArchOp<Arch>::insert_f64;
 
 	//extract
-	template<typename Arch> constexpr inline i8 (&extract_i8)(SimdRegisterI8<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_i8;
-	template<typename Arch> constexpr inline i16 (&extract_i16)(SimdRegisterI16<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_i16;
-	template<typename Arch> constexpr inline i32 (&extract_i32)(SimdRegisterI32<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_i32;
-	template<typename Arch> constexpr inline i64 (&extract_i64)(SimdRegisterI64<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_i64;
-	template<typename Arch> constexpr inline ui8 (&extract_ui8)(SimdRegisterUI8<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_ui8;
-	template<typename Arch> constexpr inline ui16 (&extract_ui16)(SimdRegisterUI16<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_ui16;
-	template<typename Arch> constexpr inline ui32 (&extract_ui32)(SimdRegisterUI32<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_ui32;
-	template<typename Arch> constexpr inline ui64 (&extract_ui64)(SimdRegisterUI64<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_ui64;
-	template<typename Arch> constexpr inline f32 (&extract_f32)(SimdRegisterF32<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_f32;
-	template<typename Arch> constexpr inline f64 (&extract_f64)(SimdRegisterF64<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_f64;
+	template<typename Arch>
+	constexpr inline i8 (&extract_i8)(SimdRegisterI8<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_i8;
+	template<typename Arch>
+	constexpr inline i16 (&extract_i16)(SimdRegisterI16<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_i16;
+	template<typename Arch>
+	constexpr inline i32 (&extract_i32)(SimdRegisterI32<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_i32;
+	template<typename Arch>
+	constexpr inline i64 (&extract_i64)(SimdRegisterI64<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_i64;
+	template<typename Arch>
+	constexpr inline ui8 (&extract_ui8)(SimdRegisterUI8<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_ui8;
+	template<typename Arch>
+	constexpr inline ui16 (&extract_ui16)(SimdRegisterUI16<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_ui16;
+	template<typename Arch>
+	constexpr inline ui32 (&extract_ui32)(SimdRegisterUI32<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&extract_ui64)(SimdRegisterUI64<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_ui64;
+	template<typename Arch>
+	constexpr inline f32 (&extract_f32)(SimdRegisterF32<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_f32;
+	template<typename Arch>
+	constexpr inline f64 (&extract_f64)(SimdRegisterF64<Arch>, const Size) noexcept = SimdArchOp<Arch>::extract_f64;
 
 	//blend
 	template<typename Arch>
@@ -4549,16 +4758,26 @@ namespace natl::simd {
 	//advance mem//
 
 	//broadcast
-	template<typename Arch> constexpr inline SimdRegisterI8<Arch> (&broadcast_i8)(const i8*) noexcept = SimdArchOp<Arch>::broadcast_i8;
-	template<typename Arch> constexpr inline SimdRegisterI16<Arch> (&broadcast_i16)(const i16*) noexcept = SimdArchOp<Arch>::broadcast_i16;
-	template<typename Arch> constexpr inline SimdRegisterI32<Arch> (&broadcast_i32)(const i32*) noexcept = SimdArchOp<Arch>::broadcast_i32;
-	template<typename Arch> constexpr inline SimdRegisterI64<Arch> (&broadcast_i64)(const i64*) noexcept = SimdArchOp<Arch>::broadcast_i64;
-	template<typename Arch> constexpr inline SimdRegisterUI8<Arch> (&broadcast_ui8)(const ui8*) noexcept = SimdArchOp<Arch>::broadcast_ui8;
-	template<typename Arch> constexpr inline SimdRegisterUI16<Arch> (&broadcast_ui16)(const ui16*) noexcept = SimdArchOp<Arch>::broadcast_ui16;
-	template<typename Arch> constexpr inline SimdRegisterUI32<Arch> (&broadcast_ui32)(const ui32*) noexcept = SimdArchOp<Arch>::broadcast_ui32;
-	template<typename Arch> constexpr inline SimdRegisterUI64<Arch> (&broadcast_ui64)(const ui64*) noexcept = SimdArchOp<Arch>::broadcast_ui64;
-	template<typename Arch> constexpr inline SimdRegisterF32<Arch> (&broadcast_f32)(const f32*) noexcept = SimdArchOp<Arch>::broadcast_f32;
-	template<typename Arch> constexpr inline SimdRegisterF64<Arch> (&broadcast_f64)(const f64*) noexcept = SimdArchOp<Arch>::broadcast_f64;
+	template<typename Arch>
+	constexpr inline SimdRegisterI8<Arch> (&broadcast_i8)(const i8*) noexcept = SimdArchOp<Arch>::broadcast_i8;
+	template<typename Arch>
+	constexpr inline SimdRegisterI16<Arch> (&broadcast_i16)(const i16*) noexcept = SimdArchOp<Arch>::broadcast_i16;
+	template<typename Arch>
+	constexpr inline SimdRegisterI32<Arch> (&broadcast_i32)(const i32*) noexcept = SimdArchOp<Arch>::broadcast_i32;
+	template<typename Arch>
+	constexpr inline SimdRegisterI64<Arch> (&broadcast_i64)(const i64*) noexcept = SimdArchOp<Arch>::broadcast_i64;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI8<Arch> (&broadcast_ui8)(const ui8*) noexcept = SimdArchOp<Arch>::broadcast_ui8;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI16<Arch> (&broadcast_ui16)(const ui16*) noexcept = SimdArchOp<Arch>::broadcast_ui16;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI32<Arch> (&broadcast_ui32)(const ui32*) noexcept = SimdArchOp<Arch>::broadcast_ui32;
+	template<typename Arch>
+	constexpr inline SimdRegisterUI64<Arch> (&broadcast_ui64)(const ui64*) noexcept = SimdArchOp<Arch>::broadcast_ui64;
+	template<typename Arch>
+	constexpr inline SimdRegisterF32<Arch> (&broadcast_f32)(const f32*) noexcept = SimdArchOp<Arch>::broadcast_f32;
+	template<typename Arch>
+	constexpr inline SimdRegisterF64<Arch> (&broadcast_f64)(const f64*) noexcept = SimdArchOp<Arch>::broadcast_f64;
 
 	//mmasked broadcast
 	template<typename Arch>
@@ -4812,7 +5031,8 @@ namespace natl::simd {
 	constexpr inline SimdRegisterF64<Arch> (&mmask_to_rmask_f64)(SimdMaskF64<Arch>) noexcept = SimdArchOp<Arch>::mmask_to_rmask_f64;
 
 	//cmask to mmask
-	template<typename Arch> constexpr inline SimdMaskI8<Arch> (&cmask_to_mmask_i8)(SimdCMaskI8<Arch>) noexcept = SimdArchOp<Arch>::cmask_to_mmask_i8;
+	template<typename Arch>
+	constexpr inline SimdMaskI8<Arch> (&cmask_to_mmask_i8)(SimdCMaskI8<Arch>) noexcept = SimdArchOp<Arch>::cmask_to_mmask_i8;
 	template<typename Arch>
 	constexpr inline SimdMaskI16<Arch> (&cmask_to_mmask_i16)(SimdCMaskI16<Arch>) noexcept = SimdArchOp<Arch>::cmask_to_mmask_i16;
 	template<typename Arch>
@@ -5089,16 +5309,26 @@ namespace natl::simd {
 	constexpr inline SimdMaskF64<Arch> (&mask_bitwise_not_f64)(SimdMaskF64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_bitwise_not_f64;
 
 	//mask popcount
-	template<typename Arch> constexpr inline Size (&mask_popcount_i8)(SimdMaskI8<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_i8;
-	template<typename Arch> constexpr inline Size (&mask_popcount_i16)(SimdMaskI16<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_i16;
-	template<typename Arch> constexpr inline Size (&mask_popcount_i32)(SimdMaskI32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_i32;
-	template<typename Arch> constexpr inline Size (&mask_popcount_i64)(SimdMaskI64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_i64;
-	template<typename Arch> constexpr inline Size (&mask_popcount_ui8)(SimdMaskUI8<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_ui8;
-	template<typename Arch> constexpr inline Size (&mask_popcount_ui16)(SimdMaskUI16<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_ui16;
-	template<typename Arch> constexpr inline Size (&mask_popcount_ui32)(SimdMaskUI32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_ui32;
-	template<typename Arch> constexpr inline Size (&mask_popcount_ui64)(SimdMaskUI64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_ui64;
-	template<typename Arch> constexpr inline Size (&mask_popcount_f32)(SimdMaskF32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_f32;
-	template<typename Arch> constexpr inline Size (&mask_popcount_f64)(SimdMaskF64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_f64;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_i8)(SimdMaskI8<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_i8;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_i16)(SimdMaskI16<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_i16;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_i32)(SimdMaskI32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_i32;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_i64)(SimdMaskI64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_i64;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_ui8)(SimdMaskUI8<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_ui8;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_ui16)(SimdMaskUI16<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_ui16;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_ui32)(SimdMaskUI32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_ui32;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_ui64)(SimdMaskUI64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_ui64;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_f32)(SimdMaskF32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_f32;
+	template<typename Arch>
+	constexpr inline Size (&mask_popcount_f64)(SimdMaskF64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_popcount_f64;
 
 	//mask bitscan forward
 	template<typename Arch>
@@ -5145,28 +5375,48 @@ namespace natl::simd {
 	constexpr inline Bool (&mask_bitscan_backward_f64)(SimdMaskF64<Arch>, Size&) noexcept = ArchSimdMaskOp<Arch>::mask_bitscan_backward_f64;
 
 	//mask get
-	template<typename Arch> constexpr inline ui64 (&mask_get_i8)(SimdMaskI8<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_i8;
-	template<typename Arch> constexpr inline ui64 (&mask_get_i16)(SimdMaskI16<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_i16;
-	template<typename Arch> constexpr inline ui64 (&mask_get_i32)(SimdMaskI32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_i32;
-	template<typename Arch> constexpr inline ui64 (&mask_get_i64)(SimdMaskI64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_i64;
-	template<typename Arch> constexpr inline ui64 (&mask_get_ui8)(SimdMaskUI8<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_ui8;
-	template<typename Arch> constexpr inline ui64 (&mask_get_ui16)(SimdMaskUI16<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_ui16;
-	template<typename Arch> constexpr inline ui64 (&mask_get_ui32)(SimdMaskUI32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_ui32;
-	template<typename Arch> constexpr inline ui64 (&mask_get_ui64)(SimdMaskUI64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_ui64;
-	template<typename Arch> constexpr inline ui64 (&mask_get_f32)(SimdMaskF32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_f32;
-	template<typename Arch> constexpr inline ui64 (&mask_get_f64)(SimdMaskF64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_f64;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_i8)(SimdMaskI8<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_i8;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_i16)(SimdMaskI16<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_i16;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_i32)(SimdMaskI32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_i32;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_i64)(SimdMaskI64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_i64;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_ui8)(SimdMaskUI8<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_ui8;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_ui16)(SimdMaskUI16<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_ui16;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_ui32)(SimdMaskUI32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_ui32;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_ui64)(SimdMaskUI64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_ui64;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_f32)(SimdMaskF32<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_f32;
+	template<typename Arch>
+	constexpr inline ui64 (&mask_get_f64)(SimdMaskF64<Arch>) noexcept = ArchSimdMaskOp<Arch>::mask_get_f64;
 
 	//mask set
-	template<typename Arch> constexpr inline SimdMaskI8<Arch> (&mask_set_i8)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_i8;
-	template<typename Arch> constexpr inline SimdMaskI16<Arch> (&mask_set_i16)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_i16;
-	template<typename Arch> constexpr inline SimdMaskI32<Arch> (&mask_set_i32)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_i32;
-	template<typename Arch> constexpr inline SimdMaskI64<Arch> (&mask_set_i64)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_i64;
-	template<typename Arch> constexpr inline SimdMaskUI8<Arch> (&mask_set_ui8)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_ui8;
-	template<typename Arch> constexpr inline SimdMaskUI16<Arch> (&mask_set_ui16)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_ui16;
-	template<typename Arch> constexpr inline SimdMaskUI32<Arch> (&mask_set_ui32)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_ui32;
-	template<typename Arch> constexpr inline SimdMaskUI64<Arch> (&mask_set_ui64)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_ui64;
-	template<typename Arch> constexpr inline SimdMaskF32<Arch> (&mask_set_f32)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_f32;
-	template<typename Arch> constexpr inline SimdMaskF64<Arch> (&mask_set_f64)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_f64;
+	template<typename Arch>
+	constexpr inline SimdMaskI8<Arch> (&mask_set_i8)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_i8;
+	template<typename Arch>
+	constexpr inline SimdMaskI16<Arch> (&mask_set_i16)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_i16;
+	template<typename Arch>
+	constexpr inline SimdMaskI32<Arch> (&mask_set_i32)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_i32;
+	template<typename Arch>
+	constexpr inline SimdMaskI64<Arch> (&mask_set_i64)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_i64;
+	template<typename Arch>
+	constexpr inline SimdMaskUI8<Arch> (&mask_set_ui8)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_ui8;
+	template<typename Arch>
+	constexpr inline SimdMaskUI16<Arch> (&mask_set_ui16)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_ui16;
+	template<typename Arch>
+	constexpr inline SimdMaskUI32<Arch> (&mask_set_ui32)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_ui32;
+	template<typename Arch>
+	constexpr inline SimdMaskUI64<Arch> (&mask_set_ui64)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_ui64;
+	template<typename Arch>
+	constexpr inline SimdMaskF32<Arch> (&mask_set_f32)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_f32;
+	template<typename Arch>
+	constexpr inline SimdMaskF64<Arch> (&mask_set_f64)(ui64) noexcept = ArchSimdMaskOp<Arch>::mask_set_f64;
 
 	//mask test all inactive
 	template<typename Arch>
@@ -5279,7 +5529,8 @@ namespace natl::simd {
 	constexpr inline SimdMaskF64<Arch> (&mask_set_all_inactive_f64)(void) noexcept = ArchSimdMaskOp<Arch>::mask_set_all_inactive_f64;
 
 	//mask set all active
-	template<typename Arch> constexpr inline SimdMaskI8<Arch> (&mask_set_all_active_i8)(void) noexcept = ArchSimdMaskOp<Arch>::mask_set_all_active_i8;
+	template<typename Arch>
+	constexpr inline SimdMaskI8<Arch> (&mask_set_all_active_i8)(void) noexcept = ArchSimdMaskOp<Arch>::mask_set_all_active_i8;
 	template<typename Arch>
 	constexpr inline SimdMaskI16<Arch> (&mask_set_all_active_i16)(void) noexcept = ArchSimdMaskOp<Arch>::mask_set_all_active_i16;
 	template<typename Arch>

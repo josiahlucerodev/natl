@@ -20,7 +20,8 @@ namespace natl {
 		constexpr ColonyLimits(const Size minGroupSizeIn, const Size maxGroupSizeIn) noexcept
 			: minGroupSize(minGroupSizeIn), maxGroupSize(maxGroupSizeIn) {}
 	};
-	template<typename DataType> struct ColonyBlock {
+	template<typename DataType>
+	struct ColonyBlock {
 	public:
 		using SkipFieldType = ColonySkipFieldType;
 
@@ -40,7 +41,8 @@ namespace natl {
 		Size byteSize;
 		constexpr Bool isFull() noexcept { return colonyBlockSize == colonyBlockCapacity; }
 	};
-	template<typename DataType, typename Alloc> struct ColonyIterator {
+	template<typename DataType, typename Alloc>
+	struct ColonyIterator {
 	public:
 		using iterator = ColonyIterator;
 		using iterator_category = BidirectionalIteratorTag;
@@ -640,7 +642,8 @@ namespace natl {
 		}
 
 	private:
-		template<Bool ClearSkipFeild> constexpr void internalClear() noexcept {
+		template<Bool ClearSkipFeild>
+		constexpr void internalClear() noexcept {
 			if (!ClearSkipFeild && !typeHasToBeDestructed<DataType>()) {
 				return;
 			}

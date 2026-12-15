@@ -82,14 +82,22 @@ namespace natl {
 		//element access
 		const ui8* getAddress() const noexcept { return &addressableData; }
 	};
-	template<> struct IsTriviallyCompareableV<TestTypeTrivialStdOut> : TrueType {};
-	template<> struct IsTriviallyRelocatableV<TestTypeTrivialStdOut> : TrueType {};
-	template<> struct IsTriviallyConstructibleV<TestTypeTrivialStdOut> : TrueType {};
-	template<> struct IsTriviallyDestructibleV<TestTypeTrivialStdOut> : TrueType {};
-	template<> struct IsTriviallyConstRefConstructibleV<TestTypeTrivialStdOut> : TrueType {};
-	template<> struct IsTriviallyMoveConstructibleV<TestTypeTrivialStdOut> : TrueType {};
-	template<> struct IsTriviallyConstRefAssignableV<TestTypeTrivialStdOut> : TrueType {};
-	template<> struct IsTriviallyMoveAssignableV<TestTypeTrivialStdOut> : TrueType {};
+	template<>
+	struct IsTriviallyCompareableV<TestTypeTrivialStdOut> : TrueType {};
+	template<>
+	struct IsTriviallyRelocatableV<TestTypeTrivialStdOut> : TrueType {};
+	template<>
+	struct IsTriviallyConstructibleV<TestTypeTrivialStdOut> : TrueType {};
+	template<>
+	struct IsTriviallyDestructibleV<TestTypeTrivialStdOut> : TrueType {};
+	template<>
+	struct IsTriviallyConstRefConstructibleV<TestTypeTrivialStdOut> : TrueType {};
+	template<>
+	struct IsTriviallyMoveConstructibleV<TestTypeTrivialStdOut> : TrueType {};
+	template<>
+	struct IsTriviallyConstRefAssignableV<TestTypeTrivialStdOut> : TrueType {};
+	template<>
+	struct IsTriviallyMoveAssignableV<TestTypeTrivialStdOut> : TrueType {};
 
 	struct TestSuiteBase;
 	namespace impl {
@@ -167,7 +175,8 @@ namespace natl {
 
 			return true;
 		}
-		template<typename TestSuiteType, auto TestFunc, auto GenerateFunc> struct RegisterParameterizedTest {
+		template<typename TestSuiteType, auto TestFunc, auto GenerateFunc>
+		struct RegisterParameterizedTest {
 		public:
 			RegisterParameterizedTest(const natl::ConstAsciiStringView testName) {
 				const natl::ConstAsciiStringView suiteName = natl::getNameOfStruct<TestSuiteType>();
@@ -222,7 +231,8 @@ namespace natl {
 
 			return true;
 		}
-		template<typename TestSuiteType> struct RegisterTestSuite {
+		template<typename TestSuiteType>
+		struct RegisterTestSuite {
 		public:
 			RegisterTestSuite(const natl::ConstAsciiStringView suiteName) {
 				TestSuiteInfo testSuite;
@@ -279,7 +289,8 @@ namespace natl {
 			impl::globalTestEnvironment.testResourcePath = resourcePath;
 		}
 	}
-	template<typename... Types> using ParameterizedValues = natl::DynArray<natl::Tuple<Types...>>;
+	template<typename... Types>
+	using ParameterizedValues = natl::DynArray<natl::Tuple<Types...>>;
 
 	template<typename TestSuiteType>
 	concept IsValidTestSuiteC = requires(TestSuiteType* ts) {
@@ -398,7 +409,8 @@ namespace natl {
 			data->testRunCount++;
 			rng.seed(seed());
 		}
-		template<typename Type> constexpr Type compileOrRun(const Type& compileTime, const Type& runTime) noexcept {
+		template<typename Type>
+		constexpr Type compileOrRun(const Type& compileTime, const Type& runTime) noexcept {
 			if (isConstantEvaluated()) {
 				return compileTime;
 			} else {
@@ -487,14 +499,16 @@ namespace natl {
 		constexpr void assertFalse(Bool condition, const SourceLocation location = SourceLocation::current()) noexcept {
 			assertImpl(condition == false, "assertFalse: ", location);
 		}
-		template<typename Type> constexpr void assertNull(Type* ptr, const SourceLocation location = SourceLocation::current()) noexcept {
+		template<typename Type>
+		constexpr void assertNull(Type* ptr, const SourceLocation location = SourceLocation::current()) noexcept {
 			if (isConstantEvaluated()) {
 				assertImpl(ptr == nullptr, "assertNull: ", location);
 			} else {
 				assertImpl(ptr == nullptr, "assertNull: ", location, formatArgText<"hex">(bitCast<ui64>(ptr)));
 			}
 		}
-		template<typename Type> constexpr void assertNotNull(Type* ptr, const SourceLocation location = SourceLocation::current()) noexcept {
+		template<typename Type>
+		constexpr void assertNotNull(Type* ptr, const SourceLocation location = SourceLocation::current()) noexcept {
 			if (isConstantEvaluated()) {
 				assertImpl(ptr != nullptr, "assertNull: ", location);
 			} else {
@@ -610,7 +624,8 @@ namespace natl {
 			print("}\n", end='')
 		*/
 		constexpr void trace(const SourceLocation location = SourceLocation::current()) noexcept { traceImpl(location); }
-		template<typename T1> constexpr void trace(T1&& a1, const SourceLocation location = SourceLocation::current()) noexcept {
+		template<typename T1>
+		constexpr void trace(T1&& a1, const SourceLocation location = SourceLocation::current()) noexcept {
 			traceImpl(location, forward<T1>(a1));
 		}
 		template<typename T1, typename T2>
@@ -681,7 +696,8 @@ namespace natl {
 		constexpr void tassert(Bool condition, const SourceLocation location = SourceLocation::current()) noexcept {
 			assertImpl(condition == true, "tassert", location);
 		}
-		template<typename T1> constexpr void tassert(natl::Bool c, T1&& a1, const SourceLocation location = SourceLocation::current()) noexcept {
+		template<typename T1>
+		constexpr void tassert(natl::Bool c, T1&& a1, const SourceLocation location = SourceLocation::current()) noexcept {
 			assertImpl(c, "tassert", location, forward<T1>(a1));
 		}
 		template<typename T1, typename T2>
@@ -725,7 +741,8 @@ namespace natl {
 				forward<T7>(a7), forward<T8>(a8), forward<T9>(a9));
 		}
 	};
-	template<typename TestSuiteType> struct TestSuite : public TestSuiteBase {
+	template<typename TestSuiteType>
+	struct TestSuite : public TestSuiteBase {
 	public:
 		using test_suite_type = TestSuiteType;
 		constexpr TestSuite() noexcept = default;

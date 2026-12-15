@@ -10,23 +10,30 @@ namespace natl::simd {
 	template<typename Type>
 	concept IsSimdDataType = IsBuiltInNumericC<Type>;
 
-	template<typename Arch> struct ArchSimdRegisters;
+	template<typename Arch>
+	struct ArchSimdRegisters;
 
 	template<typename Arch>
 	concept IsSimdArch = requires(Arch arch) {
 		{ ArchSimdRegisters<Arch> {} };
 	};
 
-	template<typename SimdRegisterType> struct SimdRegisterToInfoT;
-	template<typename SimdRegisterType> using SimdRegisterToInfo = SimdRegisterToInfoT<SimdRegisterType>::type;
+	template<typename SimdRegisterType>
+	struct SimdRegisterToInfoT;
+	template<typename SimdRegisterType>
+	using SimdRegisterToInfo = SimdRegisterToInfoT<SimdRegisterType>::type;
 
-	template<typename SimdMmaskType> struct SimdMmaskToInfoT;
-	template<typename SimdMmaskType> using SimdMmaskToInfo = SimdMmaskToInfoT<SimdMmaskType>::type;
+	template<typename SimdMmaskType>
+	struct SimdMmaskToInfoT;
+	template<typename SimdMmaskType>
+	using SimdMmaskToInfo = SimdMmaskToInfoT<SimdMmaskType>::type;
 	template<typename Arch>
 		requires(IsSimdArch<Arch>)
 	struct SimdArchInfo {};
-	template<typename Arch> constexpr inline Size SimdArchRegisterSize = SimdArchInfo<Arch>::registerSize;
-	template<typename Arch> constexpr inline ConstAsciiStringView SimdArchName = SimdArchInfo<Arch>::name;
+	template<typename Arch>
+	constexpr inline Size SimdArchRegisterSize = SimdArchInfo<Arch>::registerSize;
+	template<typename Arch>
+	constexpr inline ConstAsciiStringView SimdArchName = SimdArchInfo<Arch>::name;
 	//simd op
 	template<typename Arch>
 		requires(IsSimdArch<Arch>)
@@ -127,10 +134,12 @@ namespace natl::simd {
 	using SimdRegisterAnyInfo = typename ArchSimdRegisters<Arch>::SimdRegisterAnyInfo;
 
 	//simd mask op
-	template<typename Arch> struct ArchSimdMaskOp;
+	template<typename Arch>
+	struct ArchSimdMaskOp;
 
 	//mask
-	template<typename Arch> struct ArchSimdMask;
+	template<typename Arch>
+	struct ArchSimdMask;
 
 	template<typename Arch>
 		requires(IsSimdArch<Arch> && requires() { typename ArchSimdMask<Arch>::SimdMaskI8; })
@@ -163,7 +172,8 @@ namespace natl::simd {
 		requires(IsSimdArch<Arch> && requires() { typename ArchSimdMask<Arch>::SimdMaskF64; })
 	using SimdMaskF64 = typename ArchSimdMask<Arch>::SimdMaskF64;
 
-	template<typename Arch> struct ArchSimdMaskInfo;
+	template<typename Arch>
+	struct ArchSimdMaskInfo;
 
 	template<typename Arch>
 		requires(IsSimdArch<Arch> && requires() { typename ArchSimdMaskInfo<Arch>::SimdMaskI8Info; })
@@ -196,7 +206,8 @@ namespace natl::simd {
 		requires(IsSimdArch<Arch> && requires() { typename ArchSimdMaskInfo<Arch>::SimdMaskF64Info; })
 	using SimdMaskF64Info = typename ArchSimdMaskInfo<Arch>::SimdMaskF64Info;
 	namespace impl {
-		template<typename DataType, Size RegisterSize> struct DefaultSimdMaskBase {
+		template<typename DataType, Size RegisterSize>
+		struct DefaultSimdMaskBase {
 		private:
 			constexpr inline static Size count() { return RegisterSize / (sizeof(DataType) * 8); }
 			Size maskData;
@@ -212,7 +223,8 @@ namespace natl::simd {
 			constexpr Size value() noexcept { return maskData; }
 		};
 	} //namespace impl
-	template<Size RegisterSize> struct DefaultArchSimdMask {
+	template<Size RegisterSize>
+	struct DefaultArchSimdMask {
 	public:
 		using SimdMaskI8 = impl::DefaultSimdMaskBase<i8, RegisterSize>;
 		using SimdMaskI16 = impl::DefaultSimdMaskBase<i16, RegisterSize>;
@@ -226,14 +238,16 @@ namespace natl::simd {
 		using SimdMaskF64 = impl::DefaultSimdMaskBase<f64, RegisterSize>;
 	};
 	namespace impl {
-		template<typename DataType, Size RegisterSize> struct DefaultSimdMaskInfoBase {
+		template<typename DataType, Size RegisterSize>
+		struct DefaultSimdMaskInfoBase {
 		public:
 			constexpr inline static Size count() { return RegisterSize / (sizeof(DataType) * 8); }
 			constexpr inline static Size bitSize() { return RegisterSize; }
 			using value_type = DataType;
 		};
 	} //namespace impl
-	template<ui32 RegisterSize> struct DefaultArchSimdMaskInfo {
+	template<ui32 RegisterSize>
+	struct DefaultArchSimdMaskInfo {
 	public:
 		using SimdMaskI8Info = impl::DefaultSimdMaskInfoBase<i8, RegisterSize>;
 		using SimdMaskI16Info = impl::DefaultSimdMaskInfoBase<i16, RegisterSize>;
@@ -247,10 +261,12 @@ namespace natl::simd {
 		using SimdMaskF64Info = impl::DefaultSimdMaskInfoBase<f64, RegisterSize>;
 	};
 	//mask op
-	template<typename Arch> struct DefaultArchSimdMaskOp {
+	template<typename Arch>
+	struct DefaultArchSimdMaskOp {
 	public:
 		//mask compare equal
-		template<typename SimdMaskType> constexpr inline static Bool maskCompareEqual(SimdMaskType lhs, SimdMaskType rhs) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static Bool maskCompareEqual(SimdMaskType lhs, SimdMaskType rhs) noexcept {
 			return lhs.value() == rhs.value();
 		}
 		constexpr inline static Bool mask_compare_equal_i8(SimdMaskI8<Arch> lhs, SimdMaskI8<Arch> rhs) noexcept {
@@ -284,7 +300,8 @@ namespace natl::simd {
 			return maskCompareEqual<SimdMaskF64<Arch>>(lhs, rhs);
 		}
 		//mask compare not equal
-		template<typename SimdMaskType> constexpr inline static Bool maskCompareNotEqaul(SimdMaskType lhs, SimdMaskType rhs) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static Bool maskCompareNotEqaul(SimdMaskType lhs, SimdMaskType rhs) noexcept {
 			return lhs.value() != rhs.value();
 		}
 		constexpr inline static Bool mask_compare_not_equal_i8(SimdMaskI8<Arch> lhs, SimdMaskI8<Arch> rhs) noexcept {
@@ -318,7 +335,8 @@ namespace natl::simd {
 			return maskCompareNotEqaul<SimdMaskF64<Arch>>(lhs, rhs);
 		}
 		//mask shift left
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskShiftLeft(SimdMaskType value, const Size count) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskShiftLeft(SimdMaskType value, const Size count) noexcept {
 			return SimdMaskType(value.value() >> count);
 		}
 		constexpr inline static SimdMaskI8<Arch> mask_bitwise_shift_left_i8(SimdMaskI8<Arch> value, const Size count) noexcept {
@@ -352,7 +370,8 @@ namespace natl::simd {
 			return maskShiftLeft<SimdMaskF64<Arch>>(value, count);
 		}
 		//mask shift right
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskShiftRight(SimdMaskType value, const Size count) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskShiftRight(SimdMaskType value, const Size count) noexcept {
 			return SimdMaskType(value.value() << count);
 		}
 		constexpr inline static SimdMaskI8<Arch> mask_bitwise_shift_right_i8(SimdMaskI8<Arch> value, const Size count) noexcept {
@@ -386,7 +405,8 @@ namespace natl::simd {
 			return maskShiftRight<SimdMaskF64<Arch>>(value, count);
 		}
 		//mask and
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskAnd(SimdMaskType lhs, SimdMaskType rhs) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskAnd(SimdMaskType lhs, SimdMaskType rhs) noexcept {
 			return SimdMaskType(lhs.value() & rhs.value());
 		}
 		constexpr inline static SimdMaskI8<Arch> mask_bitwise_and_i8(SimdMaskI8<Arch> lhs, SimdMaskI8<Arch> rhs) noexcept {
@@ -420,7 +440,8 @@ namespace natl::simd {
 			return maskAnd<SimdMaskF64<Arch>>(lhs, rhs);
 		}
 		//mask or
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskOr(SimdMaskType lhs, SimdMaskType rhs) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskOr(SimdMaskType lhs, SimdMaskType rhs) noexcept {
 			return SimdMaskType(lhs.value() | rhs.value());
 		}
 		constexpr inline static SimdMaskI8<Arch> mask_bitwise_or_i8(SimdMaskI8<Arch> lhs, SimdMaskI8<Arch> rhs) noexcept {
@@ -454,7 +475,8 @@ namespace natl::simd {
 			return maskOr<SimdMaskF64<Arch>>(lhs, rhs);
 		}
 		//mask xor
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskXor(SimdMaskType lhs, SimdMaskType rhs) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskXor(SimdMaskType lhs, SimdMaskType rhs) noexcept {
 			return SimdMaskType(lhs.value() ^ rhs.value());
 		}
 		constexpr inline static SimdMaskI8<Arch> mask_bitwise_xor_i8(SimdMaskI8<Arch> lhs, SimdMaskI8<Arch> rhs) noexcept {
@@ -488,7 +510,8 @@ namespace natl::simd {
 			return maskXor<SimdMaskF64<Arch>>(lhs, rhs);
 		}
 		//not
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskNot(SimdMaskType value) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskNot(SimdMaskType value) noexcept {
 			return SimdMaskType(~value.value());
 		}
 		constexpr inline static SimdMaskI8<Arch> mask_bitwise_not_i8(SimdMaskI8<Arch> value) noexcept { return maskNot<SimdMaskI8<Arch>>(value); }
@@ -508,7 +531,8 @@ namespace natl::simd {
 		constexpr inline static SimdMaskF32<Arch> mask_bitwise_not_f32(SimdMaskF32<Arch> value) noexcept { return maskNot<SimdMaskF32<Arch>>(value); }
 		constexpr inline static SimdMaskF64<Arch> mask_bitwise_not_f64(SimdMaskF64<Arch> value) noexcept { return maskNot<SimdMaskF64<Arch>>(value); }
 		//popcount
-		template<typename SimdMaskType> constexpr inline static Size maskPopcount(SimdMaskType value) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static Size maskPopcount(SimdMaskType value) noexcept {
 			return natl::popcount(value.value());
 		}
 		constexpr inline static Size mask_popcount_i8(SimdMaskI8<Arch> value) noexcept { return maskPopcount<SimdMaskI8<Arch>>(value); }
@@ -522,7 +546,8 @@ namespace natl::simd {
 		constexpr inline static Size mask_popcount_f32(SimdMaskF32<Arch> value) noexcept { return maskPopcount<SimdMaskF32<Arch>>(value); }
 		constexpr inline static Size mask_popcount_f64(SimdMaskF64<Arch> value) noexcept { return maskPopcount<SimdMaskF64<Arch>>(value); }
 		//bitscan forward
-		template<typename SimdMaskType> constexpr inline static Size maskBitscanForward(SimdMaskType value, Size& indexDst) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static Size maskBitscanForward(SimdMaskType value, Size& indexDst) noexcept {
 			return natl::bitscanForward(value.value(), indexDst);
 		}
 		constexpr inline static Bool mask_bitscan_forward_i8(SimdMaskI8<Arch> value, Size& indexDst) noexcept {
@@ -556,7 +581,8 @@ namespace natl::simd {
 			return maskBitscanForward<SimdMaskF64<Arch>>(value, indexDst);
 		}
 		//bitscan backward
-		template<typename SimdMaskType> constexpr inline static Size maskBitscanBackward(SimdMaskType value, Size& indexDst) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static Size maskBitscanBackward(SimdMaskType value, Size& indexDst) noexcept {
 			return natl::bitscanBackward(value.value(), indexDst);
 		}
 		constexpr inline static Bool mask_bitscan_backward_i8(SimdMaskI8<Arch> value, Size& indexDst) noexcept {
@@ -590,7 +616,10 @@ namespace natl::simd {
 			return maskBitscanBackward<SimdMaskF64<Arch>>(value, indexDst);
 		}
 		//mask get
-		template<typename SimdMaskType> constexpr inline static ui64 maskGet(SimdMaskType mask) noexcept { return mask.value(); }
+		template<typename SimdMaskType>
+		constexpr inline static ui64 maskGet(SimdMaskType mask) noexcept {
+			return mask.value();
+		}
 		constexpr inline static ui64 mask_get_i8(SimdMaskI8<Arch> mask) noexcept { return maskGet<SimdMaskI8<Arch>>(mask); }
 		constexpr inline static ui64 mask_get_i16(SimdMaskI16<Arch> mask) noexcept { return maskGet<SimdMaskI16<Arch>>(mask); }
 		constexpr inline static ui64 mask_get_i32(SimdMaskI32<Arch> mask) noexcept { return maskGet<SimdMaskI32<Arch>>(mask); }
@@ -602,7 +631,10 @@ namespace natl::simd {
 		constexpr inline static ui64 mask_get_f32(SimdMaskF32<Arch> mask) noexcept { return maskGet<SimdMaskF32<Arch>>(mask); }
 		constexpr inline static ui64 mask_get_f64(SimdMaskF64<Arch> mask) noexcept { return maskGet<SimdMaskF64<Arch>>(mask); }
 		//mask set
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskSet(const ui64 value) noexcept { return SimdMaskType(value); }
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskSet(const ui64 value) noexcept {
+			return SimdMaskType(value);
+		}
 		constexpr inline static SimdMaskI8<Arch> mask_set_i8(const ui64 value) noexcept { return maskSet<SimdMaskI8<Arch>>(value); }
 		constexpr inline static SimdMaskI16<Arch> mask_set_i16(const ui64 value) noexcept { return maskSet<SimdMaskI16<Arch>>(value); }
 		constexpr inline static SimdMaskI32<Arch> mask_set_i32(const ui64 value) noexcept { return maskSet<SimdMaskI32<Arch>>(value); }
@@ -614,7 +646,10 @@ namespace natl::simd {
 		constexpr inline static SimdMaskF32<Arch> mask_set_f32(const ui64 value) noexcept { return maskSet<SimdMaskF32<Arch>>(value); }
 		constexpr inline static SimdMaskF64<Arch> mask_set_f64(const ui64 value) noexcept { return maskSet<SimdMaskF64<Arch>>(value); }
 		//mask test all inactive
-		template<typename SimdMaskType> constexpr inline static Bool maskTestAllInactive(SimdMaskType mask) noexcept { return mask.value() == 0; }
+		template<typename SimdMaskType>
+		constexpr inline static Bool maskTestAllInactive(SimdMaskType mask) noexcept {
+			return mask.value() == 0;
+		}
 		constexpr inline static Bool mask_test_all_inactive_i8(SimdMaskI8<Arch> mask) noexcept { return maskTestAllInactive<SimdMaskI8<Arch>>(mask); }
 		constexpr inline static Bool mask_test_all_inactive_i16(SimdMaskI16<Arch> mask) noexcept {
 			return maskTestAllInactive<SimdMaskI16<Arch>>(mask);
@@ -644,7 +679,8 @@ namespace natl::simd {
 			return maskTestAllInactive<SimdMaskF64<Arch>>(mask);
 		}
 		//mask test all active
-		template<typename SimdMaskType> constexpr inline static Bool maskTestAllActive(SimdMaskType mask) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static Bool maskTestAllActive(SimdMaskType mask) noexcept {
 			constexpr Size firstBitsMask = maskOfFirstBits<Size>(SimdMmaskToInfo<SimdMaskType>::count());
 			return (mask.value() & firstBitsMask) == firstBitsMask;
 		}
@@ -665,7 +701,8 @@ namespace natl::simd {
 		constexpr inline static Bool mask_test_all_active_f32(SimdMaskF32<Arch> mask) noexcept { return maskTestAllActive<SimdMaskF32<Arch>>(mask); }
 		constexpr inline static Bool mask_test_all_active_f64(SimdMaskF64<Arch> mask) noexcept { return maskTestAllActive<SimdMaskF64<Arch>>(mask); }
 		//mask test inactive at
-		template<typename SimdMaskType> constexpr inline static Bool maskTestInactiveAt(SimdMaskType mask, const ui64 index) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static Bool maskTestInactiveAt(SimdMaskType mask, const ui64 index) noexcept {
 			return mask[index] == false;
 		}
 		constexpr inline static Bool mask_test_inactive_at_i8(SimdMaskI8<Arch> mask, const ui64 index) noexcept {
@@ -699,7 +736,8 @@ namespace natl::simd {
 			return maskTestInactiveAt<SimdMaskF64<Arch>>(mask, index);
 		}
 		//mask test active at
-		template<typename SimdMaskType> constexpr inline static Bool maskTestActiveAt(SimdMaskType mask, const ui64 index) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static Bool maskTestActiveAt(SimdMaskType mask, const ui64 index) noexcept {
 			return mask[index] == true;
 		}
 		constexpr inline static Bool mask_test_active_at_i8(SimdMaskI8<Arch> mask, const ui64 index) noexcept {
@@ -733,7 +771,8 @@ namespace natl::simd {
 			return maskTestActiveAt<SimdMaskF64<Arch>>(mask, index);
 		}
 		//mask set all inactive
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskSetAllInactive() noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskSetAllInactive() noexcept {
 			SimdMaskType output {};
 			output.setAllInactive();
 			return output;
@@ -749,7 +788,8 @@ namespace natl::simd {
 		constexpr inline static SimdMaskF32<Arch> mask_set_all_inactive_f32() noexcept { return maskSetAllInactive<SimdMaskF32<Arch>>(); }
 		constexpr inline static SimdMaskF64<Arch> mask_set_all_inactive_f64() noexcept { return maskSetAllInactive<SimdMaskF64<Arch>>(); }
 		//mask set all active
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskSetAllActive() noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskSetAllActive() noexcept {
 			SimdMaskType output {};
 			output.setAllActive();
 			return output;
@@ -766,7 +806,8 @@ namespace natl::simd {
 		constexpr inline static SimdMaskF32<Arch> mask_set_all_active_f32() noexcept { return maskSetAllActive<SimdMaskF32<Arch>>(); }
 		constexpr inline static SimdMaskF64<Arch> mask_set_all_active_f64() noexcept { return maskSetAllActive<SimdMaskF64<Arch>>(); }
 		//mask set inactive at index
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskSetInactiveAt(SimdMaskType src, const ui64 index) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskSetInactiveAt(SimdMaskType src, const ui64 index) noexcept {
 			SimdMaskType output = src;
 			output.setAtIndex(index, false);
 			return output;
@@ -802,7 +843,8 @@ namespace natl::simd {
 			return maskSetInactiveAt<SimdMaskF64<Arch>>(src, index);
 		}
 		//mask set active at index
-		template<typename SimdMaskType> constexpr inline static SimdMaskType maskSetActiveAt(SimdMaskType src, const ui64 index) noexcept {
+		template<typename SimdMaskType>
+		constexpr inline static SimdMaskType maskSetActiveAt(SimdMaskType src, const ui64 index) noexcept {
 			SimdMaskType output = src;
 			output.setAtIndex(index, true);
 			return output;
@@ -838,11 +880,13 @@ namespace natl::simd {
 			return maskSetActiveAt<SimdMaskF64<Arch>>(src, index);
 		}
 	};
-	template<typename DataType, Size RegisterSize> struct SimdMmaskToInfoT<impl::DefaultSimdMaskBase<DataType, RegisterSize>> {
+	template<typename DataType, Size RegisterSize>
+	struct SimdMmaskToInfoT<impl::DefaultSimdMaskBase<DataType, RegisterSize>> {
 		using type = impl::DefaultSimdMaskInfoBase<DataType, RegisterSize>;
 	};
 	namespace impl {
-		template<typename DataType, typename SimdArchType> struct BaseSimdCMask {
+		template<typename DataType, typename SimdArchType>
+		struct BaseSimdCMask {
 		public:
 			constexpr inline static Size count() { return SimdArchType::registerSize / (sizeof(DataType) * 8); }
 			constexpr inline static Size size() { return count(); }
@@ -927,7 +971,8 @@ namespace natl::simd {
 			constexpr Bool operator!=(BaseSimdCMask rhs) const noexcept { return maskData != rhs.maskData; }
 		};
 	} //namespace impl
-	template<typename SimdArchType> struct ArchSimdCMask {
+	template<typename SimdArchType>
+	struct ArchSimdCMask {
 	public:
 		using SimdCMaskI8 = impl::BaseSimdCMask<i8, SimdArchType>;
 		using SimdCMaskI16 = impl::BaseSimdCMask<i16, SimdArchType>;
@@ -941,14 +986,16 @@ namespace natl::simd {
 		using SimdCMaskF64 = impl::BaseSimdCMask<f64, SimdArchType>;
 	};
 	namespace impl {
-		template<typename DataType, typename SimdArchType> struct BaseSimdCMaskInfo {
+		template<typename DataType, typename SimdArchType>
+		struct BaseSimdCMaskInfo {
 		public:
 			constexpr inline static Size count() { return SimdArchType::registerSize / (sizeof(DataType) * 8); }
 			constexpr inline static Size bitSize() { return SimdArchType::registerSize; }
 			using value_type = DataType;
 		};
 	} //namespace impl
-	template<typename SimdArchType> struct ArchSimdCMaskInfo {
+	template<typename SimdArchType>
+	struct ArchSimdCMaskInfo {
 	public:
 		using SimdCMaskI8Info = impl::BaseSimdCMaskInfo<i8, SimdArchType>;
 		using SimdCMaskI16Info = impl::BaseSimdCMaskInfo<i16, SimdArchType>;

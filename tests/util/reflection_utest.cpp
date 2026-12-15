@@ -260,7 +260,8 @@ struct StructMembers20 {
 	natl::ui64 m20;
 };
 struct ReflectionTestSuite : public natl::TestSuite<ReflectionTestSuite> {};
-template<typename test_suite_type = ReflectionTestSuite> struct ReflectionTestSuiteTests {
+template<typename test_suite_type = ReflectionTestSuite>
+struct ReflectionTestSuiteTests {
 	constexpr static void structMemberCountTest(test_suite_type& ts) noexcept {
 		ts.assertEqual(natl::Size(1), natl::StructMemberCount<StructMembers1>);
 		ts.assertEqual(natl::Size(2), natl::StructMemberCount<StructMembers2>);

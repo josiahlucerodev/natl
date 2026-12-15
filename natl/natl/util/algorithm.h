@@ -6,13 +6,16 @@
 #include "random.h"
 //@export
 namespace natl {
-	template<typename DataType> constexpr DataType min(const DataType& a, const DataType& b) noexcept {
+	template<typename DataType>
+	constexpr DataType min(const DataType& a, const DataType& b) noexcept {
 		return (b < a) ? b : a;
 	}
-	template<typename DataType> constexpr DataType max(const DataType& a, const DataType& b) noexcept {
+	template<typename DataType>
+	constexpr DataType max(const DataType& a, const DataType& b) noexcept {
 		return (b > a) ? b : a;
 	}
-	template<typename DataType> constexpr DataType clamp(const DataType value, const DataType min, const DataType max) noexcept {
+	template<typename DataType>
+	constexpr DataType clamp(const DataType value, const DataType min, const DataType max) noexcept {
 		return (value < min) ? min : ((value > max) ? max : value);
 	}
 	template<typename SizeType, typename ArrayViewLike>

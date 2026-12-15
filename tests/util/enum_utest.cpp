@@ -65,7 +65,8 @@ enum struct TestSequentialEnumGap {
 	value6 = 6 + c_GapValue,
 	value7 = 7 + c_GapValue,
 };
-template<> struct natl::EnumTraits<TestSequentialEnumGap> {
+template<>
+struct natl::EnumTraits<TestSequentialEnumGap> {
 	using enum_type = TestSequentialEnumGap;
 	using underlying_type = UnderlyingType<enum_type>;
 	constexpr inline static underlying_type startValue = toUnderlying(TestSequentialEnumGap::value0);
@@ -83,7 +84,8 @@ enum struct TestBitFlagEnumGap {
 	value6 = 1 << (5 + c_GapValue),
 	value7 = 1 << (6 + c_GapValue),
 };
-template<> struct natl::EnumTraits<TestBitFlagEnumGap> {
+template<>
+struct natl::EnumTraits<TestBitFlagEnumGap> {
 	using enum_type = TestBitFlagEnumGap;
 	using underlying_type = UnderlyingType<enum_type>;
 	constexpr inline static underlying_type startValue = toUnderlying(TestBitFlagEnumGap::value0);
@@ -103,7 +105,8 @@ enum struct TestAllValuesEnum {
 	value6 = 1 << (5 + c_GapValue),
 	value7 = 1 << (6 + c_GapValue),
 };
-template<> struct natl::EnumTraits<TestAllValuesEnum> {
+template<>
+struct natl::EnumTraits<TestAllValuesEnum> {
 	using enum_type = TestAllValuesEnum;
 	using underlying_type = UnderlyingType<enum_type>;
 	constexpr inline static EnumValueFlag enumValueFlag = EnumValueFlag::custom;
@@ -122,8 +125,10 @@ enum struct TestNothingEnum {
 	value7 = 80'085,
 };
 struct EnumTestSuite : public natl::TestSuite<EnumTestSuite> {};
-template<typename test_suite_type = EnumTestSuite> struct EnumTestSuiteTests {
-	template<typename EnumType> constexpr static void testEnumValues(test_suite_type& ts) noexcept {
+template<typename test_suite_type = EnumTestSuite>
+struct EnumTestSuiteTests {
+	template<typename EnumType>
+	constexpr static void testEnumValues(test_suite_type& ts) noexcept {
 		using enum_values = natl::EnumValues<EnumType>;
 
 		ts.assertEqual(EnumType::value0, enum_values::template at<0>::value);
@@ -143,7 +148,8 @@ template<typename test_suite_type = EnumTestSuite> struct EnumTestSuiteTests {
 		ts.assertEqual(EnumType::value7, enum_values::template at<7>::value);
 		ts.assertEqual("value7", enum_values::template at<7>::name.toStringView());
 	}
-	template<typename EnumType> constexpr static void testEnumToString(test_suite_type& ts) noexcept {
+	template<typename EnumType>
+	constexpr static void testEnumToString(test_suite_type& ts) noexcept {
 		using enum_values = natl::EnumValues<EnumType>;
 		using string_type = natl::String256;
 
@@ -156,7 +162,8 @@ template<typename test_suite_type = EnumTestSuite> struct EnumTestSuiteTests {
 		ts.assertEqual(enum_values::template at<6>::name.toStringView(), natl::enumToString<EnumType, string_type>(EnumType::value6));
 		ts.assertEqual(enum_values::template at<7>::name.toStringView(), natl::enumToString<EnumType, string_type>(EnumType::value7));
 	}
-	template<typename EnumType> constexpr static void testEnumFromString(test_suite_type& ts) noexcept {
+	template<typename EnumType>
+	constexpr static void testEnumFromString(test_suite_type& ts) noexcept {
 		using enum_values = natl::EnumValues<EnumType>;
 		using string_type = natl::String256;
 
@@ -177,7 +184,8 @@ template<typename test_suite_type = EnumTestSuite> struct EnumTestSuiteTests {
 		ts.assertEqual(
 			enum_values::template at<7>::value, natl::enumFromString<EnumType>(natl::enumToString<EnumType, string_type>(EnumType::value7)).value());
 	}
-	template<typename EnumType> struct GeneratedBitFlagEnumInfo {
+	template<typename EnumType>
+	struct GeneratedBitFlagEnumInfo {
 		EnumType value;
 		natl::String256 name;
 	};
@@ -258,7 +266,8 @@ template<typename test_suite_type = EnumTestSuite> struct EnumTestSuiteTests {
 		}
 		return GeneratedBitFlagEnumInfo<EnumType> {natl::fromUnderlying<EnumType>(value), name};
 	}
-	template<typename EnumType> constexpr static void testBitFlagEnumToString(test_suite_type& ts) noexcept {
+	template<typename EnumType>
+	constexpr static void testBitFlagEnumToString(test_suite_type& ts) noexcept {
 		using string_type = natl::String256;
 		using enum_values = natl::EnumValues<EnumType>;
 
@@ -270,7 +279,8 @@ template<typename test_suite_type = EnumTestSuite> struct EnumTestSuiteTests {
 			ts.assertEqual(info.name, natl::enumToString<EnumType, string_type>(info.value));
 		}
 	}
-	template<typename EnumType> constexpr static void testBitFlagEnumFromString(test_suite_type& ts) noexcept {
+	template<typename EnumType>
+	constexpr static void testBitFlagEnumFromString(test_suite_type& ts) noexcept {
 		using string_type = natl::String256;
 		using enum_values = natl::EnumValues<EnumType>;
 

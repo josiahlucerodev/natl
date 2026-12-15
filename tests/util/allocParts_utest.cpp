@@ -13,7 +13,8 @@
 using region_manager = natl::InlineAllocRegionManager<natl::pageSize64k, true, true, 128, natl::BaseAllocRoot>;
 using os_alloc = natl::OsAlloctor<>;
 struct OsAllocTestSuite : public natl::TestSuite<OsAllocTestSuite> {};
-template<typename test_suite_type = OsAllocTestSuite> struct OsAllocTestSuiteTests {
+template<typename test_suite_type = OsAllocTestSuite>
+struct OsAllocTestSuiteTests {
 	using alloc_type = os_alloc;
 	static void zeroedTest(test_suite_type& ts) noexcept {
 		natl::ByteAllocResult allocResult = alloc_type::allocate(natl::pageSize, natl::AllocateFlags::zeroed);
@@ -33,7 +34,8 @@ struct FreeListAllocTestSuite : public natl::TestSuite<FreeListAllocTestSuite<vM
 	constexpr static natl::Size minAlloc = vMinAlloc;
 	constexpr static natl::Size maxAlloc = vMaxAlloc;
 };
-template<typename test_suite_type> struct FreeListAllocTestSuiteTests {
+template<typename test_suite_type>
+struct FreeListAllocTestSuiteTests {
 	using alloc_type = test_suite_type::alloc_type;
 	constexpr static natl::Size minAlloc = test_suite_type::minAlloc;
 	constexpr static natl::Size maxAlloc = test_suite_type::maxAlloc;
@@ -158,11 +160,13 @@ template<typename test_suite_type> struct FreeListAllocTestSuiteTests {
 	}
 	NATL_REGISTER_TEST(manyAllocsTest);
 };
-template<natl::Size vBlockSize, typename SlabAlloc> struct SlabTestSuite : public natl::TestSuite<SlabTestSuite<vBlockSize, SlabAlloc>> {
+template<natl::Size vBlockSize, typename SlabAlloc>
+struct SlabTestSuite : public natl::TestSuite<SlabTestSuite<vBlockSize, SlabAlloc>> {
 	using alloc_type = SlabAlloc;
 	constexpr static natl::Size blockSize = vBlockSize;
 };
-template<typename test_suite_type> struct SlabTestSuiteTests {
+template<typename test_suite_type>
+struct SlabTestSuiteTests {
 	using alloc_type = test_suite_type::alloc_type;
 	constexpr static natl::Size blockSize = test_suite_type::blockSize;
 	static void allocsTest(test_suite_type& ts) noexcept {
@@ -366,7 +370,8 @@ NATL_REGISTER_TESTS(SlabList256AllocTestSuite, SlabTestSuiteTests);
 struct SlabList512AllocTestSuite : SlabTestSuite<512, natl::BindAllocComposer<natl::SlabListAllocRoot<512, os_alloc>::alloc, region_manager>> {};
 NATL_REGISTER_TESTS(SlabList512AllocTestSuite, SlabTestSuiteTests);
 struct PolymorphicAllocTestSuite : public natl::TestSuite<PolymorphicAllocTestSuite> {};
-template<typename test_suite_type = PolymorphicAllocTestSuite> struct PolymorphicAllocTestSuiteTests {
+template<typename test_suite_type = PolymorphicAllocTestSuite>
+struct PolymorphicAllocTestSuiteTests {
 	struct TestStruct {
 		natl::Size m1;
 		natl::Size m2;
@@ -405,7 +410,8 @@ template<typename test_suite_type = PolymorphicAllocTestSuite> struct Polymorphi
 };
 NATL_REGISTER_STD_TESTS(PolymorphicAllocTestSuite);
 struct MonotonicAllocTestSuite : public natl::TestSuite<MonotonicAllocTestSuite> {};
-template<typename test_suite_type = MonotonicAllocTestSuite> struct MonotonicAllocTestSuiteTests {
+template<typename test_suite_type = MonotonicAllocTestSuite>
+struct MonotonicAllocTestSuiteTests {
 	using binded_stack_composer =
 		natl::BindAllocComposer<natl::SignalStackAllocRoot<natl::pageSize64k, 8>::alloc, natl::NullAllocRegionManager<natl::pageSize64k>>;
 	constexpr static void singleAllocTest(test_suite_type& ts) noexcept {
@@ -466,7 +472,8 @@ template<typename test_suite_type = MonotonicAllocTestSuite> struct MonotonicAll
 };
 NATL_REGISTER_STD_TESTS(MonotonicAllocTestSuite);
 struct GroupAllocTestSuite : public natl::TestSuite<GroupAllocTestSuite> {};
-template<typename test_suite_type = GroupAllocTestSuite> struct GroupAllocTestSuiteTests {
+template<typename test_suite_type = GroupAllocTestSuite>
+struct GroupAllocTestSuiteTests {
 	constexpr static natl::Size blockSize = 512;
 
 	using alloc_type = natl::BindAllocComposer<

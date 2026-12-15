@@ -11,7 +11,8 @@
 #include <natl/system/printFormatted.h>
 #include <natl/util/test.h>
 struct PrintTestSuite : public natl::TestSuite<PrintTestSuite> {};
-template<typename test_suite_type = PrintTestSuite> struct PrintTestSuiteTests {
+template<typename test_suite_type = PrintTestSuite>
+struct PrintTestSuiteTests {
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		natl::enablePrintExtendedColor();
 		natl::println(natl::getTypeInfo<natl::Size>().name());

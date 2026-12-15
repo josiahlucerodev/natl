@@ -9,10 +9,12 @@
 #include <natl/container/string.h>
 #include <natl/system/timer.h>
 #include <natl/util/test.h>
-template<typename StringType> struct StringTestSuite : public natl::TestSuite<StringTestSuite<StringType>> {
+template<typename StringType>
+struct StringTestSuite : public natl::TestSuite<StringTestSuite<StringType>> {
 	using string_type = StringType;
 };
-template<typename test_suite_type = StringTestSuite<natl::String>> struct StringTestSuiteTests {
+template<typename test_suite_type = StringTestSuite<natl::String>>
+struct StringTestSuiteTests {
 	using string_type = test_suite_type::string_type;
 	using char_type = test_suite_type::string_type::value_type;
 	constexpr static void constructionAndAccessTest(test_suite_type& ts) noexcept {

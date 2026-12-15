@@ -13,7 +13,8 @@
 #include "typeTraits.h"
 //@export
 namespace natl {
-	template<typename Type> [[nodiscard]] NATL_FORCE_INLINE constexpr Type implicitCast(TypeIdentity<Type> value) noexcept {
+	template<typename Type>
+	[[nodiscard]] NATL_FORCE_INLINE constexpr Type implicitCast(TypeIdentity<Type> value) noexcept {
 		return value;
 	}
 	template<typename To, typename From>
@@ -21,7 +22,8 @@ namespace natl {
 	[[nodiscard]] NATL_FORCE_INLINE constexpr To punCast(const From& from) noexcept {
 		return bitCast<To, From>(from);
 	}
-	template<typename Type> [[nodiscard]] NATL_FORCE_INLINE constexpr Type& constCast(const Type& value) noexcept {
+	template<typename Type>
+	[[nodiscard]] NATL_FORCE_INLINE constexpr Type& constCast(const Type& value) noexcept {
 		return const_cast<Type&>(value);
 	}
 } //namespace natl

@@ -13,7 +13,8 @@
 #include <natl/util/dataMovement.h>
 #include <natl/util/test.h>
 struct DataMovementTestSuite : public natl::TestSuite<DataMovementTestSuite> {};
-template<typename test_suite_type = DataMovementTestSuite> struct DataMovementTestSuiteTests {
+template<typename test_suite_type = DataMovementTestSuite>
+struct DataMovementTestSuiteTests {
 	constexpr static void moveAdapterTest(test_suite_type& ts) noexcept {
 		natl::DynArray<char> charArray(100, 't');
 		natl::SmallDynArray<char, 10> smallCharArray;

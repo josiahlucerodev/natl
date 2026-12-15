@@ -18,7 +18,8 @@
 #include "container.h"
 //@export
 namespace natl {
-	template<typename DataType> struct ArrayView {
+	template<typename DataType>
+	struct ArrayView {
 	public:
 		using value_type = DataType;
 		using reference = DataType&;
@@ -379,8 +380,10 @@ namespace natl {
 			return lhs <=> ArrayView<const DataType>(rhs.begin(), rhs.size());
 		}
 	};
-	template<typename DataType> using ConstArrayView = ArrayView<const DataType>;
-	template<typename DataType> struct IsCopyableStorageDstT<ArrayView<DataType>> : TrueType {};
+	template<typename DataType>
+	using ConstArrayView = ArrayView<const DataType>;
+	template<typename DataType>
+	struct IsCopyableStorageDstT<ArrayView<DataType>> : TrueType {};
 	template<typename Container>
 	concept IsContainerArrayViewConstructable = HasIteratorType<Container> &&
 	                                            HasBeginIteratorToPtr<Container> &&
@@ -409,7 +412,8 @@ namespace natl {
 	};
 	namespace impl {
 		struct MDArrayViewDim {};
-		template<typename DataType, MDArrayViewDim... Dimensions> struct OffsetMDArrayViewDimensions {
+		template<typename DataType, MDArrayViewDim... Dimensions>
+		struct OffsetMDArrayViewDimensions {
 		public:
 			using value_type = DataType;
 			using reference = DataType&;
@@ -505,7 +509,8 @@ namespace natl {
 			constexpr Bool isNotEmpty() const noexcept { return !isEmpty(); }
 			constexpr operator Bool() const noexcept { return isNotEmpty(); }
 			consteval static Size numberOfDimension() noexcept { return sizeof...(Dimensions); }
-			template<Size dimensionIndex> constexpr Size dimensionSize() const noexcept {
+			template<Size dimensionIndex>
+			constexpr Size dimensionSize() const noexcept {
 				static_assert(dimensionIndex < numberOfDimension(),
 					"natl: OffsetMDArrayViewDimensions dimensionSize() call | error: dimensionIndex >= numberOfDimension");
 				return spatialRegions[dimensionIndex].extent;
@@ -551,11 +556,14 @@ namespace natl {
 			constexpr void swap(OffsetMDArrayViewDimensions& other) noexcept { natl::swap<OffsetMDArrayViewDimensions>(self(), other); }
 		};
 
-		template<typename DataType, typename Seq> struct OffsetsMDArrayViewImpl;
-		template<typename DataType, Size... Is> struct OffsetsMDArrayViewImpl<DataType, IndexSequence<Is...>> {
+		template<typename DataType, typename Seq>
+		struct OffsetsMDArrayViewImpl;
+		template<typename DataType, Size... Is>
+		struct OffsetsMDArrayViewImpl<DataType, IndexSequence<Is...>> {
 			using OffsetsMDArrayViewType = OffsetMDArrayViewDimensions<DataType, AlwaysType<Is, MDArrayViewDim> {}...>;
 		};
-		template<typename DataType, MDArrayViewDim... Dimensions> struct MDArrayViewDimensions {
+		template<typename DataType, MDArrayViewDim... Dimensions>
+		struct MDArrayViewDimensions {
 		public:
 			using value_type = DataType;
 			using reference = DataType&;
@@ -651,7 +659,8 @@ namespace natl {
 			constexpr Bool isNotEmpty() const noexcept { return !isEmpty(); }
 			constexpr operator Bool() const noexcept { return isNotEmpty(); }
 			consteval static Size numberOfDimension() noexcept { return sizeof...(Dimensions); }
-			template<Size dimensionIndex> constexpr Size dimensionSize() const noexcept {
+			template<Size dimensionIndex>
+			constexpr Size dimensionSize() const noexcept {
 				static_assert(dimensionIndex < numberOfDimension(),
 					"natl: MDArrayViewDimensions dimensionSize() call | error: dimensionIndex >= numberOfDimension");
 				return dimensionsSizes[dimensionIndex];
@@ -676,19 +685,29 @@ namespace natl {
 			constexpr void swap(MDArrayViewDimensions& other) noexcept { natl::swap<MDArrayViewDimensions>(self(), other); }
 		};
 
-		template<typename DataType, typename Seq> struct MDArrayViewImpl;
-		template<typename DataType, Size... Is> struct MDArrayViewImpl<DataType, IndexSequence<Is...>> {
+		template<typename DataType, typename Seq>
+		struct MDArrayViewImpl;
+		template<typename DataType, Size... Is>
+		struct MDArrayViewImpl<DataType, IndexSequence<Is...>> {
 			using OffsetsMDArrayViewType = MDArrayViewDimensions<DataType, AlwaysType<Is, MDArrayViewDim> {}...>;
 		};
 	} //namespace impl
-	template<typename DataType> struct IsTriviallyCompareableV<ArrayView<DataType>> : FalseType {};
-	template<typename DataType> struct IsTriviallyRelocatableV<ArrayView<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstructibleV<ArrayView<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyDestructibleV<ArrayView<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstRefConstructibleV<ArrayView<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyMoveConstructibleV<ArrayView<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyConstRefAssignableV<ArrayView<DataType>> : TrueType {};
-	template<typename DataType> struct IsTriviallyMoveAssignableV<ArrayView<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyCompareableV<ArrayView<DataType>> : FalseType {};
+	template<typename DataType>
+	struct IsTriviallyRelocatableV<ArrayView<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstructibleV<ArrayView<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyDestructibleV<ArrayView<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefConstructibleV<ArrayView<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyMoveConstructibleV<ArrayView<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyConstRefAssignableV<ArrayView<DataType>> : TrueType {};
+	template<typename DataType>
+	struct IsTriviallyMoveAssignableV<ArrayView<DataType>> : TrueType {};
 	template<typename DataType, Size DimensionNumber>
 	struct OffsetsMDArrayView : public impl::OffsetsMDArrayViewImpl<DataType, MakeIndexSequence<DimensionNumber>>::OffsetsMDArrayViewType {
 	public:
@@ -755,14 +774,22 @@ namespace natl {
 		constexpr MDArrayView& operator=(const MDArrayView& other) noexcept = default;
 		constexpr MDArrayView& operator=(MDArrayView&& other) noexcept = default;
 	};
-	template<typename DataType, Size DimensionNumber> struct IsTriviallyCompareableV<MDArrayView<DataType, DimensionNumber>> : FalseType {};
-	template<typename DataType, Size DimensionNumber> struct IsTriviallyRelocatableV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
-	template<typename DataType, Size DimensionNumber> struct IsTriviallyConstructibleV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
-	template<typename DataType, Size DimensionNumber> struct IsTriviallyDestructibleV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
-	template<typename DataType, Size DimensionNumber> struct IsTriviallyConstRefConstructibleV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
-	template<typename DataType, Size DimensionNumber> struct IsTriviallyMoveConstructibleV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
-	template<typename DataType, Size DimensionNumber> struct IsTriviallyConstRefAssignableV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
-	template<typename DataType, Size DimensionNumber> struct IsTriviallyMoveAssignableV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
+	template<typename DataType, Size DimensionNumber>
+	struct IsTriviallyCompareableV<MDArrayView<DataType, DimensionNumber>> : FalseType {};
+	template<typename DataType, Size DimensionNumber>
+	struct IsTriviallyRelocatableV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
+	template<typename DataType, Size DimensionNumber>
+	struct IsTriviallyConstructibleV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
+	template<typename DataType, Size DimensionNumber>
+	struct IsTriviallyDestructibleV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
+	template<typename DataType, Size DimensionNumber>
+	struct IsTriviallyConstRefConstructibleV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
+	template<typename DataType, Size DimensionNumber>
+	struct IsTriviallyMoveConstructibleV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
+	template<typename DataType, Size DimensionNumber>
+	struct IsTriviallyConstRefAssignableV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
+	template<typename DataType, Size DimensionNumber>
+	struct IsTriviallyMoveAssignableV<MDArrayView<DataType, DimensionNumber>> : TrueType {};
 	template<typename ArrayViewLike>
 		requires(IsBroadlyArrayViewLike<ArrayViewLike>)
 	constexpr Bool isInRange(ArrayViewLike arrayViewLike, const Size pos) noexcept {

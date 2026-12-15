@@ -19,7 +19,8 @@
 #include "smallDynArray.h"
 //@export
 namespace natl {
-	template<typename KeyType, typename ValueType> struct KeyValueRef {
+	template<typename KeyType, typename ValueType>
+	struct KeyValueRef {
 	public:
 		using key_type = KeyType;
 		using mapped_type = ValueType;
@@ -46,7 +47,8 @@ namespace natl {
 		constexpr mapped_type& value() const noexcept { return *valuePtr; }
 		constexpr mapped_type* valueAsPtr() const noexcept { return valuePtr; }
 	};
-	template<typename IterType> struct MapInsertResult {
+	template<typename IterType>
+	struct MapInsertResult {
 	public:
 		using iterator = IterType;
 
@@ -67,7 +69,8 @@ namespace natl {
 		constexpr iterator iter() noexcept { return location; }
 	};
 	namespace impl {
-		template<typename KeyType, typename ValueType> struct FlatMapHashKeyValueUnit {
+		template<typename KeyType, typename ValueType>
+		struct FlatMapHashKeyValueUnit {
 		public:
 			using key_type = KeyType;
 			using mapped_type = ValueType;
@@ -179,10 +182,12 @@ namespace natl {
 				}
 				isActive = false;
 			}
-			template<typename OtherKeyType> constexpr void constructKey(OtherKeyType&& otherKey) noexcept {
+			template<typename OtherKeyType>
+			constexpr void constructKey(OtherKeyType&& otherKey) noexcept {
 				natl::construct(&key_detachedLifetime.key, forward<OtherKeyType>(otherKey));
 			}
-			template<typename OtherValueType> constexpr void constructValue(OtherValueType&& otherValue) noexcept {
+			template<typename OtherValueType>
+			constexpr void constructValue(OtherValueType&& otherValue) noexcept {
 				natl::construct(&value_detachedLifetime.value, forward<OtherValueType>(otherValue));
 			}
 			constexpr void setActive() noexcept { isActive = true; }
@@ -239,7 +244,8 @@ namespace natl {
 			using iterator = BaseFlatHashMapIterator;
 
 			//friends
-			template<template<typename> typename, typename, typename, typename, typename> friend struct BaseFlatHashMap;
+			template<template<typename> typename, typename, typename, typename, typename>
+			friend struct BaseFlatHashMap;
 
 		private:
 			pointer dataPtr;
@@ -665,8 +671,10 @@ namespace natl {
 		typename Compare = CompareEqual<Key>>
 	using SmallFlatHashMapAlloc = impl::BaseFlatHashMap<SmallDynArrayUnboundTypeT<bufferSize, Alloc>::template type, Key, DataType, Hash, Compare>;
 	namespace impl {
-		template<typename MapType, typename KeyFormatter, typename ValueFormatter> struct MapBaseFormatImpl {
-			template<typename OutputIter> constexpr static OutputIter format(OutputIter outputIter, const MapType& map) noexcept {
+		template<typename MapType, typename KeyFormatter, typename ValueFormatter>
+		struct MapBaseFormatImpl {
+			template<typename OutputIter>
+			constexpr static OutputIter format(OutputIter outputIter, const MapType& map) noexcept {
 				Size index = 0;
 				const Size mapSize = map.size();
 
@@ -786,7 +794,8 @@ namespace natl {
 			  MakeFormatter<Value, CharType>> {
 		using mapped_type = impl::BaseFlatHashMap<DynArrayType, Key, Value, Hash, Compare>;
 		using hash_map_type = mapped_type;
-		template<typename... TemplateFlags> struct WithTemplateFlagsFunctionImplT {
+		template<typename... TemplateFlags>
+		struct WithTemplateFlagsFunctionImplT {
 			using template_flags = TypePack<TemplateFlags...>;
 
 			using unreduced_key_template_flags = TypePackFilter<IsKeyFormatTemplateFlagV, template_flags>;
@@ -807,7 +816,8 @@ namespace natl {
 } //namespace natl
 //@export
 namespace natl {
-	template<std::size_t Index, typename KeyType, typename ValueType> constexpr decltype(auto) get(const natl::KeyValueRef<KeyType, ValueType>& obj) {
+	template<std::size_t Index, typename KeyType, typename ValueType>
+	constexpr decltype(auto) get(const natl::KeyValueRef<KeyType, ValueType>& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
 		} else if constexpr (Index == 1) {
@@ -816,7 +826,8 @@ namespace natl {
 			static_assert(Index < 2, "natl: index out of bounds");
 		}
 	}
-	template<std::size_t Index, typename KeyType, typename ValueType> constexpr decltype(auto) get(natl::KeyValueRef<KeyType, ValueType>& obj) {
+	template<std::size_t Index, typename KeyType, typename ValueType>
+	constexpr decltype(auto) get(natl::KeyValueRef<KeyType, ValueType>& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
 		} else if constexpr (Index == 1) {
@@ -825,7 +836,8 @@ namespace natl {
 			static_assert(Index < 2, "natl: index out of bounds");
 		}
 	}
-	template<std::size_t Index, typename KeyType, typename ValueType> constexpr decltype(auto) get(natl::KeyValueRef<KeyType, ValueType>&& obj) {
+	template<std::size_t Index, typename KeyType, typename ValueType>
+	constexpr decltype(auto) get(natl::KeyValueRef<KeyType, ValueType>&& obj) {
 		if constexpr (Index == 0) {
 			return obj.key();
 		} else if constexpr (Index == 1) {
@@ -870,13 +882,16 @@ namespace natl::impl {
 } //namespace natl::impl
 //@export
 namespace std {
-	template<typename KeyType, typename ValueType> struct tuple_size<natl::KeyValueRef<KeyType, ValueType>> {
+	template<typename KeyType, typename ValueType>
+	struct tuple_size<natl::KeyValueRef<KeyType, ValueType>> {
 		constexpr inline static natl::StdSize value = 2;
 	};
-	template<natl::Size Index, typename KeyType, typename ValueType> struct tuple_element<Index, natl::KeyValueRef<KeyType, ValueType>> {
+	template<natl::Size Index, typename KeyType, typename ValueType>
+	struct tuple_element<Index, natl::KeyValueRef<KeyType, ValueType>> {
 		using type = natl::Conditional<Index == 0, KeyType, ValueType>;
 	};
-	template<typename KeyType, typename ValueType> struct tuple_size<natl::impl::FlatMapHashKeyValueUnit<KeyType, ValueType>> {
+	template<typename KeyType, typename ValueType>
+	struct tuple_size<natl::impl::FlatMapHashKeyValueUnit<KeyType, ValueType>> {
 		constexpr inline static natl::StdSize value = 2;
 	};
 	template<natl::Size Index, typename KeyType, typename ValueType>

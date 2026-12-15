@@ -41,7 +41,8 @@ namespace natl {
 			default                                                 : unreachable();
 		}
 	}
-	template<typename Integer> constexpr Integer convertDecimalCharacterToNumber(const Ascii& character) noexcept {
+	template<typename Integer>
+	constexpr Integer convertDecimalCharacterToNumber(const Ascii& character) noexcept {
 		return static_cast<Integer>(character) - Integer(48);
 	}
 	template<typename Integer>
@@ -93,7 +94,8 @@ namespace natl {
 
 		return value;
 	}
-	template<typename Integer> constexpr Integer convertHexadecimalCharacterToNumber(const Ascii& character) noexcept {
+	template<typename Integer>
+	constexpr Integer convertHexadecimalCharacterToNumber(const Ascii& character) noexcept {
 		switch (character) {
 			case '0': return 0;
 			case '1': return 1;
@@ -181,7 +183,8 @@ namespace natl {
 			return static_cast<decayed_integer>(value);
 		}
 	}
-	template<typename Integer> constexpr Integer convertBinaryCharacterToNumber(const Ascii& character) noexcept {
+	template<typename Integer>
+	constexpr Integer convertBinaryCharacterToNumber(const Ascii& character) noexcept {
 		switch (character) {
 			case '0': return 0;
 			case '1': return 1;
@@ -392,12 +395,14 @@ namespace natl {
 
 		output.append(hexString, numberOfDigits);
 	}
-	template<typename Integer> constexpr String intToStringHexadecimal(Integer number, const Bool addPrefix) noexcept {
+	template<typename Integer>
+	constexpr String intToStringHexadecimal(Integer number, const Bool addPrefix) noexcept {
 		String result {};
 		intToStringHexadecimal<String, Integer>(result, number, addPrefix);
 		return result;
 	}
-	template<typename Integer> constexpr String intToStringHexadecimal(const Integer number) noexcept {
+	template<typename Integer>
+	constexpr String intToStringHexadecimal(const Integer number) noexcept {
 		return intToStringHexadecimal<Integer>(number, true);
 	}
 	template<typename DynStringContainer, typename Integer>
@@ -428,7 +433,8 @@ namespace natl {
 		const Size count = index;
 		output.append(binaryString, count);
 	}
-	template<typename Integer> constexpr String intToStringBinary(Integer n) noexcept {
+	template<typename Integer>
+	constexpr String intToStringBinary(Integer n) noexcept {
 		String result {};
 		intToStringBinary<String, Integer>(result, n);
 		return result;

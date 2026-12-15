@@ -24,8 +24,10 @@ namespace natl {
 					SerializeGlobalComponent<natl::ConstAsciiStringView>>(str)
 			} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 		};
-	template<typename Serializer> constexpr inline Bool CanSerializeStr = CanSerializeStrC<Serializer>;
-	template<typename Serializer> struct CanSerializeStrV : BoolConstant<CanSerializeStrC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeStr = CanSerializeStrC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeStrV : BoolConstant<CanSerializeStrC<Serializer>> {};
 	template<typename Serializer>
 	concept CanSerializeFileC =
 		IsSerializerC<Serializer> && requires(Serializer& serializer, const ConstAsciiStringView& fileName, const ArrayView<const Byte>& data) {
@@ -39,8 +41,10 @@ namespace natl {
 			} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 			*/
 		};
-	template<typename Serializer> constexpr inline Bool CanSerializeFile = CanSerializeFileC<Serializer>;
-	template<typename Serializer> struct CanSerializeFileV : BoolConstant<CanSerializeFileC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeFile = CanSerializeFileC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeFileV : BoolConstant<CanSerializeFileC<Serializer>> {};
 	template<typename Serializer>
 	concept CanSerializeBlobC = IsSerializerC<Serializer> && requires(Serializer& serializer, const ArrayView<const Byte>& data) {
 		{ true };
@@ -54,8 +58,10 @@ namespace natl {
 			*/
 	};
 
-	template<typename Serializer> constexpr inline Bool CanSerializeBlob = CanSerializeBlobC<Serializer>;
-	template<typename Serializer> struct CanSerializeBlobV : BoolConstant<CanSerializeBlobC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeBlob = CanSerializeBlobC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeBlobV : BoolConstant<CanSerializeBlobC<Serializer>> {};
 	template<typename Serializer>
 	concept CanSerializeOptionalC = IsSerializerC<Serializer> && requires(Serializer& serializer) {
 		{
@@ -71,8 +77,10 @@ namespace natl {
 				SerializeGlobalComponent<Option<i8>>>()
 		} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 	};
-	template<typename Serializer> constexpr inline Bool CanSerializeOptional = CanSerializeOptionalC<Serializer>;
-	template<typename Serializer> struct CanSerializeOptionalV : BoolConstant<CanSerializeOptionalC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeOptional = CanSerializeOptionalC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeOptionalV : BoolConstant<CanSerializeOptionalC<Serializer>> {};
 	namespace impl {
 		enum struct CanSerializeEnumTestEnum {
 		};
@@ -84,8 +92,10 @@ namespace natl {
 				SerializeGlobalComponent<impl::CanSerializeEnumTestEnum>, SerializeUI64>(declval<Size>(), declval<ConstAsciiStringView>())
 		} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 	};
-	template<typename Serializer> constexpr inline Bool CanSerializeEnum = CanSerializeEnumC<Serializer>;
-	template<typename Serializer> struct CanSerializeEnumV : BoolConstant<CanSerializeEnumC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeEnum = CanSerializeEnumC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeEnumV : BoolConstant<CanSerializeEnumC<Serializer>> {};
 	template<typename Serializer>
 	concept CanSerializeFixedArrayC = IsSerializerC<Serializer> && requires(Serializer& serializer) {
 		{
@@ -105,8 +115,10 @@ namespace natl {
 				SerializeFArrayComponent<ArrayView<i8>>>()
 		} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 	};
-	template<typename Serializer> constexpr inline Bool CanSerializeFixedArray = CanSerializeFixedArrayC<Serializer>;
-	template<typename Serializer> struct CanSerializeFixedArrayV : BoolConstant<CanSerializeFixedArrayC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeFixedArray = CanSerializeFixedArrayC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeFixedArrayV : BoolConstant<CanSerializeFixedArrayC<Serializer>> {};
 	template<typename Serializer>
 	concept CanSerializeArrayC = IsSerializerC<Serializer> && requires(Serializer& serializer) {
 		{
@@ -130,8 +142,10 @@ namespace natl {
 				SerializeArrayComponent<ArrayView<i8>>>()
 		} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 	};
-	template<typename Serializer> constexpr inline Bool CanSerializeArray = CanSerializeArrayC<Serializer>;
-	template<typename Serializer> struct CanSerializeArrayV : BoolConstant<CanSerializeArrayC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeArray = CanSerializeArrayC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeArrayV : BoolConstant<CanSerializeArrayC<Serializer>> {};
 	namespace impl {
 		struct CanSerializeDicTestDic {};
 	} //namespace impl
@@ -166,8 +180,10 @@ namespace natl {
 				SerializeDicValueComponent<impl::CanSerializeDicTestDic>>()
 		} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 	};
-	template<typename Serializer> constexpr inline Bool CanSerializeDic = CanSerializeDicC<Serializer>;
-	template<typename Serializer> struct CanSerializeDicV : BoolConstant<CanSerializeDicC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeDic = CanSerializeDicC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeDicV : BoolConstant<CanSerializeDicC<Serializer>> {};
 	namespace impl {
 		struct CanSerializeStructTestStruct {};
 	} //namespace impl
@@ -182,12 +198,16 @@ namespace natl {
 				SerializeGlobalComponent<impl::CanSerializeStructTestStruct>>()
 		} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 	};
-	template<typename Serializer> constexpr inline Bool CanSerializeStruct = CanSerializeStructC<Serializer>;
-	template<typename Serializer> struct CanSerializeStructV : BoolConstant<CanSerializeStructC<Serializer>> {};
-	template<> struct Serialize<ui8> {
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeStruct = CanSerializeStructC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeStructV : BoolConstant<CanSerializeStructC<Serializer>> {};
+	template<>
+	struct Serialize<ui8> {
 		using as_type = SerializeUI8;
 		using type = ui8;
-		template<typename Serializer> using error_type = StandardSerializeError<Serializer>;
+		template<typename Serializer>
+		using error_type = StandardSerializeError<Serializer>;
 		template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType>
 			requires(CanSerializeUI8C<Serializer> && IsSerializeComponentC<SerializeComponentType>)
 		constexpr static Option<error_type<Serializer>> write(Serializer& serializer, const ui8 value) noexcept {
@@ -212,8 +232,10 @@ namespace natl {
 				SerializeGlobalComponent<impl::CanSerializeVariantTestVariant>, SerializeVariant<ui8, ui8>>()
 		} -> IsSameC<Option<StandardSerializeError<Serializer>>>;
 	};
-	template<typename Serializer> constexpr inline Bool CanSerializeVariant = CanSerializeVariantC<Serializer>;
-	template<typename Serializer> struct CanSerializeVariantV : BoolConstant<CanSerializeVariantC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool CanSerializeVariant = CanSerializeVariantC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeVariantV : BoolConstant<CanSerializeVariantC<Serializer>> {};
 	template<typename Serializer>
 	concept IsFullSerializerC = IsSerializerC<Serializer> &&
 	                            CanSerializeI8C<Serializer> &&
@@ -238,23 +260,40 @@ namespace natl {
 	                            CanSerializeDicC<Serializer> &&
 	                            CanSerializeStructC<Serializer> &&
 	                            CanSerializeVariantC<Serializer>;
-	template<typename Serializer> struct IsFullSerializerV : BoolConstant<IsFullSerializerC<Serializer>> {};
-	template<typename Serializer> constexpr inline Bool IsFullSerializer = IsFullSerializerC<Serializer>;
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeI8> : BoolConstant<CanSerializeI8C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeI16> : BoolConstant<CanSerializeI16C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeI32> : BoolConstant<CanSerializeI32C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeI64> : BoolConstant<CanSerializeI64C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeUI8> : BoolConstant<CanSerializeUI8C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeUI16> : BoolConstant<CanSerializeUI16C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeUI32> : BoolConstant<CanSerializeUI32C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeUI64> : BoolConstant<CanSerializeUI64C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeF32> : BoolConstant<CanSerializeF32C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeF64> : BoolConstant<CanSerializeF64C<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeBool> : BoolConstant<CanSerializeBoolC<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeChar> : BoolConstant<CanSerializeCharC<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeStr> : BoolConstant<CanSerializeStrC<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeFile> : BoolConstant<CanSerializeFileC<Serializer>> {};
-	template<typename Serializer> struct CanSerializeV<Serializer, SerializeBlob> : BoolConstant<CanSerializeBlobC<Serializer>> {};
+	template<typename Serializer>
+	struct IsFullSerializerV : BoolConstant<IsFullSerializerC<Serializer>> {};
+	template<typename Serializer>
+	constexpr inline Bool IsFullSerializer = IsFullSerializerC<Serializer>;
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeI8> : BoolConstant<CanSerializeI8C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeI16> : BoolConstant<CanSerializeI16C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeI32> : BoolConstant<CanSerializeI32C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeI64> : BoolConstant<CanSerializeI64C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeUI8> : BoolConstant<CanSerializeUI8C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeUI16> : BoolConstant<CanSerializeUI16C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeUI32> : BoolConstant<CanSerializeUI32C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeUI64> : BoolConstant<CanSerializeUI64C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeF32> : BoolConstant<CanSerializeF32C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeF64> : BoolConstant<CanSerializeF64C<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeBool> : BoolConstant<CanSerializeBoolC<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeChar> : BoolConstant<CanSerializeCharC<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeStr> : BoolConstant<CanSerializeStrC<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeFile> : BoolConstant<CanSerializeFileC<Serializer>> {};
+	template<typename Serializer>
+	struct CanSerializeV<Serializer, SerializeBlob> : BoolConstant<CanSerializeBlobC<Serializer>> {};
 	template<typename Serializer, typename SerializeType>
 	struct CanSerializeV<Serializer, SerializeOptional<SerializeType>>
 		: BoolConstant<CanSerializeOptionalC<SerializeType> && CanSerializeC<Serializer, SerializeType>> {};
@@ -284,8 +323,10 @@ namespace natl {
 				SerializeGlobalComponent<natl::ConstAsciiStringView>, String>(declref<DeserializeInfo<Deserializer, SerializeStr>>(), dst)
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeStr = CanDeserializeStrC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeStrV : BoolConstant<CanDeserializeStrC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeStr = CanDeserializeStrC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeStrV : BoolConstant<CanDeserializeStrC<Deserializer>> {};
 	namespace impl {
 		struct CanDeserializeFileTestFile {};
 	} //namespace impl
@@ -297,8 +338,10 @@ namespace natl {
 				declref<DeserializeInfo<Deserializer, SerializeFile>>(), filename, contentDst)
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeFile = CanDeserializeFileC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeFileV : BoolConstant<CanDeserializeFileC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeFile = CanDeserializeFileC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeFileV : BoolConstant<CanDeserializeFileC<Deserializer>> {};
 	namespace impl {
 		struct CanDeserializeBlobTestFile {};
 	} //namespace impl
@@ -310,8 +353,10 @@ namespace natl {
 				declref<DeserializeInfo<Deserializer, SerializeBlob>>(), contentDst)
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeBlob = CanDeserializeBlobC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeBlobV : BoolConstant<CanDeserializeBlobC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeBlob = CanDeserializeBlobC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeBlobV : BoolConstant<CanDeserializeBlobC<Deserializer>> {};
 	template<typename Deserializer>
 	concept CanDeserializeOptionalC = IsDeserializerC<Deserializer> && requires(Deserializer& deserializer) {
 		{
@@ -327,25 +372,31 @@ namespace natl {
 				SerializeGlobalComponent<Option<i8>>, i8>(declref<DeserializeInfo<Deserializer, SerializeOptional<i8>>>())
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeOptional = CanDeserializeOptionalC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeOptionalV : BoolConstant<CanDeserializeOptionalC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeOptional = CanDeserializeOptionalC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeOptionalV : BoolConstant<CanDeserializeOptionalC<Deserializer>> {};
 	namespace impl {
 		enum struct SerializeTestEnum : i64 {
 		};
 		constexpr Option<i64> testEnumToString(const ConstAsciiStringView&) noexcept;
 	} //namespace impl
-	template<> struct Serialize<impl::SerializeTestEnum> {
+	template<>
+	struct Serialize<impl::SerializeTestEnum> {
 		using as_type = SerializeEnum<i64>;
 		using type = impl::SerializeTestEnum;
-		template<typename Serializer> using error_type = void;
+		template<typename Serializer>
+		using error_type = void;
 		template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType>
 		constexpr static void write(Serializer& serializer, const type value) noexcept {}
 	};
-	template<> struct Deserialize<impl::SerializeTestEnum> {
+	template<>
+	struct Deserialize<impl::SerializeTestEnum> {
 		using as_type = SerializeEnum<i64>;
 		using type = impl::SerializeTestEnum;
 		constexpr static ConstAsciiStringView sourceName = "Deserialize<impl::SerializeTestEnum>::read";
-		template<typename Deserializer> using error_type = StandardDeserializeError<Deserializer>;
+		template<typename Deserializer>
+		using error_type = StandardDeserializeError<Deserializer>;
 		template<typename Deserializer, DeserializeReadFlag Flags, CustomDeserializeReadFlag<Deserializer> CustomFlags,
 			typename SerializeComponentType>
 		constexpr static Option<error_type<Deserializer>> read(
@@ -361,8 +412,10 @@ namespace natl {
 				declref<DeserializeInfo<Deserializer, SerializeEnum<i64>>>(), impl::testEnumToString)
 		} -> IsSameC<Expect<i64, StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeEnum = CanDeserializeEnumC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeEnumV : BoolConstant<CanDeserializeEnumC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeEnum = CanDeserializeEnumC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeEnumV : BoolConstant<CanDeserializeEnumC<Deserializer>> {};
 	namespace impl {
 		struct CanDeserializeFixedArrayTestArray {};
 	} //namespace impl
@@ -388,8 +441,10 @@ namespace natl {
 				SerializeGlobalComponent<impl::CanDeserializeFixedArrayTestArray>, i64, 10>(declref<DeserializeInfo<Deserializer, SerializeI64>>())
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeFixedArray = CanDeserializeFixedArrayC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeFixedArrayV : BoolConstant<CanDeserializeFixedArrayC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeFixedArray = CanDeserializeFixedArrayC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeFixedArrayV : BoolConstant<CanDeserializeFixedArrayC<Deserializer>> {};
 	namespace impl {
 		struct CanDeserializeArrayTestArray {};
 	} //namespace impl
@@ -416,8 +471,10 @@ namespace natl {
 				SerializeGlobalComponent<impl::CanDeserializeArrayTestArray>, i64>(declref<DeserializeInfo<Deserializer, SerializeI64>>())
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeArray = CanDeserializeArrayC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeArrayV : BoolConstant<CanDeserializeArrayC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeArray = CanDeserializeArrayC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeArrayV : BoolConstant<CanDeserializeArrayC<Deserializer>> {};
 	namespace impl {
 		struct CanDeserializeDicTestDic {};
 	} //namespace impl
@@ -455,8 +512,10 @@ namespace natl {
 				declref<DeserializeInfo<Deserializer, natl::SerializeDicElement<i64, i64>>>())
 		} -> IsSameC<Expect<DeserializeInfo<Deserializer, SerializeI64>, StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeDic = CanDeserializeDicC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeDicV : BoolConstant<CanDeserializeDicC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeDic = CanDeserializeDicC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeDicV : BoolConstant<CanDeserializeDicC<Deserializer>> {};
 	namespace impl {
 		struct CanDeserializeStructTestStruct {};
 	} //namespace impl
@@ -473,8 +532,10 @@ namespace natl {
 				declref<DeserializeInfo<Deserializer, SerializeStruct<i64, i64, i64>>>())
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeStruct = CanDeserializeStructC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeStructV : BoolConstant<CanDeserializeStructC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeStruct = CanDeserializeStructC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeStructV : BoolConstant<CanDeserializeStructC<Deserializer>> {};
 	namespace impl {
 		struct CanDeserializeVariantTestVaraint {};
 		constexpr Option<i64> testStringToIndexVariant(const ConstAsciiStringView&) noexcept;
@@ -502,9 +563,12 @@ namespace natl {
 				declref<DeserializeInfo<Deserializer, SerializeVariant<i64, Char, i8>>>())
 		} -> IsSameC<Option<StandardDeserializeError<Deserializer>>>;
 	};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeVariant = CanDeserializeVariantC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeVariantV : BoolConstant<CanDeserializeVariantC<Deserializer>> {};
-	template<typename Deserializer> constexpr inline Bool CanDeserializeF64 = CanDeserializeF64C<Deserializer>;
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeVariant = CanDeserializeVariantC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeVariantV : BoolConstant<CanDeserializeVariantC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool CanDeserializeF64 = CanDeserializeF64C<Deserializer>;
 	template<typename Deserializer>
 	concept IsFullDeserializerC = IsDeserializerC<Deserializer> &&
 	                              CanDeserializeI8C<Deserializer> &&
@@ -529,23 +593,40 @@ namespace natl {
 	                              CanDeserializeDicC<Deserializer> &&
 	                              CanDeserializeStructC<Deserializer> &&
 	                              CanDeserializeVariantC<Deserializer>;
-	template<typename Deserializer> struct IsFullDeserializerV : BoolConstant<IsFullDeserializerC<Deserializer>> {};
-	template<typename Deserializer> constexpr inline Bool IsFullDeserializerV = IsFullDeserializerC<Deserializer>;
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeI8> : BoolConstant<CanDeserializeI8C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeI16> : BoolConstant<CanDeserializeI16C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeI32> : BoolConstant<CanDeserializeI32C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeI64> : BoolConstant<CanDeserializeI64C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeUI8> : BoolConstant<CanDeserializeUI8C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeUI16> : BoolConstant<CanDeserializeUI16C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeUI32> : BoolConstant<CanDeserializeUI32C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeUI64> : BoolConstant<CanDeserializeUI64C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeF32> : BoolConstant<CanDeserializeF32C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeF64> : BoolConstant<CanDeserializeF64C<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeBool> : BoolConstant<CanDeserializeBoolC<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeChar> : BoolConstant<CanDeserializeCharC<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeStr> : BoolConstant<CanDeserializeStrC<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeFile> : BoolConstant<CanDeserializeFileC<Deserializer>> {};
-	template<typename Deserializer> struct CanDeserializeV<Deserializer, SerializeBlob> : BoolConstant<CanDeserializeBlobC<Deserializer>> {};
+	template<typename Deserializer>
+	struct IsFullDeserializerV : BoolConstant<IsFullDeserializerC<Deserializer>> {};
+	template<typename Deserializer>
+	constexpr inline Bool IsFullDeserializerV = IsFullDeserializerC<Deserializer>;
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeI8> : BoolConstant<CanDeserializeI8C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeI16> : BoolConstant<CanDeserializeI16C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeI32> : BoolConstant<CanDeserializeI32C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeI64> : BoolConstant<CanDeserializeI64C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeUI8> : BoolConstant<CanDeserializeUI8C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeUI16> : BoolConstant<CanDeserializeUI16C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeUI32> : BoolConstant<CanDeserializeUI32C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeUI64> : BoolConstant<CanDeserializeUI64C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeF32> : BoolConstant<CanDeserializeF32C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeF64> : BoolConstant<CanDeserializeF64C<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeBool> : BoolConstant<CanDeserializeBoolC<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeChar> : BoolConstant<CanDeserializeCharC<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeStr> : BoolConstant<CanDeserializeStrC<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeFile> : BoolConstant<CanDeserializeFileC<Deserializer>> {};
+	template<typename Deserializer>
+	struct CanDeserializeV<Deserializer, SerializeBlob> : BoolConstant<CanDeserializeBlobC<Deserializer>> {};
 	template<typename Deserializer, typename SerializeType>
 	struct CanDeserializeV<Deserializer, SerializeOptional<SerializeType>>
 		: BoolConstant<CanDeserializeOptionalC<SerializeType> && CanDeserializeC<Deserializer, SerializeType>> {};

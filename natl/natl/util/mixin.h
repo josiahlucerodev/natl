@@ -7,7 +7,8 @@
 #include "uninitialized.h"
 //@export
 namespace natl {
-	template<typename Derived> struct CRTPBase {
+	template<typename Derived>
+	struct CRTPBase {
 		constexpr Derived& base() & noexcept { return static_cast<Derived&>(*this); }
 		constexpr const Derived& base() const& noexcept { return static_cast<const Derived&>(*this); }
 		constexpr Derived&& base() && noexcept { return static_cast<Derived&&>(*this); }
@@ -15,8 +16,10 @@ namespace natl {
 	};
 	template<typename Type>
 	concept IsTypeMixinCompatibleC = HasStructMemberCountC<Type> && HasGetStructMembersC<Type>;
-	template<typename Type> struct IsTypeMixinCompatibleV : BoolConstant<IsTypeMixinCompatibleC<Type>> {};
-	template<typename Type> constexpr inline Bool IsTypeMixinCompatible = IsTypeMixinCompatibleC<Type>;
+	template<typename Type>
+	struct IsTypeMixinCompatibleV : BoolConstant<IsTypeMixinCompatibleC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool IsTypeMixinCompatible = IsTypeMixinCompatibleC<Type>;
 
 	template<typename Type>
 	concept IsMixinC = requires() {
@@ -24,12 +27,16 @@ namespace natl {
 		IsTypePackC<typename Type::dependicies>;
 		//{ Type::template isValid<i8> } -> ConvertibleTo<Bool>;
 	};
-	template<typename Type> struct IsMixinV : BoolConstant<IsMixinC<Type>> {};
-	template<typename Type> constexpr inline Bool IsMixin = IsMixinC<Type>;
-	template<typename Type> struct AggregateConstructorMixin {
+	template<typename Type>
+	struct IsMixinV : BoolConstant<IsMixinC<Type>> {};
+	template<typename Type>
+	constexpr inline Bool IsMixin = IsMixinC<Type>;
+	template<typename Type>
+	struct AggregateConstructorMixin {
 	public:
 		using dependicies = TypePack<>;
-		template<typename TestType> constexpr inline static Bool isValid = IsTypeMixinCompatibleC<TestType>;
+		template<typename TestType>
+		constexpr inline static Bool isValid = IsTypeMixinCompatibleC<TestType>;
 		template<typename... ConstructArgs>
 			requires(sizeof...(ConstructArgs) == StructMemberCount<Type>)
 		constexpr static Type construct(ConstructArgs&&... args) noexcept
@@ -62,9 +69,11 @@ namespace natl {
 			return construct<ConstructArgs...>(forward<ConstructArgs>(args)...);
 		}
 	};
-	template<typename Type> struct EqualityMixin {
+	template<typename Type>
+	struct EqualityMixin {
 	private:
-		template<typename MemberType> struct MemberRequirement {
+		template<typename MemberType>
+		struct MemberRequirement {
 			constexpr inline static Bool value = IsEqualTestable<MemberType>;
 		};
 
@@ -98,12 +107,15 @@ namespace natl {
 			}(MakeIndexSequence<StructMemberCount<Type>> {});
 		}
 	};
-	template<typename Type> struct OrderingMixin {
+	template<typename Type>
+	struct OrderingMixin {
 	private:
-		template<typename MemberType> struct MemberRequirement {
+		template<typename MemberType>
+		struct MemberRequirement {
 			constexpr inline static Bool value = IsLessThanTestable<MemberType> && IsEqualTestable<MemberType>;
 		};
-		template<typename MemberType> struct ThreeWayRequirement {
+		template<typename MemberType>
+		struct ThreeWayRequirement {
 			constexpr inline static Bool value = IsThreeWayTestable<MemberType>;
 		};
 
@@ -140,20 +152,24 @@ namespace natl {
 		}
 		*/
 	};
-	template<typename Type> struct ComparableMixin : EqualityMixin<Type>, OrderingMixin<Type> {
+	template<typename Type>
+	struct ComparableMixin : EqualityMixin<Type>, OrderingMixin<Type> {
 	public:
 		using dependicies = TypePack<EqualityMixin<Type>, OrderingMixin<Type>>;
 		template<typename TestType>
 		constexpr inline static Bool isValid = EqualityMixin<Type>::template isValid<TestType> && OrderingMixin<Type>::template isValid<TestType>;
 	};
-	template<typename Type> struct HashMixin : CRTPBase<Type> {
-		template<typename MemberType> struct MemberRequirement {
+	template<typename Type>
+	struct HashMixin : CRTPBase<Type> {
+		template<typename MemberType>
+		struct MemberRequirement {
 			constexpr inline static Bool value = IsHashableC<MemberType>;
 		};
 
 	public:
 		using dependicies = TypePack<>;
-		template<typename TestType> constexpr inline static Bool isValid = TypePackElementsAreC<MemberRequirement, StructMemberTypes<TestType>>;
+		template<typename TestType>
+		constexpr inline static Bool isValid = TypePackElementsAreC<MemberRequirement, StructMemberTypes<TestType>>;
 		template<typename Hasher>
 			requires(IsHasherC<Hasher>)
 		constexpr void hashAppend(Hasher& hasher) const noexcept

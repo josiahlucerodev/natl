@@ -16,7 +16,8 @@ struct PriorityQueueTestSuite : public natl::TestSuite<PriorityQueueTestSuite<Pr
 	using priority_queue_type = PriorityQueueType;
 	constexpr inline static natl::Bool ascending = Ascending;
 };
-template<typename test_suite_type = PriorityQueueTestSuite<natl::PriorityQueue<value_type>, false>> struct PriorityQueueTestSuiteTests {
+template<typename test_suite_type = PriorityQueueTestSuite<natl::PriorityQueue<value_type>, false>>
+struct PriorityQueueTestSuiteTests {
 	using priority_queue_type = typename test_suite_type::priority_queue_type;
 	constexpr static void tests(test_suite_type& ts) noexcept {
 		natl::Size count = 0;

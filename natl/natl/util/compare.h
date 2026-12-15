@@ -13,19 +13,24 @@ namespace natl {
 	using WeakOrdering = std::weak_ordering;
 	using StrongOrdering = std::strong_ordering;
 	namespace impl {
-		template<unsigned long long> struct CommonCompareCatBaseType {
+		template<unsigned long long>
+		struct CommonCompareCatBaseType {
 			using type = void;
 		};
-		template<> struct CommonCompareCatBaseType<0> {
+		template<>
+		struct CommonCompareCatBaseType<0> {
 			using type = StrongOrdering;
 		};
-		template<> struct CommonCompareCatBaseType<2> {
+		template<>
+		struct CommonCompareCatBaseType<2> {
 			using type = PartialOrdering;
 		};
-		template<> struct CommonCompareCatBaseType<4> {
+		template<>
+		struct CommonCompareCatBaseType<4> {
 			using type = WeakOrdering;
 		};
-		template<> struct CommonCompareCatBaseType<6> {
+		template<>
+		struct CommonCompareCatBaseType<6> {
 			using type = PartialOrdering;
 		};
 	} //namespace impl
@@ -36,7 +41,8 @@ namespace natl {
 																			  : IsSame<DataTypes, WeakOrdering>    ? 4u
 																			  : IsSame<DataTypes, PartialOrdering> ? 2u
 																												   : 1u))> {};
-	template<typename... DataTypes> using CommonComparisonCategory = CommonComparisonCategoryType<DataTypes...>::type;
+	template<typename... DataTypes>
+	using CommonComparisonCategory = CommonComparisonCategoryType<DataTypes...>::type;
 
 	template<typename Type>
 	concept ThreeWayComparable = requires(const RemoveReference<Type>& lhs, const RemoveReference<Type>& rhs) {
@@ -72,7 +78,8 @@ namespace natl {
 	};
 	template<typename LhsDataType, typename RhsDataType = LhsDataType>
 	using CompareThreeWayResult = decltype(declval<const RemoveReference<LhsDataType>&>() <=> declval<const RemoveReference<RhsDataType>&>());
-	template<typename LhsDataType, typename RhsDataType = LhsDataType> struct CompareThreeWayResultType {};
+	template<typename LhsDataType, typename RhsDataType = LhsDataType>
+	struct CompareThreeWayResultType {};
 	template<typename LhsDataType, typename RhsDataType>
 		requires(requires { typename CompareThreeWayResult<LhsDataType, RhsDataType>; })
 	struct CompareThreeWayResultType<LhsDataType, RhsDataType> {
@@ -86,7 +93,8 @@ namespace natl {
 	concept IsThreeWayTestable = requires(const LhsDataType& lhs, const RhsDataType& rhs) {
 		{ lhs <=> rhs };
 	};
-	template<typename LhsType, typename RhsType = LhsType> struct CompareEqual {
+	template<typename LhsType, typename RhsType = LhsType>
+	struct CompareEqual {
 	public:
 		constexpr static Bool compare(const LhsType& lhs, const RhsType& rhs) noexcept { return lhs == rhs; }
 		constexpr Bool operator()(const LhsType& lhs, const RhsType& rhs) const noexcept { return lhs == rhs; }
@@ -96,9 +104,12 @@ namespace natl {
 		{ CompareEqual<LhsType, RhsType>::compare(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 		{ CompareEqual<LhsType, RhsType> {}(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 	};
-	template<typename LhsType, typename RhsType = LhsType> struct HasCompareEqualT : BoolConstant<HasCompareEqualC<LhsType, RhsType>> {};
-	template<typename LhsType, typename RhsType = LhsType> constexpr inline Bool HasCompareEqual = HasCompareEqualC<LhsType, RhsType>;
-	template<typename LhsType, typename RhsType = LhsType> struct CompareNotEqual {
+	template<typename LhsType, typename RhsType = LhsType>
+	struct HasCompareEqualT : BoolConstant<HasCompareEqualC<LhsType, RhsType>> {};
+	template<typename LhsType, typename RhsType = LhsType>
+	constexpr inline Bool HasCompareEqual = HasCompareEqualC<LhsType, RhsType>;
+	template<typename LhsType, typename RhsType = LhsType>
+	struct CompareNotEqual {
 	public:
 		constexpr static Bool compare(const LhsType& lhs, const RhsType& rhs) noexcept { return lhs != rhs; }
 		constexpr Bool operator()(const LhsType& lhs, const RhsType& rhs) const noexcept { return lhs != rhs; }
@@ -108,9 +119,12 @@ namespace natl {
 		{ CompareNotEqual<LhsType, RhsType>::compare(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 		{ CompareNotEqual<LhsType, RhsType> {}(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 	};
-	template<typename LhsType, typename RhsType = LhsType> struct HasCompareNotEqualT : BoolConstant<HasCompareNotEqualC<LhsType, RhsType>> {};
-	template<typename LhsType, typename RhsType = LhsType> constexpr inline Bool HasCompareNotEqual = HasCompareNotEqualC<LhsType, RhsType>;
-	template<typename LhsType, typename RhsType = LhsType> struct CompareLess {
+	template<typename LhsType, typename RhsType = LhsType>
+	struct HasCompareNotEqualT : BoolConstant<HasCompareNotEqualC<LhsType, RhsType>> {};
+	template<typename LhsType, typename RhsType = LhsType>
+	constexpr inline Bool HasCompareNotEqual = HasCompareNotEqualC<LhsType, RhsType>;
+	template<typename LhsType, typename RhsType = LhsType>
+	struct CompareLess {
 	public:
 		constexpr static Bool compare(const LhsType& lhs, const RhsType& rhs) noexcept { return lhs < rhs; }
 		constexpr Bool operator()(const LhsType& lhs, const LhsType& rhs) const noexcept { return lhs < rhs; }
@@ -120,9 +134,12 @@ namespace natl {
 		{ CompareLess<LhsType, RhsType>::compare(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 		{ CompareLess<LhsType, RhsType> {}(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 	};
-	template<typename LhsType, typename RhsType = LhsType> struct HasCompareLessT : BoolConstant<HasCompareLessC<LhsType, RhsType>> {};
-	template<typename LhsType, typename RhsType = LhsType> constexpr inline Bool HasCompareLess = HasCompareLessC<LhsType, RhsType>;
-	template<typename LhsType, typename RhsType = LhsType> struct CompareGreater {
+	template<typename LhsType, typename RhsType = LhsType>
+	struct HasCompareLessT : BoolConstant<HasCompareLessC<LhsType, RhsType>> {};
+	template<typename LhsType, typename RhsType = LhsType>
+	constexpr inline Bool HasCompareLess = HasCompareLessC<LhsType, RhsType>;
+	template<typename LhsType, typename RhsType = LhsType>
+	struct CompareGreater {
 	public:
 		constexpr static Bool compare(const LhsType& lhs, const RhsType& rhs) noexcept { return lhs > rhs; }
 		constexpr Bool operator()(const LhsType& lhs, const RhsType& rhs) const noexcept { return lhs > rhs; }
@@ -132,9 +149,12 @@ namespace natl {
 		{ CompareGreater<LhsType, RhsType>::compare(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 		{ CompareGreater<LhsType, RhsType> {}(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 	};
-	template<typename LhsType, typename RhsType = LhsType> struct HasCompareGreaterT : BoolConstant<HasCompareGreaterC<LhsType, RhsType>> {};
-	template<typename LhsType, typename RhsType = LhsType> constexpr inline Bool HasCompareGreater = HasCompareGreaterC<LhsType, RhsType>;
-	template<typename LhsType, typename RhsType = LhsType> struct CompareLessEqual {
+	template<typename LhsType, typename RhsType = LhsType>
+	struct HasCompareGreaterT : BoolConstant<HasCompareGreaterC<LhsType, RhsType>> {};
+	template<typename LhsType, typename RhsType = LhsType>
+	constexpr inline Bool HasCompareGreater = HasCompareGreaterC<LhsType, RhsType>;
+	template<typename LhsType, typename RhsType = LhsType>
+	struct CompareLessEqual {
 	public:
 		constexpr static Bool compare(const LhsType& lhs, const RhsType& rhs) noexcept { return lhs <= rhs; }
 		constexpr Bool operator()(const LhsType& lhs, const RhsType& rhs) const noexcept { return lhs <= rhs; }
@@ -144,9 +164,12 @@ namespace natl {
 		{ CompareLessEqual<LhsType, RhsType>::compare(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 		{ CompareLessEqual<LhsType, RhsType> {}(lhs, rhs) } -> natl::IsSameC<natl::Bool>;
 	};
-	template<typename LhsType, typename RhsType = LhsType> struct HasCompareLessEqualT : BoolConstant<HasCompareLessEqualC<LhsType, RhsType>> {};
-	template<typename LhsType, typename RhsType = LhsType> constexpr inline Bool HasCompareLessEqual = HasCompareLessEqualC<LhsType, RhsType>;
-	template<typename LhsType, typename RhsType = LhsType> struct CompareGreaterEqual {
+	template<typename LhsType, typename RhsType = LhsType>
+	struct HasCompareLessEqualT : BoolConstant<HasCompareLessEqualC<LhsType, RhsType>> {};
+	template<typename LhsType, typename RhsType = LhsType>
+	constexpr inline Bool HasCompareLessEqual = HasCompareLessEqualC<LhsType, RhsType>;
+	template<typename LhsType, typename RhsType = LhsType>
+	struct CompareGreaterEqual {
 	public:
 		constexpr static Bool compare(const LhsType& lhs, const RhsType& rhs) noexcept { return lhs >= rhs; }
 		constexpr Bool operator()(const LhsType& lhs, const RhsType& rhs) const noexcept { return lhs >= rhs; }
@@ -158,5 +181,6 @@ namespace natl {
 	};
 	template<typename LhsType, typename RhsType = LhsType>
 	struct HasCompareGreaterEqualT : BoolConstant<HasCompareGreaterEqualC<LhsType, RhsType>> {};
-	template<typename LhsType, typename RhsType = LhsType> constexpr inline Bool HasCompareGreaterEqual = HasCompareGreaterEqualC<LhsType, RhsType>;
+	template<typename LhsType, typename RhsType = LhsType>
+	constexpr inline Bool HasCompareGreaterEqual = HasCompareGreaterEqualC<LhsType, RhsType>;
 } //namespace natl

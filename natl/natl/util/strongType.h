@@ -10,7 +10,8 @@
 #include "typeTraits.h"
 //@export
 namespace natl {
-	template<typename DataType, typename TypeTag> struct StrongType {
+	template<typename DataType, typename TypeTag>
+	struct StrongType {
 	public:
 		using value_type = DataType;
 		value_type internalValueStorage;

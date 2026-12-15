@@ -9,48 +9,58 @@
 #include "basicTypes.h"
 //@export
 namespace natl {
-	template<typename Type> struct Limits;
-	template<> struct Limits<i8> {
+	template<typename Type>
+	struct Limits;
+	template<>
+	struct Limits<i8> {
 		using value_type = i8;
 		constexpr static i8 min() noexcept { return -128; }
 		constexpr static i8 max() noexcept { return 127; }
 	};
-	template<> struct Limits<i16> {
+	template<>
+	struct Limits<i16> {
 		using value_type = i16;
 		constexpr static i16 min() noexcept { return -32'768; }
 		constexpr static i16 max() noexcept { return 32'767; }
 	};
-	template<> struct Limits<i32> {
+	template<>
+	struct Limits<i32> {
 		using value_type = i32;
 		constexpr static i32 min() noexcept { return -2'147'483'648; }
 		constexpr static i32 max() noexcept { return 2'147'483'647; }
 	};
-	template<> struct Limits<i64> {
+	template<>
+	struct Limits<i64> {
 		using value_type = i64;
 		constexpr static i64 min() noexcept { return (-9'223'372'036'854'775'807L) - 1; }
 		constexpr static i64 max() noexcept { return 9'223'372'036'854'775'807; }
 	};
-	template<> struct Limits<ui8> {
+	template<>
+	struct Limits<ui8> {
 		using value_type = ui8;
 		constexpr static ui8 min() noexcept { return 0; }
 		constexpr static ui8 max() noexcept { return 255; }
 	};
-	template<> struct Limits<ui16> {
+	template<>
+	struct Limits<ui16> {
 		using value_type = ui16;
 		constexpr static ui16 min() noexcept { return 0; }
 		constexpr static ui16 max() noexcept { return 65'535; }
 	};
-	template<> struct Limits<ui32> {
+	template<>
+	struct Limits<ui32> {
 		using value_type = ui32;
 		constexpr static ui32 min() noexcept { return 0; }
 		constexpr static ui32 max() noexcept { return 4'294'967'295; }
 	};
-	template<> struct Limits<ui64> {
+	template<>
+	struct Limits<ui64> {
 		using value_type = ui64;
 		constexpr static ui64 min() noexcept { return 0; }
 		constexpr static ui64 max() noexcept { return 18'446'744'073'709'551'614ULL + 1; }
 	};
-	template<> struct Limits<f32> {
+	template<>
+	struct Limits<f32> {
 		using value_type = f32;
 		constexpr static f32 min() noexcept { return -max(); }
 		constexpr static f32 max() noexcept { return 3.40282347e+38f; }
@@ -77,7 +87,8 @@ namespace natl {
 		constexpr static i32 minExponent() noexcept { return -126; }
 		constexpr static i32 maxExponent() noexcept { return 127; }
 	};
-	template<> struct Limits<f64> {
+	template<>
+	struct Limits<f64> {
 		using value_type = f64;
 		constexpr static f64 min() noexcept { return -max(); }
 		constexpr static f64 max() noexcept { return 1.7976931348623158e+308; }

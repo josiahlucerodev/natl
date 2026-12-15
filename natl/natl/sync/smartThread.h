@@ -137,8 +137,10 @@ namespace natl {
 		constexpr SmartThread(SmartThread&& other) noexcept : thread(natl::move(other.thread)) {}
 
 	private:
-		template<typename StorageTuple, Size NumberOfArguments> struct StopAlertFunctionOp {
-			template<Size... Indices> constexpr void callStorageTupleFunction(StorageTuple& storageTuple, IndexSequence<Indices...>) const noexcept {
+		template<typename StorageTuple, Size NumberOfArguments>
+		struct StopAlertFunctionOp {
+			template<Size... Indices>
+			constexpr void callStorageTupleFunction(StorageTuple& storageTuple, IndexSequence<Indices...>) const noexcept {
 				invokeFunction(storageTuple.template get<0>().valueAsRef(), //functor
 					ThreadStopAlert(storageTuple.getLast().valueAsPtr()), //StopAlert
 					storageTuple.template get<Indices + 1>().valueAsRef()... //Function Args
@@ -151,7 +153,8 @@ namespace natl {
 				callStorageTupleFunction(*storageTuple, MakeIndexSequence<NumberOfArguments> {});
 			}
 		};
-		template<Size Index, typename StorageTuple, typename... ArgTypes> constexpr void constructStorageTupleArgs(StorageTuple&) const noexcept {}
+		template<Size Index, typename StorageTuple, typename... ArgTypes>
+		constexpr void constructStorageTupleArgs(StorageTuple&) const noexcept {}
 		template<Size Index, typename StorageTuple, typename ArgType, typename... RestArgTypes>
 		constexpr void constructStorageTupleArgs(StorageTuple& storageTuple, ArgType&& arg, RestArgTypes&&... args) const noexcept {
 			construct(storageTuple.template get<Index>().valueAsPtr(), natl::forward<ArgType>(arg));
@@ -159,7 +162,8 @@ namespace natl {
 		}
 
 	public:
-		template<typename Functor, typename... ArgTypes> SmartThread(Functor&& functor, ArgTypes&&... args) noexcept {
+		template<typename Functor, typename... ArgTypes>
+		SmartThread(Functor&& functor, ArgTypes&&... args) noexcept {
 			if constexpr (impl::DoesFunctorTakeSmartThreadStopAlert<Functor, ArgTypes...>) {
 				using FunctorStorage = FunctorBaseStorage<Functor>;
 				using StorageTuple = Tuple<UninitializedValue<FunctorStorage>, UninitializedValue<ArgTypes>..., UninitializedValue<ThreadStopData>>;

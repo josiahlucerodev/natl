@@ -13,12 +13,14 @@
 #include <natl/simd/all.h>
 #include <natl/util/test.h>
 #include <natl/util/typeInfo.h>
-template<typename Type, typename SimdArchType> struct SimdTestSuite : public natl::TestSuite<SimdTestSuite<Type, SimdArchType>> {
+template<typename Type, typename SimdArchType>
+struct SimdTestSuite : public natl::TestSuite<SimdTestSuite<Type, SimdArchType>> {
 	using type = Type;
 	using simd_arch_type = SimdArchType;
 };
 using standard_arch = nasimd::StandardArch<256>;
-template<typename test_suite_type = SimdTestSuite<natl::i8, standard_arch>> struct SimdFloatTestSuiteTests {};
+template<typename test_suite_type = SimdTestSuite<natl::i8, standard_arch>>
+struct SimdFloatTestSuiteTests {};
 template<typename test_suite_type>
 	requires(natl::IsBuiltInFloatingPointC<natl::Decay<typename test_suite_type::type>>)
 struct SimdFloatTestSuiteTests<test_suite_type> {

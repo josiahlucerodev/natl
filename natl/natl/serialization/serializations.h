@@ -15,7 +15,8 @@ namespace natl {
 	struct Serialize<BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>> {
 		using as_type = SerializeStr;
 		using type = BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>;
-		template<typename Serializer> using error_type = StandardSerializeError<Serializer>;
+		template<typename Serializer>
+		using error_type = StandardSerializeError<Serializer>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Serialize<natl::BaseString<...>>::write";
 		template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType>
 			requires(IsSerializerC<Serializer> && IsSerializeComponentC<SerializeComponentType> && CanSerializeStrC<Serializer>)
@@ -33,7 +34,8 @@ namespace natl {
 		using as_type = SerializeStr;
 		using type = BaseString<CharType, bufferSize, Alloc, EnableDynAllocation, EnableIncreasedSmallBufferSize>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Deserialize<natl::BaseString<...>>::read";
-		template<typename Deserializer> using error_type = StandardDeserializeError<Deserializer>;
+		template<typename Deserializer>
+		using error_type = StandardDeserializeError<Deserializer>;
 		template<typename Deserializer, DeserializeReadFlag Flags, CustomDeserializeReadFlag<Deserializer> CustomFlags,
 			typename SerializeComponentType>
 			requires(IsDeserializerC<Deserializer> && IsSerializeComponentC<SerializeComponentType> && CanDeserializeStrC<Deserializer>)
@@ -46,10 +48,12 @@ namespace natl {
 			return {};
 		}
 	};
-	template<typename DataType> struct Serialize<Option<DataType>> {
+	template<typename DataType>
+	struct Serialize<Option<DataType>> {
 		using as_type = SerializeOptional<DataType>;
 		using type = Option<DataType>;
-		template<typename Serializer> using error_type = StandardSerializeError<Serializer>;
+		template<typename Serializer>
+		using error_type = StandardSerializeError<Serializer>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Serialize<natl::Option<...>>::write";
 		template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType,
 			typename... DeserializerArgs>
@@ -86,11 +90,13 @@ namespace natl {
 			return natl::OptionEmpty {};
 		}
 	};
-	template<typename DataType> struct Deserialize<Option<DataType>> {
+	template<typename DataType>
+	struct Deserialize<Option<DataType>> {
 		using as_type = SerializeChar;
 		using type = Option<DataType>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Deserialize<natl::Option<...>>::read";
-		template<typename Deserializer> using error_type = StandardDeserializeError<Deserializer>;
+		template<typename Deserializer>
+		using error_type = StandardDeserializeError<Deserializer>;
 		template<typename Deserializer, DeserializeReadFlag Flags, CustomDeserializeReadFlag<Deserializer> CustomFlags,
 			typename SerializeComponentType, typename... DeserializerArgs>
 			requires(IsDeserializerC<Deserializer> &&
@@ -134,10 +140,12 @@ namespace natl {
 	struct Serialize<NamedVariant<Elements...>> {
 		using as_type = SerializeVariant<ui64, Decay<typename Elements::value_type>...>;
 		using type = NamedVariant<Elements...>;
-		template<typename Serializer> using error_type = StandardSerializeError<Serializer>;
+		template<typename Serializer>
+		using error_type = StandardSerializeError<Serializer>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Serialize<natl::NamedVariant<...>>::write";
 
-		template<typename Serializer> using VariantSerializeFunction = Option<error_type<Serializer>> (*)(Serializer&, const type&);
+		template<typename Serializer>
+		using VariantSerializeFunction = Option<error_type<Serializer>> (*)(Serializer&, const type&);
 		template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType,
 			typename Element, Size Index>
 		constexpr static VariantSerializeFunction<Serializer> getSerializeFunction() noexcept {
@@ -194,7 +202,8 @@ namespace natl {
 		using as_type = SerializeTypeOf<NamedVariant<Elements...>>;
 		using type = NamedVariant<Elements...>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Deserialize<natl::NamedVariant<...>>::read";
-		template<typename Deserializer> using error_type = StandardDeserializeError<Deserializer>;
+		template<typename Deserializer>
+		using error_type = StandardDeserializeError<Deserializer>;
 
 		template<typename Deserializer>
 		using VariantDeserializeFunction = Option<typename Deserializer::deserialize_error_handler> (*)(
@@ -284,7 +293,8 @@ namespace natl {
 	struct Serialize<impl::BaseFlatHashMap<DynArrayType, KeyType, ValueType, Hash, Compare>> {
 		using as_type = SerializeDic<KeyType, ValueType>;
 		using type = impl::BaseFlatHashMap<DynArrayType, KeyType, ValueType, Hash, Compare>;
-		template<typename Serializer> using error_type = StandardSerializeError<Serializer>;
+		template<typename Serializer>
+		using error_type = StandardSerializeError<Serializer>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Serialize<natl::BaseFlatHashMap<...>>::write";
 		template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType,
 			typename... KeySerializerArgs, typename... ValueSerializerArgs>
@@ -361,7 +371,8 @@ namespace natl {
 		using type = impl::BaseFlatHashMap<DynArrayType, KeyType, ValueType, Hash, Compare>;
 		using as_type = SerializeTypeOf<type>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Deserialize<natl::BaseFlatHashMap<...>>::read";
-		template<typename Deserializer> using error_type = StandardDeserializeError<Deserializer>;
+		template<typename Deserializer>
+		using error_type = StandardDeserializeError<Deserializer>;
 		template<typename Deserializer, DeserializeReadFlag Flags, CustomDeserializeReadFlag<Deserializer> CustomFlags,
 			typename SerializeComponentType, typename... KeyDeserializerArgs, typename... ValueDeserializerArgs>
 			requires(IsDeserializerC<Deserializer> &&
@@ -447,7 +458,8 @@ namespace natl {
 	struct Serialize<DynArray<DataType, Alloc>> {
 		using as_type = SerializeArray<Decay<DataType>>;
 		using type = DynArray<DataType, Alloc>;
-		template<typename Serializer> using error_type = StandardSerializeError<Serializer>;
+		template<typename Serializer>
+		using error_type = StandardSerializeError<Serializer>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Serialize<natl::DynArray<...>>::write";
 		template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType,
 			typename... ElementSerializeArgs>
@@ -503,7 +515,8 @@ namespace natl {
 		using as_type = SerializeArray<Decay<DataType>>;
 		using type = DynArray<DataType, Alloc>;
 		constexpr static ConstAsciiStringView sourceName = "Deserialize<DynArray<...>>::read";
-		template<typename Deserializer> using error_type = StandardDeserializeError<Deserializer>;
+		template<typename Deserializer>
+		using error_type = StandardDeserializeError<Deserializer>;
 		template<typename Deserializer, DeserializeReadFlag Flags, CustomDeserializeReadFlag<Deserializer> CustomFlags,
 			typename SerializeComponentType, typename... DeserializerArgs>
 			requires(IsDeserializerC<Deserializer> &&
@@ -557,10 +570,12 @@ namespace natl {
 			return {};
 		}
 	};
-	template<typename DataType, Size bufferSize, typename allocator_type> struct Serialize<SmallDynArray<DataType, bufferSize, allocator_type>> {
+	template<typename DataType, Size bufferSize, typename allocator_type>
+	struct Serialize<SmallDynArray<DataType, bufferSize, allocator_type>> {
 		using as_type = SerializeArray<SerializeTypeOf<DataType>>;
 		using type = SmallDynArray<DataType, bufferSize, allocator_type>;
-		template<typename Serializer> using error_type = StandardSerializeError<Serializer>;
+		template<typename Serializer>
+		using error_type = StandardSerializeError<Serializer>;
 		constexpr static ConstAsciiStringView sourceName = "natl::Serialize<natl::SmallDynArray<...>>::write";
 		template<typename Serializer, SerializeWriteFlag Flags, CustomSerializeWriteFlag<Serializer> CustomFlags, typename SerializeComponentType,
 			typename... ElementSerializeArgs>
@@ -616,7 +631,8 @@ namespace natl {
 		using as_type = SerializeArray<element_as_type>;
 		using type = SmallDynArray<DataType, bufferSize, allocator_type>;
 		constexpr static ConstAsciiStringView sourceName = "Deserialize<SmallDynArray<...>>::read";
-		template<typename Deserializer> using error_type = StandardDeserializeError<Deserializer>;
+		template<typename Deserializer>
+		using error_type = StandardDeserializeError<Deserializer>;
 		template<typename Deserializer, DeserializeReadFlag Flags, CustomDeserializeReadFlag<Deserializer> CustomFlags,
 			typename SerializeComponentType, typename... DeserializerArgs>
 			requires(IsDeserializerC<Deserializer> &&
